@@ -199,6 +199,10 @@ nav.bot .pri{flex:1}
 .ov .ic{width:56px;height:56px;border-radius:50%;background:var(--okS);color:var(--ok);display:grid;place-items:center;font-size:30px;font-weight:800;margin-bottom:10px}
 .ov .ic.q{background:var(--ambS);color:var(--amb)}
 .ov h2{margin:0 0 6px;font-size:24px}
+.ovb{flex:1 1 200px;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;white-space:nowrap}
+.ovb svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+a.ovb.dis{opacity:.45;pointer-events:none}
+.ovnote{font-size:13px;color:var(--mute);margin:10px 0 0;min-height:18px}
 @media(max-width:380px){.row3{grid-template-columns:repeat(2,minmax(0,1fr))}.score .n{font-size:46px}}
 @media(prefers-reduced-motion:reduce){.tg i,.tg i::after{transition:none}}
 </style>
@@ -373,7 +377,8 @@ nav.bot .pri{flex:1}
   <div class="ic" id="ovi">✓</div>
   <h2 id="ovt">Ficha enviada</h2>
   <p class="sn" id="ovp"></p>
-  <div style="display:flex;gap:10px;margin-top:18px"><button class="btn pri" id="ovn" style="flex:1">Voltar aos atendimentos</button></div>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:18px"><button class="btn ovb" id="ovn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>Voltar ao Atendimento</button><a class="btn pri ovb" id="ovpdf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Ver Relatório</a></div>
+  <p class="ovnote" id="ovnote"></p>
 </div></div>
 
 <script>
@@ -715,7 +720,9 @@ function finish(){
     $('ovi').className='ic'+(ok?'':' q');$('ovi').textContent=ok?'✓':'⏱';
     $('ovt').textContent=ok?'Ficha enviada':'Na fila de envio';
     const p=$('ovp');p.textContent=ok?'Ficha nº '+f.ficha+' registrada'+(API_URL?' e PDF gerado no Drive.':'. (Protótipo: envio simulado.)'):'Sem conexão agora. A ficha nº '+f.ficha+' fica salva no aparelho e será enviada sozinha quando houver sinal.';
-    if(pdf){const a=document.createElement('a');a.href=pdf;a.textContent=' Abrir PDF';a.target='_blank';a.rel='noopener';p.appendChild(a)}
+    const v=$('ovpdf');
+    if(pdf){v.href=pdf;v.classList.remove('dis');v.removeAttribute('aria-disabled');$('ovnote').textContent=''}
+    else{v.removeAttribute('href');v.classList.add('dis');v.setAttribute('aria-disabled','true');$('ovnote').textContent=ok?(API_URL?'':'No protótipo não há PDF.'):'O relatório fica disponível depois do envio.'}
     $('ov').classList.add('on');
   };
   if(!API_URL){done(true,'');return}
