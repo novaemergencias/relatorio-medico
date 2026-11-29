@@ -1,6 +1,6 @@
 /* Service worker do Relatório NOVA: o app abre mesmo sem sinal.
    Ao publicar uma versão nova do index.html, aumente o número abaixo. */
-const VERSION = 'nova-v4';
+const VERSION = 'nova-v5';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -15,7 +15,7 @@ self.addEventListener('fetch', e => {
   if (url.hostname.endsWith('script.google.com') || url.hostname.endsWith('googleusercontent.com')) return; // API: sempre pela rede
   if (req.mode === 'navigate' || url.pathname.endsWith('/index.html')) {
     // página: tenta a rede (pega atualizações), sem sinal usa a cópia salva
-    e.respondWith(fetch(req).then(r => { const cp = r.clone(); caches.open(VERSION).then(c => c.put('./index.html', cp)); return r; })
+    e.respondWith(fetch(req, { cache: 'no-store' }).then(r => { const cp = r.clone(); caches.open(VERSION).then(c => c.put('./index.html', cp)); return r; })
       .catch(() => caches.match('./index.html')));
     return;
   }

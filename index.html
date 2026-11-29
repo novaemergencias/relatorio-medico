@@ -199,6 +199,50 @@ nav.bot .pri{flex:1}
 .ov .ic{width:56px;height:56px;border-radius:50%;background:var(--okS);color:var(--ok);display:grid;place-items:center;font-size:30px;font-weight:800;margin-bottom:10px}
 .ov .ic.q{background:var(--ambS);color:var(--amb)}
 .ov h2{margin:0 0 6px;font-size:24px}
+.tback{display:none;align-items:center;gap:4px;border:0;background:none;color:var(--or);font-weight:700;font-size:15px;padding:10px 0 2px;min-height:40px;cursor:pointer}
+.tback svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.tback.on{display:inline-flex}
+.g2>div{min-width:0}
+.cols{display:block}
+.h2t{margin-top:26px}
+.steps button span{display:none}
+@media(min-width:900px){
+.wrap{max-width:1080px;padding:0 32px}
+.top{padding-top:12px}
+.pt .rt{font-size:21px}
+.steps{gap:6px}
+.steps button{height:auto;min-height:34px;border-radius:8px;background:rgba(255,255,255,.1);color:rgba(255,255,255,.75);font:600 13px/1.2 Figtree,system-ui,sans-serif;padding:6px 8px;text-align:left;border-bottom:4px solid rgba(255,255,255,.18)}
+.steps button span{display:block}
+.steps button.done{background:rgba(255,255,255,.14);color:#fff;border-bottom-color:rgba(255,255,255,.6)}
+.steps button.on{background:rgba(255,255,255,.18);color:#fff;border-bottom-color:var(--or)}
+main{padding-top:22px}
+h1{font-size:36px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 32px}
+.cols{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:32px;align-items:start}
+.cols .call{margin-top:16px}
+.h2t{margin-top:16px}
+.vit{grid-template-columns:repeat(3,minmax(0,1fr))}
+#gcs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+#gcs .gcs{margin:0}
+#h_list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#h_list .oc{margin:0}
+#h_list p{grid-column:1/-1}
+.home .who,.home #h_ref{max-width:520px}
+#sum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+#sum .sheet{margin:0}
+#chk{max-width:720px}
+.add{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+.add>label.f:first-child,.add .inl{grid-column:1/-1}
+.add .row{display:contents}
+.login{margin:24px 0 0;padding:28px;border:1.5px solid var(--line);border-radius:18px}
+.ov{align-items:center}
+.ov .box{border-radius:20px;max-width:520px}
+.sigw{max-width:640px}
+nav.bot .wrap{justify-content:flex-end}
+nav.bot .btn{min-width:180px}
+nav.bot .pri{flex:0 1 320px}
+}
+@media(min-width:1280px){#h_list{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .ovb{flex:1 1 200px;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;white-space:nowrap}
 .ovb svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 a.ovb.dis{opacity:.45;pointer-events:none}
@@ -222,7 +266,7 @@ a.ovb.dis{opacity:.45;pointer-events:none}
 </header>
 
 <main class="wrap">
-  <div class="pat"><h1 id="pnm"></h1><p class="sn" id="pst"></p></div>
+  <div class="pat"><button type="button" class="tback" id="tback"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span id="tbackt">Voltar</span></button><h1 id="pnm"></h1><p class="sn" id="pst"></p></div>
   <!-- login -->
   <section class="login" id="login">
     <p class="sn" style="margin:4px 0 16px">Entre com seu CRM e sua senha. No primeiro acesso, a senha é o próprio CRM. O app lembra de você neste aparelho.</p>
@@ -253,8 +297,8 @@ a.ovb.dis{opacity:.45;pointer-events:none}
 
   <!-- 1 -->
   <section class="step" data-s="0">
-    <div class="call" id="callc"></div>
-    <h2>Identificação</h2>
+    <div class="cols"><div class="call" id="callc"></div><div>
+    <h2 class="h2t">Identificação</h2>
     <label class="f"><span>Nome do paciente <em>*</em></span><input id="nome" data-f="nome" autocomplete="off"></label>
     <div class="row">
       <label class="f"><span>Idade</span><input id="idade" data-f="idade" type="number" inputmode="numeric" min="0" max="120"></label>
@@ -266,15 +310,18 @@ a.ovb.dis{opacity:.45;pointer-events:none}
     </div>
     <label class="f"><span>HD (hipótese diagnóstica)</span><input id="hd" data-f="hd"></label>
     <p class="sn">Os dados do paciente vêm da central e podem ser corrigidos aqui.</p>
+    </div></div>
   </section>
 
   <!-- 2 -->
   <section class="step" data-s="1">
-    <div class="grp">Nível de consciência</div><div class="chips" data-g="consc"></div>
-    <div class="grp">Vias aéreas</div><div class="chips" data-g="vias"></div>
-    <div class="grp">Respiração</div><div class="chips" data-g="resp"></div>
-    <div class="grp">Circulação</div><div class="chips" data-g="circ"></div>
-    <div class="grp">Pele</div><div class="chips" data-g="pele"></div>
+    <div class="g2">
+    <div><div class="grp">Nível de consciência</div><div class="chips" data-g="consc"></div></div>
+    <div><div class="grp">Vias aéreas</div><div class="chips" data-g="vias"></div></div>
+    <div><div class="grp">Respiração</div><div class="chips" data-g="resp"></div></div>
+    <div><div class="grp">Circulação</div><div class="chips" data-g="circ"></div></div>
+    <div><div class="grp">Pele</div><div class="chips" data-g="pele"></div></div>
+    </div>
     <h2>Escala de coma de Glasgow <small>total calculado</small></h2>
     <div class="score" id="score"></div>
     <div id="gcs"></div>
@@ -293,10 +340,10 @@ a.ovb.dis{opacity:.45;pointer-events:none}
     </div>
     <h2>Estado geral <em style="color:var(--or);font-style:normal">*</em></h2>
     <div class="chips crit" data-g="estado"></div>
-    <h2>Histórico</h2>
+    <div class="g2"><div><h2>Histórico</h2>
     <textarea id="hist" data-f="hist" aria-label="Histórico" placeholder="Queixa, antecedentes, medicações em uso, alergias"></textarea>
-    <h2>Exame físico geral</h2>
-    <textarea id="exame" data-f="exame" aria-label="Exame físico geral"></textarea>
+    </div><div><h2>Exame físico geral</h2>
+    <textarea id="exame" data-f="exame" aria-label="Exame físico geral"></textarea></div></div>
   </section>
 
   <!-- 4 -->
@@ -363,7 +410,7 @@ a.ovb.dis{opacity:.45;pointer-events:none}
     <div class="grp" style="color:var(--ink);font-size:14px">Assinatura <em style="color:var(--or);font-style:normal">*</em></div>
     <div class="sigw"><div class="ln"></div><span class="ph">Assine com o dedo</span><canvas id="sig_m" data-k="sig"></canvas></div>
     <div class="sigbar"><span id="sig_m_t"></span><button class="btn ghost sm" data-clr="sig">Limpar</button></div>
-    <p class="sn" style="margin-top:14px">Protótipo: nenhum dado sai deste aparelho. Na versão final, a ficha vai para a planilha e um PDF no layout da ficha em papel é gerado no Drive.</p>
+    <p class="sn" id="protonote" style="margin-top:14px">Protótipo: nenhum dado sai deste aparelho. Na versão final, a ficha vai para a planilha e um PDF no layout da ficha em papel é gerado no Drive.</p>
   </section>
 </main>
 
@@ -623,6 +670,8 @@ function vit(){
 }
 function head(){
   $('pt').innerHTML='<span class="rt">Relatório Médico de Atendimento</span>';
+  $('tback').classList.toggle('on',A.view==='ficha');
+  if(A.view==='ficha')$('tbackt').textContent=S.step?STEPS[S.step-1]:'Atendimentos';
   if(A.view!=='ficha'){
     $('gb').style.display='none';$('steps').innerHTML='';$('pnm').className='';
     if(A.view==='login'){$('pnm').textContent='Entrar';$('pst').textContent='Acesso do médico';return}
@@ -637,7 +686,7 @@ function head(){
   pn.className=S.nome?'':'empty';
   pn.textContent=S.nome||'Paciente sem nome';
   $('pst').textContent='Etapa '+(S.step+1)+' de 6 · '+STEPS[S.step];
-  $('steps').innerHTML=STEPS.map((t,i)=>'<button type="button" role="tab" aria-label="'+t+'" aria-selected="'+(i===S.step)+'" class="'+(i===S.step?'on':i<S.step?'done':'')+'" data-st="'+i+'"></button>').join('');
+  $('steps').innerHTML=STEPS.map((t,i)=>'<button type="button" role="tab" aria-label="'+t+'" aria-selected="'+(i===S.step)+'" class="'+(i===S.step?'on':i<S.step?'done':'')+'" data-st="'+i+'"><span>'+(i+1)+'. '+t+'</span></button>').join('');
 }
 function renderMeds(){
   $('mc').textContent=S.meds.length?S.meds.length+' registrados':'';
@@ -771,6 +820,8 @@ function init(){
     if(t.dataset.clr){const k=t.dataset.clr;S[k]=null;setupSig(k==='sig'?'sig_m':'sig_r');save();if(S.step===5)review();return}
   });
   $('prev').onclick=()=>S.step?go(S.step-1):toHome();
+  $('tback').onclick=()=>S.step?go(S.step-1):toHome();
+  $('protonote').style.display=API_URL?'none':'';
   $('next').onclick=()=>{
     if(S.step<5){go(S.step+1);return}
     const m=missing();review();
