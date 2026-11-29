@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relatório NOVA</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1b2a4e">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Relatório NOVA">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool for doctors in an ambulance: clinical, calm, fast to tap
+   IDEA the paper ficha rebuilt as a phone app: same sections, one per screen
+   PICTURE the live form itself; Glasgow total and vitals alerts drawn large
+   COLOUR white ground, NOVA navy for structure, NOVA orange accent, red/amber only for alerts
+   TYPE Figtree throughout, 800 for titles and scores
+   LAYOUT one calm column up to 560px, sticky header with stepper, fixed bottom nav */
+:root{color-scheme:light;--bg:#ffffff;--ink:#141c2e;--mute:#5b6478;--navy:#1b2a4e;--line:#dde2ec;--soft:#f3f5f9;--orS:#fff1ea;--red:#c62828;--redS:#fdecec;--amb:#a15c00;--ambS:#fff5e0;--ok:#1f7a4d;--okS:#e7f6ee;--or:#f26522}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0b1220;--ink:#e8ecf4;--mute:#9aa4b8;--navy:#16223f;--line:#26314a;--soft:#121b2e;--orS:#3a2116;--red:#ff6b6b;--redS:#3a1717;--amb:#ffc266;--ambS:#33260f;--ok:#6ad19c;--okS:#12301f}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0b1220;--ink:#e8ecf4;--mute:#9aa4b8;--navy:#16223f;--line:#26314a;--soft:#121b2e;--orS:#3a2116;--red:#ff6b6b;--redS:#3a1717;--amb:#ffc266;--ambS:#33260f;--ok:#6ad19c;--okS:#12301f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:560px;margin:0 auto;padding:0 16px}
+header{position:sticky;top:0;z-index:5;background:var(--navy);color:#fff}
+.top{display:flex;align-items:center;gap:10px;padding:10px 0 6px}
+.logo{display:flex;align-items:center;font-weight:800;font-size:22px;letter-spacing:-.02em;line-height:1}
+.logo svg{width:20px;height:20px;margin:0 1px}
+.brand{display:flex;flex-direction:column;gap:4px}
+.ttl{font-size:12px;opacity:.85;line-height:1.2;font-weight:500}
+.codrow{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:flex-end;margin-bottom:12px}
+.codrow .chips{margin:0}
+.codrow .rec{margin:0;flex:1 1 130px;max-width:200px}
+.chips button .dot{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:8px;vertical-align:-2px;box-shadow:0 0 0 2px var(--bg)}
+.chips button.cv-Verde .dot{background:#1f9d55}.chips button.cv-Amarelo .dot{background:#f5b800}.chips button.cv-Vermelho .dot{background:#d62828}
+.chips button.cv-Verde.sel{background:#e3f5ea;border-color:#1f9d55;color:#145c34}
+.chips button.cv-Amarelo.sel{background:#fff6d6;border-color:#d9a300;color:#6b5000}
+.chips button.cv-Vermelho.sel{background:#fde8e8;border-color:#d62828;color:#8f1b1b}
+.cks{display:flex;gap:6px}
+.ck{display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 10px;border:0;background:none;cursor:pointer;font-weight:600;white-space:nowrap}
+.ck i{width:22px;height:22px;border-radius:6px;border:2px solid var(--line);display:grid;place-items:center;flex:none}
+.ck.on i{background:var(--or);border-color:var(--or)}
+.ck.on i::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.pill{margin-left:auto;font-size:13px;padding:5px 10px;border-radius:99px;background:rgba(255,255,255,.12);white-space:nowrap;display:flex;align-items:center;gap:6px}
+.pill i{width:8px;height:8px;border-radius:50%;background:#6ad19c}
+.pill.off i{background:#ffc266}
+.pt{display:flex;gap:8px;align-items:center;font-size:14px;padding-bottom:8px;opacity:.95;flex-wrap:wrap}
+.pt .rt{font-size:19px;font-weight:700;letter-spacing:-.01em;line-height:1.2}
+.pat h1 .ag{display:block}
+div.f{margin:0 0 12px}
+.home{display:none;padding-top:6px}
+.login{display:none;max-width:420px}
+.login.on{display:block}
+.lmsg{color:var(--red);font-weight:600;min-height:24px;margin-top:10px}
+.who{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:600;margin-bottom:8px}
+.oc.fresh{border-color:var(--or);box-shadow:0 0 0 3px color-mix(in srgb,var(--or) 25%,transparent)}
+#newbar{position:fixed;left:50%;top:14px;transform:translate(-50%,-140%);z-index:8;background:var(--or);color:#fff;font-weight:700;padding:12px 18px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);transition:transform .25s,visibility .25s;white-space:nowrap;visibility:hidden}
+#newbar.on{transform:translate(-50%,0);visibility:visible}
+.home.on{display:block}
+.oc{display:block;width:100%;text-align:left;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);padding:12px 14px;margin-bottom:10px;cursor:pointer}
+.oc:active{background:var(--soft)}
+.oc .oh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.oc .oh b{color:var(--ink);font-size:16px}
+.oc .tag{margin-left:auto;font-weight:700;color:var(--ink);white-space:nowrap}
+.oc .onm{font-size:19px;font-weight:700;margin-top:6px;line-height:1.25}
+.oc .onm span{font-weight:500;color:var(--mute);font-size:15px;white-space:nowrap}
+.oc .om{margin-top:2px}
+.oc .ol{font-size:14px;color:var(--mute);margin-top:2px}
+.oc .os{display:inline-block;margin-top:8px;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--soft)}
+.oc .os.new{background:var(--orS);color:var(--or)}
+.oc .os.dr{background:var(--ambS);color:var(--amb)}
+.cd{display:inline-block;width:14px;height:14px;border-radius:50%;flex:none;background:var(--line)}
+.cd.Verde{background:#1f9d55}.cd.Amarelo{background:#f5b800}.cd.Vermelho{background:#d62828}
+.call{background:var(--soft);border-radius:14px;padding:12px 14px 6px;margin-top:14px}
+.call .ch{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;color:var(--mute);margin-bottom:6px}
+.call .ch b{color:var(--ink);font-size:15px}
+.call dl{margin:0;display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:6px 12px;font-size:15px;padding-bottom:8px}
+.call dt{color:var(--mute)}
+.call dd{margin:0;overflow-wrap:anywhere}
+.call dd .cd{vertical-align:-2px;margin-right:6px}
+.qbar{border-radius:12px;background:var(--ambS);color:var(--amb);padding:10px 14px;margin-bottom:12px;font-weight:600;font-size:14px}
+.ebar{border-radius:12px;background:var(--redS);color:var(--red);padding:10px 14px;margin-bottom:12px;font-size:14px}
+.lb{font-size:14px;font-weight:600;margin-bottom:5px}
+.lb em{color:var(--or);font-style:normal}
+.chips.dots{gap:10px;flex-wrap:nowrap}
+.chips.dots button{width:48px;height:48px;min-height:48px;padding:0;display:grid;place-items:center;font-size:0}
+.chips.dots button .dot{width:26px;height:26px;margin:0;box-shadow:none}
+.chips.dots button.sel{background:var(--bg);border-width:3px}
+.cks{margin:-4px 0 8px -10px}
+.top .g{background:var(--or);color:#fff;border-radius:6px;padding:3px 8px;font-weight:700;white-space:nowrap;font-size:14px}
+.top .pill{margin-left:auto}
+.pat h1.empty{color:var(--mute)}
+.pat .sn{font-weight:600}
+.pt .g{margin-left:auto;background:var(--or);color:#fff;border-radius:6px;padding:1px 8px;font-weight:700;white-space:nowrap}
+.steps{display:flex;gap:4px;padding-bottom:10px}
+.steps button{flex:1;height:6px;border:0;border-radius:3px;background:rgba(255,255,255,.22);padding:0;cursor:pointer}
+.steps button.done{background:rgba(255,255,255,.6)}
+.steps button.on{background:var(--or)}
+main{padding:18px 0 120px}
+h1{font-size:30px;line-height:1.05;letter-spacing:-.02em;margin:2px 0 4px;font-weight:800}
+.sn{color:var(--mute);font-size:14px;margin:0}
+section.step{display:none}
+section.step.on{display:block}
+h2{font-size:17px;margin:26px 0 10px;font-weight:700;display:flex;align-items:baseline;gap:8px}
+h2 small{font-weight:500;color:var(--mute);font-size:13px}
+label.f{display:block;margin:0 0 12px}
+label.f>span{display:block;font-size:14px;font-weight:600;margin-bottom:5px}
+label.f>span em{color:var(--or);font-style:normal}
+input,select,textarea{width:100%;font-size:16px;min-height:48px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
+textarea{min-height:110px;resize:vertical;line-height:1.45}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid color-mix(in srgb,var(--or) 45%,transparent);outline-offset:1px;border-color:var(--or)}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.chips button{min-height:44px;padding:8px 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;font-weight:500}
+.chips button.sel{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:600}
+:root[data-theme=dark] .chips button.sel{background:var(--or);border-color:var(--or)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .chips button.sel{background:var(--or);border-color:var(--or)}}
+.chips.crit button.sel[data-v="PCR"],.chips.crit button.sel[data-v="Óbito"]{background:var(--red);border-color:var(--red)}
+.grp{font-size:13px;font-weight:700;color:var(--mute);margin:14px 0 6px}
+.gcs{border:1.5px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:12px}
+.gcs h3{margin:0;font-size:15px;padding:10px 14px;background:var(--soft);display:flex;justify-content:space-between}
+.gcs h3 span{color:var(--mute);font-weight:500}
+.opt{display:flex;width:100%;align-items:center;gap:12px;min-height:46px;padding:8px 14px;border:0;border-top:1px solid var(--line);background:var(--bg);text-align:left;cursor:pointer}
+.opt b{flex:none;width:34px;height:30px;border-radius:8px;display:grid;place-items:center;background:var(--soft);font-size:14px}
+.opt.sel{background:var(--orS)}
+.opt.sel b{background:var(--or);color:#fff}
+.score{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:center;padding:16px;border-radius:14px;background:var(--navy);color:#fff;margin:14px 0}
+.score .n{font-size:56px;font-weight:800;line-height:1;letter-spacing:-.03em;grid-row:span 2}
+.score .l{font-size:15px;opacity:.9}
+.score .s{font-weight:700;font-size:18px}
+.score.mod{background:#8a5300}
+.score.grave{background:var(--red)}
+.vit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.vc{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px 8px}
+.vc label{display:flex;justify-content:space-between;font-size:14px;font-weight:600}
+.vc label i{font-style:normal;font-weight:500;color:var(--mute);font-size:13px}
+.vc input{border:0;padding:2px 0;min-height:40px;font-size:26px;font-weight:700;border-radius:0;background:transparent}
+.vc input:focus{outline:0}
+.vc .pa{display:flex;align-items:center;gap:4px;font-size:24px;color:var(--mute)}
+.vc .pa input{flex:1;color:var(--ink)}
+.vc .hint{font-size:13px;min-height:19px;color:var(--mute)}
+.vc.warn{border-color:var(--amb);background:var(--ambS)}
+.vc.warn .hint{color:var(--amb);font-weight:600}
+.vc.err{border-color:var(--red);background:var(--redS)}
+.vc.err .hint{color:var(--red);font-weight:600}
+.vc:focus-within{border-color:var(--or)}
+.card{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start;margin-bottom:8px}
+.card .t{flex:1}
+.card .t b{display:block}
+.card .t span{color:var(--mute);font-size:14px}
+.card time{font-weight:700;white-space:nowrap}
+.x{border:0;background:none;width:36px;height:36px;border-radius:8px;cursor:pointer;color:var(--mute);font-size:22px;line-height:1}
+.add{background:var(--soft);border-radius:14px;padding:14px;margin-top:6px}
+.btn{min-height:48px;padding:10px 18px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-weight:700;cursor:pointer}
+.btn.pri{background:var(--or);border-color:var(--or);color:#fff}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--mute);font-weight:600}
+.btn.sm{min-height:44px;padding:8px 14px}
+.inl{display:flex;gap:8px;align-items:flex-end}
+.inl label.f{flex:1;margin:0}
+.tg{display:flex;align-items:center;gap:12px;width:100%;padding:14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer;text-align:left;font-weight:600;min-height:56px}
+.tg i{flex:none;width:44px;height:26px;border-radius:13px;background:var(--line);position:relative;transition:background .15s}
+.tg i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}
+.tg.on{border-color:var(--red);background:var(--redS)}
+.tg.on i{background:var(--red)}
+.tg.on i::after{transform:translateX(18px)}
+.decl{font-size:14px;color:var(--mute);background:var(--soft);padding:12px;border-radius:10px;margin:12px 0}
+.sigw{position:relative;border:1.5px dashed var(--line);border-radius:12px;height:170px;background:var(--soft);touch-action:none}
+.sigw canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:12px;cursor:crosshair}
+.sigw .ph{position:absolute;left:14px;bottom:12px;color:var(--mute);font-size:14px;pointer-events:none}
+.sigw .ln{position:absolute;left:14px;right:14px;bottom:38px;border-top:1px solid var(--mute);opacity:.4;pointer-events:none}
+.sigbar{display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-size:13px;color:var(--mute)}
+.miss{border-radius:12px;background:var(--redS);padding:12px 14px;margin:12px 0}
+.miss b{color:var(--red)}
+.miss button{border:0;background:none;color:var(--ink);text-decoration:underline;padding:4px 0;cursor:pointer;display:block;min-height:32px;text-align:left}
+.okb{border-radius:12px;background:var(--okS);color:var(--ok);padding:12px 14px;margin:12px 0;font-weight:600}
+.sheet{border:1.5px solid var(--line);border-radius:14px;overflow:hidden;margin-top:14px}
+.sheet h4{margin:0;padding:10px 14px;background:var(--soft);font-size:14px;display:flex;justify-content:space-between;align-items:center}
+.sheet h4 button{border:0;background:none;color:var(--or);font-weight:700;cursor:pointer;min-height:32px}
+.sheet dl{margin:0;padding:6px 14px 10px;display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:4px 12px;font-size:15px}
+.sheet dt{color:var(--mute)}
+.sheet dd{margin:0;overflow-wrap:anywhere}
+.sheet dd.a{color:var(--amb);font-weight:600}
+.sample{font-size:13px;color:var(--mute);display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px}
+nav.bot{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--bg);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav.bot .wrap{display:flex;gap:10px;padding-top:10px;padding-bottom:10px;align-items:center}
+nav.bot .pri{flex:1}
+.saved{font-size:13px;color:var(--mute);white-space:nowrap}
+.ov{position:fixed;inset:0;z-index:9;background:rgba(10,16,30,.55);display:none;align-items:flex-end;justify-content:center}
+.ov.on{display:flex}
+.ov .box{background:var(--bg);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:24px 20px calc(24px + env(safe-area-inset-bottom,0px))}
+.ov .ic{width:56px;height:56px;border-radius:50%;background:var(--okS);color:var(--ok);display:grid;place-items:center;font-size:30px;font-weight:800;margin-bottom:10px}
+.ov .ic.q{background:var(--ambS);color:var(--amb)}
+.ov h2{margin:0 0 6px;font-size:24px}
+@media(max-width:380px){.row3{grid-template-columns:repeat(2,minmax(0,1fr))}.score .n{font-size:46px}}
+@media(prefers-reduced-motion:reduce){.tg i,.tg i::after{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div class="logo" aria-label="NOVA Emergências Médicas">N<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#f26522"/><path d="M8 4h4v4h4v4h-4v4H8v-4H4V8h4z" fill="#fff"/></svg>VA</div>
+      
+      <div class="pill" id="net"><i></i><span>Online</span></div>
+      <span class="g" id="gb"></span>
+    </div>
+    <div class="pt" id="pt"></div>
+    <div class="steps" id="steps" role="tablist" aria-label="Etapas"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="pat"><h1 id="pnm"></h1><p class="sn" id="pst"></p></div>
+  <!-- login -->
+  <section class="login" id="login">
+    <p class="sn" style="margin:4px 0 16px">Entre com seu CRM e PIN. O app lembra de você neste aparelho.</p>
+    <label class="f"><span>CRM</span><input id="l_crm" inputmode="numeric" autocomplete="username" placeholder="somente números"></label>
+    <label class="f"><span>PIN</span><input id="l_pin" type="password" inputmode="numeric" autocomplete="current-password"></label>
+    <button class="btn pri" id="l_btn" type="button" style="width:100%">Entrar</button>
+    <p class="lmsg" id="l_msg" role="alert"></p>
+  </section>
+
+  <!-- home -->
+  <section class="home" id="home">
+    <div class="who"><span id="h_who"></span><button class="btn ghost sm" id="h_out" type="button">Sair</button></div>
+    <button class="btn" id="h_ref" type="button" style="width:100%;margin-bottom:12px">Atualizar lista</button>
+    <div id="h_msg"></div>
+    <div id="h_list"></div>
+    <p class="sn" id="h_note" style="margin-top:14px"></p>
+  </section>
+
+  <!-- 1 -->
+  <section class="step" data-s="0">
+    <div class="call" id="callc"></div>
+    <h2>Identificação</h2>
+    <label class="f"><span>Nome do paciente <em>*</em></span><input id="nome" data-f="nome" autocomplete="off"></label>
+    <div class="row">
+      <label class="f"><span>Idade <em>*</em></span><input id="idade" data-f="idade" type="number" inputmode="numeric" min="0" max="120"></label>
+      <div class="f"><div class="lb">Sexo <em>*</em></div><div class="chips" data-g="sexo"></div></div>
+    </div>
+    <div class="row">
+      <label class="f"><span>Data de nascimento</span><input id="nasc" data-f="nasc" inputmode="numeric" placeholder="dd/mm/aaaa"></label>
+      <label class="f"><span>Peso (kg)</span><input id="peso" data-f="peso" inputmode="decimal"></label>
+    </div>
+    <label class="f"><span>HD (hipótese diagnóstica)</span><input id="hd" data-f="hd"></label>
+    <p class="sn">Os dados do paciente vêm da central e podem ser corrigidos aqui.</p>
+  </section>
+
+  <!-- 2 -->
+  <section class="step" data-s="1">
+    <div class="grp">Nível de consciência</div><div class="chips" data-g="consc"></div>
+    <div class="grp">Vias aéreas</div><div class="chips" data-g="vias"></div>
+    <div class="grp">Respiração</div><div class="chips" data-g="resp"></div>
+    <div class="grp">Circulação</div><div class="chips" data-g="circ"></div>
+    <div class="grp">Pele</div><div class="chips" data-g="pele"></div>
+    <h2>Escala de coma de Glasgow <small>total calculado</small></h2>
+    <div class="score" id="score"></div>
+    <div id="gcs"></div>
+  </section>
+
+  <!-- 3 -->
+  <section class="step" data-s="2">
+    <h2>Sinais vitais <small id="vh"></small></h2>
+    <div class="vit">
+      <div class="vc" data-v="pa"><label>PA <i>mmHg</i></label><div class="pa"><input id="pa_s" data-f="pa_s" inputmode="numeric" aria-label="Sistólica">/<input id="pa_d" data-f="pa_d" inputmode="numeric" aria-label="Diastólica"></div><div class="hint"></div></div>
+      <div class="vc" data-v="fc"><label for="fc">FC <i>bpm</i></label><input id="fc" data-f="fc" inputmode="numeric"><div class="hint"></div></div>
+      <div class="vc" data-v="fr"><label for="fr">FR <i>irpm</i></label><input id="fr" data-f="fr" inputmode="numeric"><div class="hint"></div></div>
+      <div class="vc" data-v="sat"><label for="sat">SatO₂ <i>%</i></label><input id="sat" data-f="sat" inputmode="numeric"><div class="hint"></div></div>
+      <div class="vc" data-v="tax"><label for="tax">TAx <i>°C</i></label><input id="tax" data-f="tax" inputmode="decimal"><div class="hint"></div></div>
+      <div class="vc" data-v="dx"><label for="dx">Dx <i>mg/dL</i></label><input id="dx" data-f="dx" inputmode="numeric"><div class="hint"></div></div>
+    </div>
+    <h2>Estado geral <em style="color:var(--or);font-style:normal">*</em></h2>
+    <div class="chips crit" data-g="estado"></div>
+    <h2>Histórico</h2>
+    <textarea id="hist" data-f="hist" aria-label="Histórico" placeholder="Queixa, antecedentes, medicações em uso, alergias"></textarea>
+    <h2>Exame físico geral</h2>
+    <textarea id="exame" data-f="exame" aria-label="Exame físico geral"></textarea>
+  </section>
+
+  <!-- 4 -->
+  <section class="step" data-s="3">
+    <h2>Realizados</h2>
+    <div class="chips" data-g="proc"></div>
+    <label class="f" style="margin-top:8px"><span>Outros</span><input id="outros" data-f="outros"></label>
+    <h2>Reposição volêmica e medicações <small id="mc"></small></h2>
+    <div id="meds"></div>
+    <div class="add">
+      <label class="f"><span>Item</span><select id="m_tipo"><option>Ringer lactato</option><option>Soro fisiológico 0,9%</option><option>Soro glicosado 5%</option><option>Medicação</option></select></label>
+      <div class="row">
+        <label class="f"><span>Volume</span><input id="m_vol" placeholder="ex.: 500 ml"></label>
+        <label class="f"><span>Via</span><select id="m_via"><option>EV</option><option>IM</option><option>VO</option><option>SC</option><option>SL</option><option>IO</option><option>Inalatória</option></select></label>
+      </div>
+      <div class="row">
+        <label class="f"><span>Medicação</span><input id="m_med" list="medl"></label>
+        <label class="f"><span>Dose</span><input id="m_dose" placeholder="ex.: 10 mg"></label>
+      </div>
+      <datalist id="medl"><option>AAS</option><option>Dipirona</option><option>Morfina</option><option>Midazolam</option><option>Ondansetrona</option><option>Adrenalina</option><option>Amiodarona</option><option>Glicose 50%</option><option>Nitroglicerina</option><option>Clopidogrel</option></datalist>
+      <div class="inl">
+        <label class="f"><span>Horário</span><input id="m_hora" type="time"></label>
+        <button class="btn sm" id="m_now" type="button">Agora</button>
+        <button class="btn pri sm" id="m_add" type="button">Adicionar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="step" data-s="4">
+    <h2>Evolução</h2>
+    <textarea id="evol" data-f="evol" aria-label="Evolução" style="min-height:140px"></textarea>
+    <h2>Intercorrências no percurso?</h2>
+    <div class="chips" data-g="inter"></div>
+    <label class="f" id="quaisw" style="margin-top:8px"><span>Quais</span><textarea id="quais" data-f="quais"></textarea></label>
+    <h2>Destino</h2>
+    <label class="f"><span>Removido para</span><input id="destino" data-f="destino" list="hosp"></label>
+    <datalist id="hosp"><option>Hospital São Lucas</option><option>Hospital Santa Casa</option><option>UPA Centro</option><option>Hospital Municipal</option><option>Permaneceu no local</option></datalist>
+    <h2>Recusa</h2>
+    <button class="tg" id="recusa" type="button" aria-pressed="false"><i></i>Paciente recusou atendimento ou remoção</button>
+    <div id="recw">
+      <p class="decl">Eu, abaixo identificado, como responsável pelo paciente, declaro e atesto a recusa ao atendimento / remoção, assumindo a inteira responsabilidade civil e/ou criminal e isentando a NOVA Emergências Médicas de quaisquer responsabilidades por possíveis consequências desta recusa.</p>
+      <label class="f"><span>Nome do responsável</span><input id="r_nome" data-f="r_nome"></label>
+      <div class="row3">
+        <label class="f"><span>RG</span><input id="r_rg" data-f="r_rg" inputmode="numeric"></label>
+        <label class="f"><span>Órgão/UF</span><input id="r_uf" data-f="r_uf" placeholder="SSP/SP"></label>
+        <label class="f"><span>CPF</span><input id="r_cpf" data-f="r_cpf" inputmode="numeric" placeholder="000.000.000-00"></label>
+      </div>
+      <div class="grp" style="color:var(--ink);font-size:14px">Assinatura do responsável</div>
+      <div class="sigw"><div class="ln"></div><span class="ph">Assine com o dedo</span><canvas id="sig_r" data-k="rsig"></canvas></div>
+      <div class="sigbar"><span id="sig_r_t"></span><button class="btn ghost sm" data-clr="rsig">Limpar</button></div>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="step" data-s="5">
+    <div id="chk"></div>
+    <div id="sum"></div>
+    <h2>Médico responsável</h2>
+    <div class="row">
+      <label class="f"><span>Nome do médico <em>*</em></span><input id="medico" data-f="medico"></label>
+      <label class="f"><span>CRM <em>*</em></span><input id="crm" data-f="crm"></label>
+    </div>
+    <div class="grp" style="color:var(--ink);font-size:14px">Assinatura <em style="color:var(--or);font-style:normal">*</em></div>
+    <div class="sigw"><div class="ln"></div><span class="ph">Assine com o dedo</span><canvas id="sig_m" data-k="sig"></canvas></div>
+    <div class="sigbar"><span id="sig_m_t"></span><button class="btn ghost sm" data-clr="sig">Limpar</button></div>
+    <p class="sn" style="margin-top:14px">Protótipo: nenhum dado sai deste aparelho. Na versão final, a ficha vai para a planilha e um PDF no layout da ficha em papel é gerado no Drive.</p>
+  </section>
+</main>
+
+<nav class="bot"><div class="wrap">
+  <button class="btn" id="prev">Voltar</button>
+  <button class="btn pri" id="next">Próximo</button>
+</div></nav>
+
+<div id="newbar" role="status"></div>
+<div class="ov" id="ov"><div class="box">
+  <div class="ic" id="ovi">✓</div>
+  <h2 id="ovt">Ficha enviada</h2>
+  <p class="sn" id="ovp"></p>
+  <div style="display:flex;gap:10px;margin-top:18px"><button class="btn pri" id="ovn" style="flex:1">Voltar aos atendimentos</button></div>
+</div></div>
+
+<script>
+{
+const KEY='nova-ficha-v4';
+const pad=n=>String(n).padStart(2,'0');
+const now=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const G={
+  cod:{m:0,o:['Verde','Amarelo','Vermelho']},
+  sexo:{m:0,o:['M','F']},
+  consc:{m:0,o:['Alerta','Verbal','Dor','Não responde']},
+  vias:{m:1,o:['Permeável','Não permeável','Êmese','Corpo estranho']},
+  resp:{m:1,o:['Normal','Difícil','Ausente','Tiragem']},
+  circ:{m:1,o:['Pulso radial','Pulso carotídeo','Pulso ausente','Hemorragia']},
+  pele:{m:1,o:['Corada','Pálida','Cianótica','Ictérica']},
+  estado:{m:0,o:['BEG','REG','MEG','PCR','Óbito']},
+  proc:{m:1,o:['Oxigenoterapia','Guedel','Aspiração','Intubação','Cricotireoidostomia','Traqueostomia','Ambu','Veia periférica','Flebotomia','Bomba de infusão','RCP','Desfibrilação','Oximetria','Monitorização ECG','Sonda gástrica','Sonda vesical','Colar cervical','Prancha rígida','KED','Imobilização MMSS/MMII','Curativo']},
+  inter:{m:0,o:['Sim','Não']}
+};
+const GCS=[
+  ['ao','Abertura ocular',[[4,'Abre espontaneamente'],[3,'À ordem verbal'],[2,'Ao estímulo de dor'],[1,'Não abre os olhos'],['NT','Não testável']]],
+  ['rv','Resposta verbal',[[5,'Orientado'],[4,'Confuso / desorientado'],[3,'Palavras desconexas'],[2,'Sons e gemidos'],[1,'Nenhuma resposta'],['NT','Não testável']]],
+  ['rm','Resposta motora',[[6,'Atende solicitações'],[5,'Localiza pressão'],[4,'Retira aos estímulos'],[3,'Flexão anormal'],[2,'Extensão anormal'],[1,'Ausente'],['NT','Não testável']]],
+  ['pup','Resposta pupilar (subtrai)',[[2,'Nenhuma reage'],[1,'Apenas uma reage'],[0,'Reação bilateral']]]
+];
+const VR={pa_s:[40,300,90,140,'PAS'],pa_d:[20,200,60,90,'PAD'],fc:[20,250,60,100],fr:[4,60,12,20],sat:[50,100,94,100],tax:[30,43,35.5,37.7],dx:[10,600,70,180]};
+const STEPS=['Atendimento','Avaliação primária','Exame e sinais vitais','Procedimentos','Evolução e destino','Revisão e assinatura'];
+
+/* ===== Integração com a central =====
+   API_URL: endereço do Apps Script publicado (Implantar > App da Web). Vazio = protótipo com dados de exemplo. */
+const API_URL='https://script.google.com/macros/s/AKfycbx1y69CdscRghfNsUlhMP2vVJDxUSYLOcuCj62hHjHABZU-Bzp2kv_WeaCG-s8Lf249/exec';
+const REFRESH_S=30;
+const MOCK=[
+  {ficha:'2026-11843',data:today(),hora:'14:18',cod:'Vermelho',recurso:'APH',percurso:'Ida',status:'Em deslocamento',equipe:'UTI1D',carro:'VTR 02 · ABC1D23',condutor:'Carlos Pereira',enf:'Ana Paula Ribeiro',coren:'321654-SP',medico:'Dr. Rafael Menezes',crm:'123456',nome:'Maria Aparecida Souza',nasc:'12/03/1959',idade:'67',sexo:'F',peso:'72',acomp:'José Souza (marido)',conv:'Unimed · Nacional',matricula:'0045 8821 0003',motivo:'Dor torácica há 40 min com sudorese',diag:'Dor torácica',origem:'Residência',origemEnd:'Rua das Acácias, 120 – Centro – Campinas',setor:'',destino:'Hospital São Lucas',destinoEnd:'Av. Brasil, 900 – Campinas',obs:'Portão azul, cachorro no quintal'},
+  {ficha:'2026-11851',data:today(),hora:'15:05',cod:'Amarelo',recurso:'TIT',tipoRec:'Uti Ida/Volta',percurso:'Ida/Volta',status:'Aguardando saída',equipe:'UTI1D',carro:'VTR 02 · ABC1D23',condutor:'Carlos Pereira',enf:'Ana Paula Ribeiro',coren:'321654-SP',medico:'Dr. Rafael Menezes',crm:'123456',nome:'Antônio Carlos Lima',nasc:'02/08/1945',idade:'81',sexo:'M',peso:'64',acomp:'Filha (Cláudia)',conv:'Bradesco Saúde · Top',matricula:'778 0021 455',motivo:'Transporte para tomografia de crânio',diag:'AVC isquêmico em investigação',origem:'Hospital Municipal',origemEnd:'Rua Treze de Maio, 450 – Centro',setor:'UTI adulto · leito 7',destino:'Clínica Imagem Center',destinoEnd:'Av. Norte-Sul, 1200 – Cambuí',obs:'Paciente em O₂ 3 L/min'},
+  {ficha:'2026-11855',data:today(),hora:'15:20',cod:'Verde',recurso:'ARP',percurso:'Ida',status:'Aberta',equipe:'UTI2D',carro:'VTR 04 · DEF4G56',condutor:'Marcos Lima',enf:'Juliana Costa',coren:'',medico:'Dra. Helena Prado',crm:'654321',nome:'Lúcia Fernandes',nasc:'',idade:'54',sexo:'F',peso:'',acomp:'',conv:'Particular',matricula:'',motivo:'Alta hospitalar para residência',diag:'Pós-operatório de fratura de fêmur',origem:'Hospital Santa Casa',origemEnd:'',setor:'Enfermaria 3 · leito 12',destino:'Residência',destinoEnd:'Rua Ipê, 33 – Taquaral',obs:''}
+];
+const blankClin=()=>({consc:'',vias:[],resp:[],circ:[],pele:[],ao:'',rv:'',rm:'',pup:'',pa_s:'',pa_d:'',fc:'',fr:'',sat:'',tax:'',dx:'',vhora:'',estado:'',hist:'',exame:'',proc:[],outros:'',meds:[],
+  evol:'',inter:'',quais:'',recusa:false,r_nome:'',r_rg:'',r_uf:'',r_cpf:'',rsig:null,sig:null});
+const sampleClin=()=>({consc:'Alerta',vias:['Permeável'],resp:['Difícil'],circ:['Pulso radial'],pele:['Pálida'],ao:'4',rv:'4',rm:'6',pup:'0',
+  pa_s:'150',pa_d:'95',fc:'112',fr:'24',sat:'91',tax:'36.4',dx:'238',vhora:'14:31',estado:'REG',
+  hist:'HAS e DM2, em uso de losartana e metformina. Nega alergias. Dor retroesternal em aperto, irradiada para MSE, iniciada em repouso.',
+  exame:'Sudoreica, corada -1. MV+ bilateral sem ruídos adventícios. BRNF 2T sem sopros. Abdome flácido, indolor.',
+  proc:['Oxigenoterapia','Veia periférica','Monitorização ECG','Oximetria'],
+  meds:[{tipo:'Soro fisiológico 0,9%',vol:'500 ml',med:'',dose:'',via:'EV',hora:'14:32'},{tipo:'Medicação',vol:'',med:'AAS',dose:'300 mg',via:'VO',hora:'14:35'}],
+  evol:'Mantém dor 6/10 após AAS. ECG de 12 derivações com supra de ST em DII, DIII e aVF. Contato com hemodinâmica do destino às 14:40.',inter:'Não',step:2});
+const sx=v=>{v=String(v||'').trim().toUpperCase();return v.startsWith('M')?'M':v.startsWith('F')?'F':''};
+const ncrm=v=>String(v||'').replace(/\D/g,'').replace(/^0+/,'');
+const fromCall=c=>Object.assign({step:0,t0:Date.now(),saved:null,call:c},blankClin(),{ficha:String(c.ficha),equipe:c.equipe||'',carro:c.carro||'',condutor:c.condutor||'',enf:c.enf||'',cod:c.cod||'',recurso:c.recurso||'',trajeto:c.percurso||'',data:c.data||today(),hora:c.hora||'',origem:c.origem||'',motivo:c.motivo||'',
+  nome:c.nome||'',idade:String(c.idade||''),sexo:sx(c.sexo),nasc:c.nasc||'',peso:String(c.peso||''),conv:c.conv||'',hd:c.diag||'',destino:c.destino||'',medico:c.medico||(A.user&&A.user.nome)||'',crm:c.crm||(A.user&&A.user.crm)||''});
+const defaultApp=()=>({user:null,view:'login',cur:null,drafts:{},done:{},queue:[],cache:[],seen:{}});
+
+let A,S=null,CALLS=[],loadMsg='',fresh={};
+const start=d=>{
+  A=d&&d.drafts?d:null;
+  if(!A){try{const r=localStorage.getItem(KEY);if(r)A=JSON.parse(r)}catch(e){}}
+  if(!A)A=defaultApp();
+  if(!A.seen)A.seen={};
+  if(!A.user)A.view='login';
+  else if(A.view==='ficha'&&A.cur&&A.drafts[A.cur])S=A.drafts[A.cur];
+  else{A.view='home';A.cur=null}
+  init();if(A.user)loadCalls();
+};
+
+const $=id=>document.getElementById(id);
+let saveT;
+const persist=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(A))}catch(e){}},250)};
+const save=()=>{if(S){S.saved=now();A.drafts[S.ficha]=S}persist();netPill()};
+const auth=()=>'crm='+encodeURIComponent(A.user.crm)+'&pin='+encodeURIComponent(A.user.pin);
+
+/* login */
+function doLogin(){
+  const crm=ncrm($('l_crm').value),pin=$('l_pin').value.trim(),msg=$('l_msg'),btn=$('l_btn');
+  if(!crm||!pin){msg.textContent='Informe o CRM e o PIN.';return}
+  unlockAudio();
+  if(!API_URL){
+    const c=MOCK.find(x=>ncrm(x.crm)===crm);
+    A.user={crm,pin,nome:c?c.medico:'Médico(a) CRM '+crm};
+    if(c&&crm==='123456'&&!Object.keys(A.drafts).length){const f=fromCall(MOCK[0]);A.drafts[f.ficha]=Object.assign(f,sampleClin())}
+    A.view='home';persist();show();loadCalls();return;
+  }
+  btn.disabled=true;msg.textContent='Entrando…';
+  fetch(API_URL+'?action=login&crm='+encodeURIComponent(crm)+'&pin='+encodeURIComponent(pin))
+    .then(r=>r.json()).then(j=>{
+      if(!j.ok){msg.textContent=j.error==='Acesso negado'?'CRM ou PIN incorretos, ou médico inativo.':j.error;return}
+      A.user={crm,pin,nome:j.medico.nome};A.view='home';A.seen={};persist();msg.textContent='';show();loadCalls();
+    }).catch(()=>{msg.textContent='Sem conexão. Tente de novo quando houver sinal.'}).finally(()=>{btn.disabled=false});
+}
+function logout(){
+  if(Object.keys(A.drafts).length&&!confirmOut){confirmOut=true;$('h_out').textContent='Sair? Há fichas em andamento (toque de novo)';setTimeout(()=>{confirmOut=false;$('h_out').textContent='Sair'},4000);return}
+  confirmOut=false;A.user=null;A.view='login';CALLS=[];persist();show();
+}
+let confirmOut=false;
+
+/* chamados */
+function loadCalls(){
+  if(!A.user)return;
+  if(!API_URL){CALLS=MOCK.filter(c=>ncrm(c.crm)===A.user.crm);loadMsg='';markNew();renderHome();return}
+  $('h_ref').disabled=true;
+  fetch(API_URL+'?action=list&'+auth())
+    .then(r=>r.json()).then(j=>{
+      if(!j.ok){if(j.error==='Acesso negado'){A.user=null;A.view='login';$('l_msg').textContent='Seu acesso mudou. Entre de novo.';persist();show()}throw new Error(j.error||'erro')}
+      CALLS=j.calls||[];A.cache=CALLS;A.cacheAt=now();loadMsg='';markNew();persist()})
+    .catch(()=>{if(!A.user)return;CALLS=A.cache||[];loadMsg='Sem conexão com a central. Mostrando a lista salva'+(A.cacheAt?' às '+A.cacheAt:'')+'.'})
+    .finally(()=>{$('h_ref').disabled=false;renderHome();flushQueue()});
+}
+function markNew(){
+  const first=!Object.keys(A.seen).length;let n=0;
+  CALLS.forEach(c=>{const id=String(c.ficha);if(!A.seen[id]){A.seen[id]=1;if(!first){fresh[id]=1;n++}}});
+  if(n)alertNew(n);
+}
+let actx=null;
+function unlockAudio(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}}
+function alertNew(n){
+  try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}
+  try{if(actx){[0,0.35].forEach(t=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.value=0.25;o.connect(g);g.connect(actx.destination);o.start(actx.currentTime+t);o.stop(actx.currentTime+t+0.25)})}}catch(e){}
+  const b=$('newbar');b.textContent=n>1?n+' novos atendimentos':'Novo atendimento recebido';b.classList.add('on');setTimeout(()=>b.classList.remove('on'),6000);
+}
+function post(f){
+  return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({crm:A.user.crm,pin:A.user.pin,ficha:f})})
+    .then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.error||'erro');return j});
+}
+let flushing=false;
+function flushQueue(){
+  if(!API_URL||!A.user||flushing||!A.queue.length||!navigator.onLine)return;
+  flushing=true;
+  const f=A.queue[0];
+  post(f).then(()=>{A.queue.shift();A.done[f.ficha]='enviada';persist();flushing=false;renderHome();flushQueue()}).catch(()=>{flushing=false});
+}
+function openList(){return CALLS.filter(c=>!A.done[String(c.ficha)])}
+function renderHome(){
+  if(A.view!=='home')return;
+  const list=openList(),q=A.queue.length;
+  $('h_who').textContent=(A.user.nome||'')+' · CRM '+A.user.crm;
+  $('h_msg').innerHTML=(loadMsg?'<div class="ebar">'+esc(loadMsg)+'</div>':'')+(q?'<div class="qbar">'+q+' ficha'+(q>1?'s':'')+' aguardando sinal para envio</div>':'');
+  $('h_list').innerHTML=list.length?list.map(c=>{
+    const id=String(c.ficha),d=A.drafts[id];
+    const st=d?'<span class="os dr">Ficha em andamento · etapa '+(d.step+1)+' de 6</span>':'<span class="os new">'+(fresh[id]?'Acabou de chegar':'Novo')+' · '+esc(c.status||'aberta')+'</span>';
+    return '<button type="button" class="oc'+(fresh[id]?' fresh':'')+'" data-open="'+esc(id)+'"><div class="oh"><span class="cd '+esc(c.cod)+'"></span><b>'+esc(c.hora)+'</b><span>Nº '+esc(id)+'</span><span class="tag">'+esc([c.recurso,c.percurso].filter(Boolean).join(' · '))+'</span></div>'+
+      '<div class="onm">'+esc(c.nome||'Paciente sem nome')+(c.idade||sx(c.sexo)?' <span>'+esc([c.idade?c.idade+' a':'',sx(c.sexo)].filter(Boolean).join(' · '))+'</span>':'')+'</div>'+
+      (c.motivo?'<div class="om">'+esc(c.motivo)+'</div>':'')+'<div class="ol">'+esc([c.origem,c.destino].filter(Boolean).join(' → '))+(c.equipe?' · '+esc(c.equipe):'')+'</div>'+st+'</button>'}).join('')
+    :'<p class="sn" style="padding:24px 0;text-align:center">Nenhum atendimento seu em aberto.<br>A lista atualiza sozinha a cada '+REFRESH_S+' segundos.</p>';
+  const sent=Object.keys(A.done).length;
+  $('h_note').textContent=(API_URL?'Atendimentos disparados pela central para o seu CRM.':'Protótipo: entre com CRM 123456 e qualquer PIN para ver chamados de exemplo.')+(sent?' '+sent+' ficha'+(sent>1?'s':'')+' finalizada'+(sent>1?'s':'')+' neste aparelho.':'');
+  head();
+}
+function openCall(id){
+  const c=CALLS.find(x=>String(x.ficha)===id);
+  S=A.drafts[id]||fromCall(c);
+  if(c)S.call=c;
+  delete fresh[id];
+  A.view='ficha';A.cur=id;fill();go(S.step);
+}
+function toHome(){A.view='home';A.cur=null;S=null;persist();show();window.scrollTo(0,0)}
+function renderCall(){
+  const c=S.call||{},df=s=>String(s||'').split('-').reverse().join('/');
+  const rows=[['Data e hora',df(S.data)+(S.hora?' · '+S.hora:'')],
+    ['Código',(S.cod?'<span class="cd '+esc(S.cod)+'"></span>'+esc(S.cod):'—')+(S.recurso?' · '+esc(S.recurso):'')+(S.trajeto?' · '+esc(S.trajeto):''),1],
+    ['Tipo de recurso',c.tipoRec],['Motivo',S.motivo],['Diagnóstico',c.diag],
+    ['Equipe',[S.equipe,S.carro].filter(Boolean).join(' · ')],['Condutor',S.condutor],['Enfermagem',(S.enf||'')+(c.coren?' · COREN '+c.coren:'')],
+    ['Origem',[S.origem,c.origemEnd,c.setor].filter(Boolean).join(' · ')],['Destino',[c.destino,c.destinoEnd].filter(Boolean).join(' · ')],
+    ['Convênio',[S.conv,c.matricula?'matr. '+c.matricula:''].filter(Boolean).join(' · ')],['Acompanhante',c.acomp],['Observações',c.obs]];
+  $('callc').innerHTML='<div class="ch"><span>Dados da central · somente leitura</span><b>Nº '+esc(S.ficha)+'</b></div><dl>'+rows.filter(r=>r[1]).map(([a,b,h])=>'<dt>'+a+'</dt><dd>'+(h?b:esc(b))+'</dd>').join('')+'</dl>';
+}
+
+function netPill(){
+  const on=navigator.onLine,p=$('net');
+  p.classList.toggle('off',!on);
+  p.querySelector('span').textContent=on?(S&&S.saved?'Salvo '+S.saved:'Online'):'Sem sinal · salvo no aparelho';
+}
+
+function renderChips(){
+  document.querySelectorAll('[data-g]').forEach(el=>{
+    const k=el.dataset.g,g=G[k],v=S[k];
+    el.innerHTML=g.o.map(o=>{const s=g.m?(v||[]).includes(o):v===o;const cl=(k==='cod'?'cv-'+o+' ':'')+(s?'sel':'');return '<button type="button" data-v="'+esc(o)+'" aria-pressed="'+s+'"'+(cl?' class="'+cl.trim()+'"':'')+(k==='cod'?' aria-label="'+esc(o)+'" title="'+esc(o)+'"':'')+'>'+(k==='cod'?'<span class="dot"></span>':'')+esc(o)+'</button>'}).join('');
+  });
+  $('quaisw').style.display=S.inter==='Sim'?'block':'none';
+  document.querySelectorAll('[data-tj]').forEach(b=>{const on=S.trajeto===b.dataset.tj;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+}
+function renderGCS(){
+  $('gcs').innerHTML=GCS.map(([k,t,opts])=>'<div class="gcs" data-k="'+k+'"><h3>'+t+'<span>'+(S[k]===''?'—':esc(S[k]))+'</span></h3>'+opts.map(([p,l])=>{const s=String(p)===S[k];return '<button type="button" class="opt'+(s?' sel':'')+'" data-p="'+p+'" aria-pressed="'+s+'"><b>'+p+'</b>'+l+'</button>'}).join('')+'</div>').join('');
+  const sc=$('score'),r=gcs();
+  sc.className='score'+(r.cls?' '+r.cls:'');
+  sc.innerHTML='<div class="n">'+r.n+'</div><div class="s">'+r.s+'</div><div class="l">'+r.l+'</div>';
+}
+function gcs(){
+  const a=['ao','rv','rm'].map(k=>S[k]);
+  if(a.some(x=>x===''))return{n:'—',s:'Glasgow incompleto',l:'Marque abertura ocular, verbal e motora',cls:''};
+  if(a.includes('NT'))return{n:'NT',s:'Componente não testável',l:'Registre o motivo na evolução',cls:''};
+  const t=a.reduce((x,y)=>x+ +y,0),p=S.pup===''?null:+S.pup,tp=p===null?null:t-p;
+  const ref=tp??t,cls=ref<=8?'grave':ref<=12?'mod':'';
+  const s=ref<=8?'TCE/rebaixamento grave · avaliar via aérea definitiva':ref<=12?'Moderado':'Leve';
+  return{n:tp??t,s,l:'GCS '+t+(p===null?' · pupilar não marcada':' − pupilar '+p+' = GCS-P '+tp),cls,short:p===null?'GCS '+t:'GCS-P '+tp};
+}
+function vit(){
+  let alerts=0;
+  document.querySelectorAll('.vc').forEach(c=>{
+    const ks=c.dataset.v==='pa'?['pa_s','pa_d']:[c.dataset.v];
+    let st='',msg=[];
+    ks.forEach(k=>{
+      const raw=S[k];if(raw===''||raw==null)return;
+      const v=parseFloat(String(raw).replace(',','.')),[mn,mx,lo,hi,lb]=VR[k];
+      if(isNaN(v)||v<mn||v>mx){st='err';msg.push('Valor improvável'+(lb?' ('+lb+')':''));return}
+      if(v<lo){st=st||'warn';msg.push((lb?lb+' ':'')+'abaixo de '+String(lo).replace('.',','))}
+      else if(v>hi&&!(k==='sat')){st=st||'warn';msg.push((lb?lb+' ':'')+'acima de '+String(hi).replace('.',','))}
+    });
+    if(st)alerts++;
+    c.className='vc'+(st?' '+st:'');
+    c.querySelector('.hint').textContent=msg[0]||'';
+  });
+  $('vh').textContent=S.vhora?'aferidos às '+S.vhora:'';
+  return alerts;
+}
+function head(){
+  $('pt').innerHTML='<span class="rt">Relatório Médico de Atendimento</span>';
+  if(A.view!=='ficha'){
+    $('gb').style.display='none';$('steps').innerHTML='';$('pnm').className='';
+    if(A.view==='login'){$('pnm').textContent='Entrar';$('pst').textContent='Acesso do médico';return}
+    const n=openList().length;
+    $('pnm').textContent='Meus atendimentos';$('pst').textContent=n+' em aberto · atualiza a cada '+REFRESH_S+' s';return;
+  }
+  $('gb').style.display='';
+  const r=gcs();
+  $('gb').textContent=r.short||'GCS —';
+  const pn=$('pnm'),ag=[S.idade?S.idade+' anos':'',S.sexo].filter(Boolean).join(' · ');
+  pn.className=S.nome?'':'empty';
+  pn.textContent=S.nome||'Paciente sem nome';
+  $('pst').textContent='Etapa '+(S.step+1)+' de 6 · '+STEPS[S.step];
+  $('steps').innerHTML=STEPS.map((t,i)=>'<button type="button" role="tab" aria-label="'+t+'" aria-selected="'+(i===S.step)+'" class="'+(i===S.step?'on':i<S.step?'done':'')+'" data-st="'+i+'"></button>').join('');
+}
+function renderMeds(){
+  $('mc').textContent=S.meds.length?S.meds.length+' registrados':'';
+  $('meds').innerHTML=S.meds.length?S.meds.map((m,i)=>'<div class="card"><div class="t"><b>'+esc(m.tipo==='Medicação'?(m.med||'Medicação'):m.tipo)+'</b><span>'+[m.tipo==='Medicação'?'':m.med,m.vol,m.dose,m.via].filter(Boolean).map(esc).join(' · ')+'</span></div><time>'+esc(m.hora||'—')+'</time><button class="x" type="button" data-rm="'+i+'" aria-label="Remover">×</button></div>').join(''):'<p class="sn">Nenhuma solução ou medicação registrada.</p>';
+}
+function renderRecusa(){
+  const b=$('recusa');b.classList.toggle('on',!!S.recusa);b.setAttribute('aria-pressed',!!S.recusa);
+  $('recw').style.display=S.recusa?'block':'none';
+  if(S.recusa)setupSig('sig_r');
+}
+const REQ=[['nome','Nome do paciente',0],['idade','Idade',0],['sexo','Sexo',0],['consc','Nível de consciência',1],['estado','Estado geral',2],['medico','Nome do médico',5],['crm','CRM',5],['sig','Assinatura do médico',5]];
+function missing(){
+  const m=REQ.filter(([k])=>!S[k]||(Array.isArray(S[k])&&!S[k].length));
+  if(S.recusa&&!S.rsig)m.push(['rsig','Assinatura do responsável (recusa)',4]);
+  if(S.recusa&&!S.r_nome)m.push(['r_nome','Nome do responsável (recusa)',4]);
+  if(['ao','rv','rm'].some(k=>S[k]===''))m.push(['ao','Glasgow incompleto',1]);
+  return m;
+}
+function review(){
+  const m=missing(),r=gcs(),al=vit();
+  $('chk').innerHTML=m.length?'<div class="miss"><b>'+(m.length>1?'Faltam ':'Falta ')+m.length+' item'+(m.length>1?'s':'')+' obrigatório'+(m.length>1?'s':'')+'</b>'+m.map(([k,l,s])=>'<button type="button" data-go="'+s+'" data-fk="'+k+'">'+esc(l)+(s===5?'':' → '+STEPS[s])+'</button>').join('')+'</div>':'<div class="okb">Tudo preenchido. Assine e envie.</div>';
+  const L=(a)=>a&&a.length?a.join(', '):'—';
+  const v=(k,u)=>S[k]?esc(String(S[k]).replace('.',','))+(u||''):'—';
+  const blk=(t,s,rows)=>'<div class="sheet"><h4>'+t+'<button type="button" data-go="'+s+'">Editar</button></h4><dl>'+rows.map(([a,b,c])=>'<dt>'+a+'</dt><dd'+(c?' class="a"':'')+'>'+b+'</dd>').join('')+'</dl></div>';
+  $('sum').innerHTML=
+    blk('Ficha de atendimento',0,[['Nº ficha',esc(S.ficha||'—')],['Código',esc(S.cod||'—')],['Recurso',esc(S.recurso||'—')+(S.trajeto?' · '+esc(S.trajeto):'')],['Data',esc(S.data.split('-').reverse().join('/'))+' '+esc(S.hora)],['Equipe',esc(S.equipe||'—')+(S.carro?' · '+esc(S.carro):'')],['Condutor',esc(S.condutor||'—')],['Enfermagem',esc(S.enf||'—')],['Origem',esc(S.origem||'—')],['Motivo',esc(S.motivo||'—')]])+
+    blk('Identificação',0,[['Paciente',esc(S.nome||'—')+(S.idade?', '+esc(S.idade)+' anos':'')+(S.sexo?', '+esc(S.sexo):'')],['Nascimento · peso',esc(S.nasc||'—')+' · '+(S.peso?esc(S.peso)+' kg':'—')],['Convênio',esc(S.conv||'—')],['HD',esc(S.hd||'—')]])+
+    blk('Avaliação primária',1,[['Consciência',esc(S.consc||'—')],['Vias aéreas',esc(L(S.vias))],['Respiração',esc(L(S.resp))],['Circulação',esc(L(S.circ))],['Pele',esc(L(S.pele))],['Glasgow',esc(r.n+' · '+r.l),r.cls]])+
+    blk('Exame e sinais vitais',2,[['PA',S.pa_s?v('pa_s')+'/'+v('pa_d')+' mmHg':'—'],['FC · FR',v('fc',' bpm')+' · '+v('fr',' irpm')],['SatO₂ · TAx',v('sat','%')+' · '+v('tax',' °C')],['Dx',v('dx',' mg/dL')],['Alertas',al?al+' sinal(is) fora da faixa':'nenhum',al],['Estado geral',esc(S.estado||'—'),S.estado==='PCR'||S.estado==='Óbito'],['Histórico',esc(S.hist||'—')],['Exame físico',esc(S.exame||'—')]])+
+    blk('Procedimentos',3,[['Realizados',esc(L(S.proc))+(S.outros?'; '+esc(S.outros):'')],['Soluções/med.',S.meds.length?S.meds.map(x=>esc((x.tipo==='Medicação'?x.med:x.tipo)+' '+[x.vol,x.dose,x.via].filter(Boolean).join(' ')+' às '+(x.hora||'—'))).join('<br>'):'—']])+
+    blk('Evolução e destino',4,[['Evolução',esc(S.evol||'—')],['Intercorrências',esc(S.inter||'—')+(S.inter==='Sim'&&S.quais?': '+esc(S.quais):'')],['Removido para',esc(S.destino||'—')],['Recusa',S.recusa?'Sim — '+esc(S.r_nome||'responsável não informado'):'Não',S.recusa]]);
+}
+
+/* signatures */
+const sigs={};
+function setupSig(id){
+  const c=$(id),k=c.dataset.k,w=c.clientWidth,h=c.clientHeight;if(!w)return;
+  const dpr=window.devicePixelRatio||1;
+  if(c.width!==Math.round(w*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr)}
+  const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,w,h);
+  x.lineWidth=2.4;x.lineCap='round';x.lineJoin='round';x.strokeStyle=getComputedStyle(document.body).color;
+  if(S[k]){const im=new Image();im.onload=()=>x.drawImage(im,0,0,w,h);im.src=S[k]}
+  c.parentNode.querySelector('.ph').style.display=S[k]?'none':'';
+  $(id+'_t').textContent=S[k]?'Assinado às '+(S[k+'_h']||''):'';
+  if(sigs[id])return;sigs[id]=1;
+  let dr=false,lx,ly;
+  const pos=e=>{const b=c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+  c.addEventListener('pointerdown',e=>{dr=true;c.setPointerCapture(e.pointerId);[lx,ly]=pos(e);c.parentNode.querySelector('.ph').style.display='none'});
+  c.addEventListener('pointermove',e=>{if(!dr)return;const ctx=c.getContext('2d'),[nx,ny]=pos(e);ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(nx,ny);ctx.stroke();lx=nx;ly=ny});
+  const end=()=>{if(!dr)return;dr=false;S[k]=c.toDataURL('image/png');S[k+'_h']=now();$(id+'_t').textContent='Assinado às '+S[k+'_h'];save();if(S.step===5)review()};
+  c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+}
+
+function show(){
+  const home=A.view==='home',lg=A.view==='login';
+  $('home').classList.toggle('on',home);$('login').classList.toggle('on',lg);
+  document.querySelector('nav.bot').style.display=home||lg?'none':'';
+  document.querySelectorAll('section.step').forEach(s=>s.classList.toggle('on',A.view==='ficha'&&+s.dataset.s===S.step));
+  if(lg){head();return}
+  if(home){renderHome();head();return}
+  $('prev').textContent=S.step?'Voltar':'Atendimentos';
+  $('next').textContent=S.step===5?'Finalizar e enviar':'Próximo';
+  head();
+  if(S.step===1)renderGCS();
+  if(S.step===2)vit();
+  if(S.step===4)renderRecusa();
+  if(S.step===0)renderCall();
+  if(S.step===5){review();setupSig('sig_m')}
+}
+function go(i,focusKey){
+  S.step=Math.max(0,Math.min(5,i));save();show();window.scrollTo(0,0);
+  if(focusKey&&$(focusKey))setTimeout(()=>{$(focusKey).focus();$(focusKey).scrollIntoView({block:'center'})},50);
+}
+function finish(){
+  const f=S,btn=$('next');
+  const done=(ok,pdf)=>{
+    delete A.drafts[f.ficha];
+    if(ok)A.done[f.ficha]='enviada';else{A.done[f.ficha]='fila';A.queue.push(f)}
+    persist();btn.disabled=false;
+    $('ovi').className='ic'+(ok?'':' q');$('ovi').textContent=ok?'✓':'⏱';
+    $('ovt').textContent=ok?'Ficha enviada':'Na fila de envio';
+    const p=$('ovp');p.textContent=ok?'Ficha nº '+f.ficha+' registrada'+(API_URL?' e PDF gerado no Drive.':'. (Protótipo: envio simulado.)'):'Sem conexão agora. A ficha nº '+f.ficha+' fica salva no aparelho e será enviada sozinha quando houver sinal.';
+    if(pdf){const a=document.createElement('a');a.href=pdf;a.textContent=' Abrir PDF';a.target='_blank';a.rel='noopener';p.appendChild(a)}
+    $('ov').classList.add('on');
+  };
+  if(!API_URL){done(true,'');return}
+  if(!navigator.onLine){done(false);return}
+  btn.disabled=true;btn.textContent='Enviando…';
+  post(f).then(j=>done(true,j.pdfUrl||'')).catch(()=>done(false)).finally(()=>{btn.textContent='Finalizar e enviar'});
+}
+function fill(){
+  document.querySelectorAll('[data-f]').forEach(el=>{el.value=S[el.dataset.f]??''});
+  $('m_hora').value=now();
+  renderChips();renderMeds();
+}
+
+function init(){
+  $('h_ref').onclick=()=>{unlockAudio();loadCalls()};
+  $('h_out').onclick=logout;
+  $('l_btn').onclick=doLogin;
+  $('l_pin').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+  setInterval(()=>{if(A.user&&A.view==='home'&&navigator.onLine)loadCalls()},REFRESH_S*1000);
+  if(S)fill();show();netPill();
+  document.addEventListener('input',e=>{
+    const k=e.target.dataset&&e.target.dataset.f;if(!k||!S)return;
+    S[k]=e.target.value;
+    if(VR[k]){if(!S.vhora)S.vhora=now();vit()}
+    if(k==='nome'||k==='idade')head();
+    save();
+  });
+  document.addEventListener('click',e=>{
+    const t=e.target.closest('button');if(!t)return;
+    if(t.dataset.open!==undefined){openCall(t.dataset.open);return}
+    const g=t.parentNode.dataset&&t.parentNode.dataset.g;
+    if(g&&t.dataset.v!==undefined){
+      const v=t.dataset.v;
+      if(G[g].m){const a=S[g]||[];S[g]=a.includes(v)?a.filter(x=>x!==v):[...a,v]}
+      else S[g]=S[g]===v?'':v;
+      renderChips();head();save();return;
+    }
+    if(t.dataset.p!==undefined){const k=t.closest('.gcs').dataset.k;S[k]=S[k]===t.dataset.p?'':t.dataset.p;renderGCS();head();save();return}
+    if(t.dataset.tj){S.trajeto=S.trajeto===t.dataset.tj?'':t.dataset.tj;renderChips();save();return}
+    if(t.dataset.st!==undefined){go(+t.dataset.st);return}
+    if(t.dataset.go!==undefined){go(+t.dataset.go,t.dataset.fk);return}
+    if(t.dataset.rm!==undefined){S.meds.splice(+t.dataset.rm,1);renderMeds();save();return}
+    if(t.dataset.clr){const k=t.dataset.clr;S[k]=null;setupSig(k==='sig'?'sig_m':'sig_r');save();if(S.step===5)review();return}
+  });
+  $('prev').onclick=()=>S.step?go(S.step-1):toHome();
+  $('next').onclick=()=>{
+    if(S.step<5){go(S.step+1);return}
+    const m=missing();review();
+    if(m.length){$('chk').scrollIntoView({behavior:'smooth',block:'center'});return}
+    finish();
+  };
+  $('ovn').onclick=()=>{$('ov').classList.remove('on');toHome()};
+  $('recusa').onclick=()=>{S.recusa=!S.recusa;renderRecusa();save()};
+  $('m_now').onclick=()=>{$('m_hora').value=now()};
+  $('m_add').onclick=()=>{
+    const m={tipo:$('m_tipo').value,vol:$('m_vol').value.trim(),med:$('m_med').value.trim(),dose:$('m_dose').value.trim(),via:$('m_via').value,hora:$('m_hora').value};
+    if(m.tipo==='Medicação'&&!m.med){$('m_med').focus();return}
+    S.meds.push(m);['m_vol','m_med','m_dose'].forEach(i=>$(i).value='');$('m_hora').value=now();renderMeds();save();
+  };
+  window.addEventListener('online',()=>{netPill();flushQueue()});window.addEventListener('offline',netPill);
+  const ro=new ResizeObserver(()=>{if(!S)return;if(S.step===5)setupSig('sig_m');if(S.step===4&&S.recusa)setupSig('sig_r')});ro.observe(document.body);
+  setInterval(()=>{if(S)head()},60000);
+}
+
+window.claude?.hot?.snapshot?.(()=>A);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
+}
+</script>
+<script>
+if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+</script>
+</body>
+</html>
