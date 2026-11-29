@@ -497,7 +497,7 @@ function loadCalls(){
       if(!j.ok){if(j.error==='Troque a senha'){A.view='senha';persist();show()}if(j.error==='Acesso negado'){A.user=null;A.view='login';$('l_msg').textContent='Seu acesso mudou. Entre de novo.';persist();show()}throw new Error(j.error||'erro')}
       CALLS=j.calls||[];A.cache=CALLS;A.cacheAt=now();loadMsg='';markNew();persist()})
     .catch(()=>{if(!A.user)return;CALLS=A.cache||[];loadMsg='Sem conexão com a central. Mostrando a lista salva'+(A.cacheAt?' às '+A.cacheAt:'')+'.'})
-    .finally(()=>{$('h_ref').disabled=false;renderHome();flushQueue()});
+    .finally(()=>{$('h_ref').disabled=false;renderHome();flushQueue();flushEvents()});
 }
 function markNew(){
   const first=!Object.keys(A.seen).length;let n=0;
@@ -514,6 +514,15 @@ function alertNew(n){
 function post(f){
   return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({crm:A.user.crm,pin:A.user.pin,ficha:f})})
     .then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.error||'erro');return j});
+}
+/* eventos de acompanhamento (aberto): ficam na fila se não houver sinal */
+function sendEvent(ficha,tipo){if(!API_URL)return;(A.evq=A.evq||[]).push({ficha,tipo,quando:new Date().toISOString()});persist();flushEvents()}
+let evBusy=false;
+function flushEvents(){
+  if(!API_URL||!A.user||evBusy||!(A.evq&&A.evq.length)||!navigator.onLine)return;
+  evBusy=true;const e=A.evq[0];
+  fetch(API_URL+'?action=evento&tipo='+e.tipo+'&ficha='+encodeURIComponent(e.ficha)+'&quando='+encodeURIComponent(e.quando)+'&'+auth())
+    .then(r=>r.json()).then(()=>{A.evq.shift();persist();evBusy=false;flushEvents()}).catch(()=>{evBusy=false});
 }
 let flushing=false;
 function flushQueue(){
@@ -541,6 +550,7 @@ function renderHome(){
 }
 function openCall(id){
   const c=CALLS.find(x=>String(x.ficha)===id);
+  if(!A.drafts[id])sendEvent(id,'aberto');
   S=A.drafts[id]||fromCall(c);
   if(c)S.call=c;
   delete fresh[id];
@@ -768,7 +778,7 @@ function init(){
     if(m.tipo==='Medicação'&&!m.med){$('m_med').focus();return}
     S.meds.push(m);['m_vol','m_med','m_dose'].forEach(i=>$(i).value='');$('m_hora').value=now();renderMeds();save();
   };
-  window.addEventListener('online',()=>{netPill();flushQueue()});window.addEventListener('offline',netPill);
+  window.addEventListener('online',()=>{netPill();flushQueue();flushEvents()});window.addEventListener('offline',netPill);
   const ro=new ResizeObserver(()=>{if(!S)return;if(S.step===5)setupSig('sig_m');if(S.step===4&&S.recusa)setupSig('sig_r')});ro.observe(document.body);
   setInterval(()=>{if(S)head()},60000);
 }
