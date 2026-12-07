@@ -302,6 +302,16 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
 .af .av{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:15px;padding-right:6px}
 .af .av .w{color:var(--amb);font-weight:700}
 @media(min-width:900px){#tl,#acts,#nx{max-width:640px}}
+.sir{display:none;position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:20;width:min(520px,calc(100% - 24px));border:0;border-radius:14px;background:#c62828;color:#fff;padding:12px 16px;text-align:left;box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer;animation:sirp 1s infinite}
+.sir.on{display:block}
+.sir b{display:block;font-size:18px;font-weight:800}
+.sir span{font-size:14px;opacity:.95}
+@keyframes sirp{50%{background:#8e0000}}
+.mic{display:inline-flex;align-items:center;gap:6px;margin:6px 0 4px;min-height:40px;padding:6px 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;font-size:14px;cursor:pointer}
+.mic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.mic.on{background:var(--red);border-color:var(--red);color:#fff}
+.mic.on span::after{content:' · ouvindo… toque para parar'}
+@media(prefers-reduced-motion:reduce){.sir{animation:none}}
 </style>
 </head>
 <body>
@@ -568,6 +578,7 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
 </div></nav>
 
 <div id="newbar" role="status"></div>
+<button type="button" id="sirene" class="sir" role="alert"></button>
 <div class="ov" id="msov"><div class="box">
   <h2 id="ms_t"></h2>
   <p class="sn" id="ms_p" style="margin-bottom:12px"></p>
@@ -748,6 +759,7 @@ function logout(){
   const b=$('hout'),t=$('houtt');
   if(!confirmOut){confirmOut=true;b.classList.add('warn');t.textContent='Confirmar';toast('Toque de novo em Sair para confirmar.'+(Object.keys(A.drafts).length?' As fichas em andamento ficam salvas.':''));setTimeout(()=>{confirmOut=false;b.classList.remove('warn');t.textContent='Sair'},4000);return}
   confirmOut=false;b.classList.remove('warn');t.textContent='Sair';$('newbar').classList.remove('on');
+  sirenStop();micStop();try{wakeL&&wakeL.release()}catch(e){}
   A.user=null;A.view='login';A.cur=null;S=null;CALLS=[];persist();show();window.scrollTo(0,0);
 }
 let confirmOut=false;
@@ -762,7 +774,7 @@ function loadCalls(){
       if(!j.ok){if(j.error==='Troque a senha'){A.view='senha';persist();show()}if(j.error==='Acesso negado'){A.user=null;A.view='login';$('l_msg').textContent='Seu acesso mudou. Entre de novo.';persist();show()}throw new Error(j.error||'erro')}
       CALLS=j.calls||[];A.cache=CALLS;A.cacheAt=now();loadMsg='';markNew();persist()})
     .catch(()=>{if(!A.user)return;CALLS=A.cache||[];loadMsg='Sem conexão com a central. Mostrando a lista salva'+(A.cacheAt?' às '+A.cacheAt:'')+'.'})
-    .finally(()=>{$('h_ref').disabled=false;renderHome();flushQueue();flushEvents();flushStatus()});
+    .finally(()=>{$('h_ref').disabled=false;renderHome();sirenCheck();manterTela();flushQueue();flushEvents();flushStatus()});
 }
 function markNew(){
   const first=!Object.keys(A.seen).length;let n=0;
@@ -776,6 +788,57 @@ function alertNew(n){
   try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}
   try{if(actx){[0,0.35].forEach(t=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.value=0.25;o.connect(g);g.connect(actx.destination);o.start(actx.currentTime+t);o.stop(actx.currentTime+t+0.25)})}}catch(e){}
   const b=$('newbar');b.textContent=n>1?n+' novos atendimentos':'Novo atendimento recebido';b.classList.add('on');setTimeout(()=>b.classList.remove('on'),6000);
+}
+/* ===== Sirene (Enfermagem): toca até o atendimento ser confirmado (Confirmar atendimento) =====
+   Só toca com o app aberto na tela; o navegador libera o som depois do primeiro toque na página. */
+let sirOn=false,sirT=null,wakeL=null;
+function pendentes(){
+  if(!A||!A.user||uP()!=='e'||activeDraft())return [];
+  return openList().filter(c=>{const d=A.drafts[dk(c.ficha)];return !(d&&d.ms&&d.ms.conf)&&!(c.ops&&c.ops.conf)});
+}
+function sirenCheck(){const p=pendentes();if(p.length)sirenStart(p);else sirenStop()}
+function sirenCycle(){
+  try{if(actx&&actx.state==='running'){const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();o.type='sawtooth';
+    o.frequency.setValueAtTime(650,t);o.frequency.linearRampToValueAtTime(1350,t+0.9);o.frequency.linearRampToValueAtTime(650,t+1.8);
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.35,t+0.05);g.gain.setValueAtTime(0.35,t+1.75);g.gain.exponentialRampToValueAtTime(0.0001,t+1.85);
+    o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+1.9)}}catch(e){}
+  try{navigator.vibrate&&navigator.vibrate([600,300,600])}catch(e){}
+}
+function sirenStart(p){
+  const b=$('sirene');
+  b.innerHTML='<b>🚨 '+(p.length>1?p.length+' atendimentos aguardando':'Novo atendimento')+'</b><span>Nº '+esc(p.map(c=>c.ficha).join(', '))+' · toque para abrir e confirmar</span>';
+  b.dataset.open=String(p[0].ficha);b.classList.add('on');
+  if(sirOn)return;sirOn=true;sirenCycle();sirT=setInterval(sirenCycle,2000);
+}
+function sirenStop(){sirOn=false;clearInterval(sirT);sirT=null;const b=$('sirene');if(b)b.classList.remove('on');try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}}
+/* Enfermagem: mantém a tela acesa enquanto o app estiver aberto (evita o celular dormir e silenciar a sirene) */
+async function manterTela(){
+  try{if(A&&A.user&&uP()==='e'&&'wakeLock' in navigator&&document.visibilityState==='visible'&&!wakeL){wakeL=await navigator.wakeLock.request('screen');wakeL.addEventListener('release',()=>{wakeL=null})}}catch(e){}
+}
+/* ===== Ditado: botão de microfone nos campos de texto (reconhecimento de voz do navegador) ===== */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const MIC_IDS=['hist','exame','evol','quais','hist_e','anot','ic_t'];
+let rec=null,recId='';
+function micSetup(){
+  if(!SR)return;
+  MIC_IDS.forEach(id=>{const ta=$(id);if(!ta||ta.dataset.hasmic)return;ta.dataset.hasmic='1';
+    const b=document.createElement('button');b.type='button';b.className='mic';b.dataset.mic=id;
+    b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Ditar</span>';
+    ta.insertAdjacentElement('afterend',b)});
+}
+function micStop(){if(rec)try{rec.stop()}catch(e){}}
+function micToggle(id){
+  if(rec){const same=recId===id;micStop();if(same)return}
+  const ta=$(id);if(!ta)return;
+  const r=new SR();r.lang='pt-BR';r.continuous=true;r.interimResults=true;
+  const base=ta.value.replace(/\s+$/,'');
+  r.onresult=e=>{let fin='',tmp='';for(let i=0;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)fin+=x[0].transcript+' ';else tmp+=x[0].transcript}
+    let txt=(base?base+' ':'')+(fin+tmp).replace(/\s+/g,' ').trim();if(S&&S.perfil==='e')txt=txt.toUpperCase();
+    ta.value=txt;ta.dispatchEvent(new Event('input',{bubbles:true}))};
+  r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')toast('Permita o uso do microfone para ditar.');else if(e.error==='network')toast('O ditado precisa de internet.')};
+  r.onend=()=>{document.querySelectorAll('.mic.on').forEach(b=>b.classList.remove('on'));if(rec===r){rec=null;recId=''}};
+  rec=r;recId=id;
+  try{r.start();const b=document.querySelector('.mic[data-mic="'+id+'"]');if(b)b.classList.add('on')}catch(e){rec=null;recId=''}
 }
 function post(f){
   return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(authBody(f.perfil==='e'?{action:'ficha',ficha:f}:{ficha:f}))})
@@ -1121,6 +1184,8 @@ function setupSig(id){
 function show(){
   const home=A.view==='home',lg=A.view==='login'||A.view==='senha';
   document.body.dataset.p=A.view==='ficha'&&S?(S.perfil||'m'):uP();
+  micStop();
+  if(A.user)sirenCheck();else sirenStop();
   if(A.view==='login')renderLogin();
   if(A.view==='senha')$('s_tx').textContent='Primeiro acesso: crie a sua senha. Use de 4 a 8 números, diferente do '+PERFIS[uP()].doc+'. Ela vale para os próximos acessos.';
   $('home').classList.toggle('on',home);$('login').classList.toggle('on',A.view==='login');$('senha').classList.toggle('on',A.view==='senha');
@@ -1185,6 +1250,9 @@ function init(){
   $('s_out').onclick=()=>{A.user=null;A.view='login';persist();show()};
   $('l_pin').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
   setInterval(()=>{if(A.user&&A.view==='home'&&navigator.onLine)loadCalls()},REFRESH_S*1000);
+  micSetup();
+  document.addEventListener('touchstart',unlockAudio,{passive:true});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){manterTela();if(A.user&&A.view==='home'&&navigator.onLine)loadCalls()}});
   if(S)fill();show();netPill();
   const NUM=['ms_k','l_crm','l_pin','s_n1','s_n2'];
   const up=el=>{
@@ -1209,7 +1277,9 @@ function init(){
     save();
   });
   document.addEventListener('click',e=>{
+    unlockAudio();
     const t=e.target.closest('button');if(!t)return;
+    if(t.dataset.mic){micToggle(t.dataset.mic);return}
     if(t.dataset.lp){A.lp=t.dataset.lp;persist();renderLogin();head();return}
     if(t.dataset.yn&&SH){answerYn(t.dataset.yn);return}
     if(t.dataset.open!==undefined){openCall(t.dataset.open);return}
