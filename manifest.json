@@ -1,7 +1,7 @@
 {
   "name": "Relatório Médico de Atendimento — NOVA",
   "short_name": "Relatório NOVA",
-  "description": "Ficha de atendimento médico digital da NOVA Emergências Médicas",
+  "description": "Relatórios de atendimento (médico e enfermagem) da NOVA Emergências Médicas",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
