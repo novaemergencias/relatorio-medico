@@ -261,8 +261,8 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
 .prof button small{display:block;font-weight:500;color:var(--mute);font-size:12px;margin-top:3px}
 .prof button.sel{border-color:var(--or);background:var(--orS);box-shadow:inset 0 0 0 1px var(--or)}
 .pt .fn{margin-left:auto;font-weight:800;font-size:17px;white-space:nowrap}
-.pat .sub{display:flex;align-items:center;gap:8px;color:var(--navy);font-weight:800;font-size:19px;line-height:1.25;margin-top:4px}
-.pat .sub .cd{width:22px;height:22px;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.45)}
+.pat .sub{display:flex;align-items:center;gap:7px;color:var(--navy);font-weight:700;font-size:15px;line-height:1.25;margin-top:4px}
+.pat .sub .cd{width:16px;height:16px;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.45)}
 :root[data-theme=dark] .pat .sub{color:var(--ink)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .pat .sub{color:var(--ink)}}
 .nxb{display:block;width:100%;text-align:left;border:0;border-radius:16px;background:var(--or);color:#fff;padding:14px 18px;cursor:pointer;font-weight:800;font-size:21px;line-height:1.2;margin-top:4px}
@@ -302,10 +302,8 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
 .af .av{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:15px;padding-right:6px}
 .af .av .w{color:var(--amb);font-weight:700}
 @media(min-width:900px){#tl,#acts,#nx{max-width:640px}}
-.sir{display:none;position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:20;width:min(520px,calc(100% - 24px));border:0;border-radius:14px;background:#c62828;color:#fff;padding:12px 16px;text-align:left;box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer;animation:sirp 1s infinite}
-.sir.on{display:block}
-.sir b{display:block;font-size:18px;font-weight:800}
-.sir span{font-size:14px;opacity:.95}
+.sir{display:none;border:0;border-radius:8px;background:#c62828;color:#fff;padding:4px 10px;cursor:pointer;animation:sirp 1s infinite;white-space:nowrap;font:800 13px/1.3 Figtree,system-ui,sans-serif;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+.sir.on{display:inline-block}
 @keyframes sirp{50%{background:#8e0000}}
 .mic{display:inline-flex;align-items:center;gap:6px;margin:6px 0 4px;min-height:40px;padding:6px 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;font-size:14px;cursor:pointer}
 .mic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -325,6 +323,7 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
       <button type="button" class="hout" id="hout" aria-label="Sair do app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/></svg><span id="houtt">Sair</span></button>
     </div>
     <div class="pt" id="pt"></div>
+    <button type="button" id="sirene" class="sir" role="alert"></button>
     <div class="steps" id="steps" role="tablist" aria-label="Etapas"></div>
   </div>
 </header>
@@ -578,7 +577,6 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
 </div></nav>
 
 <div id="newbar" role="status"></div>
-<button type="button" id="sirene" class="sir" role="alert"></button>
 <div class="ov" id="msov"><div class="box">
   <h2 id="ms_t"></h2>
   <p class="sn" id="ms_p" style="margin-bottom:12px"></p>
@@ -596,7 +594,7 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
   <div class="ic" id="ovi">✓</div>
   <h2 id="ovt">Ficha enviada</h2>
   <p class="sn" id="ovp"></p>
-  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:18px"><button class="btn ovb" id="ovn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>Voltar ao Atendimento</button><a class="btn pri ovb" id="ovpdf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Ver Relatório</a></div>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:18px"><button class="btn ovb" id="ovn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>Voltar Tela Inicial</button><a class="btn pri ovb" id="ovpdf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Ver Relatório</a></div>
   <p class="ovnote" id="ovnote"></p>
 </div></div>
 
@@ -806,7 +804,8 @@ function sirenCycle(){
 }
 function sirenStart(p){
   const b=$('sirene');
-  b.innerHTML='<b>🚨 '+(p.length>1?p.length+' atendimentos aguardando':'Novo atendimento')+'</b><span>Nº '+esc(p.map(c=>c.ficha).join(', '))+' · toque para abrir e confirmar</span>';
+  b.textContent='🚨 '+(p.length>1?p.length+' novos atendimentos':'Novo atendimento · Nº '+p[0].ficha);
+  b.title='Toque para abrir e confirmar: Nº '+p.map(c=>c.ficha).join(', ');
   b.dataset.open=String(p[0].ficha);b.classList.add('on');
   if(sirOn)return;sirOn=true;sirenCycle();sirT=setInterval(sirenCycle,2000);
 }
@@ -950,8 +949,10 @@ function vit(){
   return alerts;
 }
 function head(){
-  const fic=A.view==='ficha'&&S;
+  const fic=A.view==='ficha'&&S,sb=$('sirene');
+  $('pt').parentNode.appendChild(sb);
   $('pt').innerHTML='<span class="rt">'+(A.view==='login'?'NOVA Emergências Médicas':P().t)+'</span>'+(fic?'<span class="fn">Ficha Nº: '+esc(String(S.fichaOS||S.ficha).replace(/^\d{4}-/,''))+(S.missao==='V'?' (volta)':'')+'</span>':'');
+  {const fn=$('pt').querySelector('.fn');$('pt').insertBefore(sb,fn||null)}
   $('tback').classList.toggle('on',A.view==='ficha');
   $('hout').classList.toggle('on',!!A.user&&A.view!=='login');
   if(fic)$('tbackt').textContent=S.perfil==='e'?(sk()==='eh'?'Atendimentos':'Missão'):(S.step?stName(STP()[S.step-1][0]):'Atendimentos');
