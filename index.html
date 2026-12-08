@@ -832,7 +832,7 @@ function micToggle(id){
   const r=new SR();r.lang='pt-BR';r.continuous=true;r.interimResults=true;
   const base=ta.value.replace(/\s+$/,'');
   r.onresult=e=>{let fin='',tmp='';for(let i=0;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)fin+=x[0].transcript+' ';else tmp+=x[0].transcript}
-    let txt=(base?base+' ':'')+(fin+tmp).replace(/\s+/g,' ').trim();if(S&&S.perfil==='e')txt=txt.toUpperCase();
+    let txt=(base?base+' ':'')+(fin+tmp).replace(/\s+/g,' ').trim();if(S)txt=txt.toUpperCase();
     ta.value=txt;ta.dispatchEvent(new Event('input',{bubbles:true}))};
   r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')toast('Permita o uso do microfone para ditar.');else if(e.error==='network')toast('O ditado precisa de internet.')};
   r.onend=()=>{document.querySelectorAll('.mic.on').forEach(b=>b.classList.remove('on'));if(rec===r){rec=null;recId=''}};
@@ -1259,7 +1259,7 @@ function init(){
   const up=el=>{
     if(!el||!el.matches||!el.matches('input,textarea'))return;
     if(NUM.includes(el.id)){if(el.id==='ms_k'){const v=el.value.replace(/\D/g,'');if(v!==el.value)el.value=v}return}
-    if(!S||S.perfil!=='e')return;
+    if(!S)return;
     const ty=(el.type||'text').toLowerCase();
     if(el.tagName!=='TEXTAREA'&&ty!=='text'&&ty!=='search')return;
     if(el.inputMode==='numeric'||el.inputMode==='decimal')return;
