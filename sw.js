@@ -1,6 +1,6 @@
 /* Service worker do Relatório NOVA: o app abre mesmo sem sinal.
    Ao publicar uma versão nova do index.html, aumente o número abaixo. */
-const VERSION = 'nova-equipe-1';
+const VERSION = 'nova-equipe-2';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
