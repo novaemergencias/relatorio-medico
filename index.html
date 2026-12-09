@@ -261,8 +261,8 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
 .prof button small{display:block;font-weight:500;color:var(--mute);font-size:12px;margin-top:3px}
 .prof button.sel{border-color:var(--or);background:var(--orS);box-shadow:inset 0 0 0 1px var(--or)}
 .pt .fn{margin-left:auto;font-weight:800;font-size:17px;white-space:nowrap}
-.pat .sub{display:flex;align-items:center;gap:7px;color:var(--navy);font-weight:700;font-size:15px;line-height:1.25;margin-top:4px}
-.pat .sub .cd{width:16px;height:16px;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.45)}
+.pat .sub{display:flex;align-items:center;gap:8px;color:var(--navy);font-weight:800;font-size:19px;line-height:1.25;margin-top:4px}
+.pat .sub .cd{width:22px;height:22px;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.45)}
 :root[data-theme=dark] .pat .sub{color:var(--ink)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .pat .sub{color:var(--ink)}}
 .nxb{display:block;width:100%;text-align:left;border:0;border-radius:16px;background:var(--or);color:#fff;padding:14px 18px;cursor:pointer;font-weight:800;font-size:21px;line-height:1.2;margin-top:4px}
@@ -302,8 +302,10 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
 .af .av{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:15px;padding-right:6px}
 .af .av .w{color:var(--amb);font-weight:700}
 @media(min-width:900px){#tl,#acts,#nx{max-width:640px}}
-.sir{display:none;border:0;border-radius:8px;background:#c62828;color:#fff;padding:4px 10px;cursor:pointer;animation:sirp 1s infinite;white-space:nowrap;font:800 13px/1.3 Figtree,system-ui,sans-serif;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
-.sir.on{display:inline-block}
+.sir{display:none;position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:20;width:min(520px,calc(100% - 24px));border:0;border-radius:14px;background:#c62828;color:#fff;padding:12px 16px;text-align:left;box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer;animation:sirp 1s infinite}
+.sir.on{display:block}
+.sir b{display:block;font-size:18px;font-weight:800}
+.sir span{font-size:14px;opacity:.95}
 @keyframes sirp{50%{background:#8e0000}}
 .mic{display:inline-flex;align-items:center;gap:6px;margin:6px 0 4px;min-height:40px;padding:6px 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;font-size:14px;cursor:pointer}
 .mic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -323,7 +325,6 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
       <button type="button" class="hout" id="hout" aria-label="Sair do app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/></svg><span id="houtt">Sair</span></button>
     </div>
     <div class="pt" id="pt"></div>
-    <button type="button" id="sirene" class="sir" role="alert"></button>
     <div class="steps" id="steps" role="tablist" aria-label="Etapas"></div>
   </div>
 </header>
@@ -559,6 +560,7 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
     </div>
     <div class="only-e">
     <h2>Profissional de enfermagem</h2>
+    <p class="sn" style="margin:-4px 0 10px">Confirme quem realizou este atendimento. Os dados vêm do empenho da central; corrija se houve troca de profissional.</p>
     <div class="row">
       <label class="f"><span>Nome <em>*</em></span><input id="enf" data-f="enf"></label>
       <label class="f"><span>COREN <em>*</em></span><input id="coren" data-f="coren"></label>
@@ -577,6 +579,7 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
 </div></nav>
 
 <div id="newbar" role="status"></div>
+<button type="button" id="sirene" class="sir" role="alert"></button>
 <div class="ov" id="msov"><div class="box">
   <h2 id="ms_t"></h2>
   <p class="sn" id="ms_p" style="margin-bottom:12px"></p>
@@ -594,7 +597,7 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
   <div class="ic" id="ovi">✓</div>
   <h2 id="ovt">Ficha enviada</h2>
   <p class="sn" id="ovp"></p>
-  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:18px"><button class="btn ovb" id="ovn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>Voltar Tela Inicial</button><a class="btn pri ovb" id="ovpdf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Ver Relatório</a></div>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:18px"><button class="btn ovb" id="ovn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>Voltar ao Atendimento</button><a class="btn pri ovb" id="ovpdf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Ver Relatório</a></div>
   <p class="ovnote" id="ovnote"></p>
 </div></div>
 
@@ -631,7 +634,7 @@ const GCS=[
 const VR={pa_s:[40,300,90,140,'PAS'],pa_d:[20,200,60,90,'PAD'],fc:[20,250,60,100],fr:[4,60,12,20],sat:[50,100,94,100],tax:[30,43,35.5,37.7],dx:[10,600,70,180]};
 const PERFIS={
   m:{n:'Médico',sub:'CRM',doc:'CRM',t:'Relatório Médico de Atendimento',st:[['0','Atendimento'],['1','Avaliação primária'],['2','Exame e sinais vitais'],['3','Procedimentos'],['4','Evolução e destino'],['5','Revisão e assinatura']]},
-  e:{n:'Enfermagem',sub:'COREN',doc:'COREN',t:'Relatório de Enfermagem',st:[['eh','Missão'],['0','Dados do atendimento'],['e1','Histórico e sinais vitais'],['3','Procedimentos e materiais'],['e3','Relatório e entrega'],['ei','Intercorrências'],['4','Termo de recusa'],['es','Assinatura'],['5','Revisão e envio']]}
+  e:{n:'Enfermagem',sub:'Equipe',doc:'Equipe',t:'Relatório de Enfermagem',st:[['eh','Missão'],['0','Dados do atendimento'],['e1','Histórico e sinais vitais'],['3','Procedimentos e materiais'],['e3','Relatório e entrega'],['ei','Intercorrências'],['4','Termo de recusa'],['es','Assinatura'],['5','Revisão e envio']]}
 };
 const uP=()=>(A&&A.user&&A.user.perfil)||'m';
 const P=()=>PERFIS[(S&&S.perfil)||uP()]||PERFIS.m;
@@ -665,7 +668,7 @@ const sx=v=>{v=String(v||'').trim().toUpperCase();return v.startsWith('M')?'M':v
 const ncrm=v=>String(v||'').replace(/\D/g,'').replace(/^0+/,'');
 const fromCall=(c,p)=>{const f=Object.assign({step:0,perfil:p||'m',t0:Date.now(),saved:null,call:c},blankClin(),{fichaOS:String(c.fichaOS||c.ficha),missao:c.missao||'I',tipoRec:c.tipoRec||'',hrOrigem:c.hrOrigem||'',coren:c.coren||'',ficha:String(c.ficha),equipe:c.equipe||'',carro:c.carro||'',condutor:c.condutor||'',enf:c.enf||'',cod:c.cod||'',recurso:c.recurso||'',trajeto:c.percurso||'',data:c.data||today(),hora:c.hora||'',origem:c.origem||'',motivo:c.motivo||'',
   nome:c.nome||'',idade:String(c.idade||''),sexo:sx(c.sexo),nasc:c.nasc||'',peso:String(c.peso||''),conv:c.conv||'',hd:c.diag||'',destino:c.destino||'',medico:c.medico||(A.user&&A.user.nome)||'',crm:c.crm||(A.user&&A.user.crm)||''});
-  if(f.perfil==='e'){f.medico=c.medico||'';f.crm=c.crm||'';f.enf=(A.user&&A.user.nome)||c.enf||'';f.coren=(A.user&&A.user.coren)||c.coren||'';
+  if(f.perfil==='e'){f.medico=c.medico||'';f.crm=c.crm||'';f.enf=c.enf||'';f.coren=ncrm(c.coren)||'';
     Object.keys(c.ops||{}).forEach(k=>{const o=c.ops[k];f.ms[k]={hora:o.hora,env:true};if(o.km)f.ms[k].km=o.km})}
   return f};
 const defaultApp=()=>({user:null,lp:'m',view:'login',cur:null,drafts:{},done:{},queue:[],sq:[],cache:[],seen:{}});
@@ -688,12 +691,13 @@ const $=id=>document.getElementById(id);
 let saveT;
 const persist=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(A))}catch(e){}},250)};
 const save=()=>{if(S){S.saved=now();A.drafts[dk(S.ficha,S.perfil)]=S}persist();netPill()};
-const auth=()=>uP()==='e'?'perfil=e&coren='+encodeURIComponent(A.user.coren)+'&pin='+encodeURIComponent(A.user.pin):'crm='+encodeURIComponent(A.user.crm)+'&pin='+encodeURIComponent(A.user.pin);
-const authBody=o=>Object.assign(uP()==='e'?{perfil:'e',coren:A.user.coren,pin:A.user.pin}:{crm:A.user.crm,pin:A.user.pin},o);
+const auth=()=>uP()==='e'?'perfil=e&equipe='+encodeURIComponent(A.user.equipe)+'&pin='+encodeURIComponent(A.user.pin):'crm='+encodeURIComponent(A.user.crm)+'&pin='+encodeURIComponent(A.user.pin);
+const authBody=o=>Object.assign(uP()==='e'?{perfil:'e',equipe:A.user.equipe,pin:A.user.pin}:{crm:A.user.crm,pin:A.user.pin},o);
 /* versões anteriores (só médico): fichas guardadas sem o perfil na chave */
 function migrar(){
   if(!A.lp)A.lp='m';if(!A.sq)A.sq=[];
   if(A.user&&!A.user.perfil)A.user.perfil='m';
+  if(A.user&&A.user.perfil==='e'&&!A.user.equipe){A.user=null;A.view='login';A.lp='e'}
   const ren=o=>{const n={};Object.keys(o||{}).forEach(k=>{n[/^[me]:/.test(k)?k:'m:'+k]=o[k]});return n};
   A.drafts=ren(A.drafts);A.done=ren(A.done);
   Object.keys(A.drafts).forEach(k=>{if(!A.drafts[k].perfil)A.drafts[k].perfil=k.slice(0,1)});
@@ -706,21 +710,24 @@ function renderLogin(){
   const lp=A.lp||'m',d=PERFIS[lp].doc;
   $('l_pf').innerHTML=Object.entries(PERFIS).map(([k,p])=>'<button type="button" data-lp="'+k+'" class="'+(k===lp?'sel':'')+'" aria-pressed="'+(k===lp)+'">'+p.n+'<small>'+p.sub+' + senha</small></button>').join('');
   $('l_lb').textContent=d;
-  $('l_tx').textContent='Entre com seu '+d+' e sua senha. No primeiro acesso, a senha é o próprio '+d+'. O app lembra de você neste aparelho.';
+  const li=$('l_crm');
+  if(lp==='e'){li.inputMode='text';li.placeholder='ex.: BAS1D';li.setAttribute('autocapitalize','characters');
+    $('l_tx').textContent='Entre com a equipe da viatura e a senha da equipe. O tablet fica conectado à equipe e recebe todos os atendimentos dela, qualquer que seja o profissional de plantão.'}
+  else{li.inputMode='numeric';li.placeholder='somente números';li.removeAttribute('autocapitalize');
+    $('l_tx').textContent='Entre com seu '+d+' e sua senha. No primeiro acesso, a senha é o próprio '+d+'. O app lembra de você neste aparelho.'}
 }
 function doLogin(){
   const lp=A.lp||'m',d=PERFIS[lp].doc;
-  const crm=ncrm($('l_crm').value),pin=$('l_pin').value.trim(),msg=$('l_msg'),btn=$('l_btn');
-  if(!crm||!pin){msg.textContent='Informe o '+d+' e a senha.';return}
+  const crm=lp==='e'?$('l_crm').value.replace(/\s+/g,'').toUpperCase():ncrm($('l_crm').value),pin=$('l_pin').value.trim(),msg=$('l_msg'),btn=$('l_btn');
+  if(!crm||!pin){msg.textContent=lp==='e'?'Informe a equipe e a senha.':'Informe o '+d+' e a senha.';return}
   unlockAudio();
   if(lp==='e'){
-    if(!API_URL){A.user={perfil:'e',coren:crm,pin,nome:'Enfermagem COREN '+crm};A.view=pin===crm?'senha':'home';persist();show();if(A.view==='home')loadCalls();return}
+    if(!API_URL){A.user={perfil:'e',equipe:crm,pin,nome:'Equipe '+crm};A.view='home';persist();show();loadCalls();return}
     btn.disabled=true;msg.textContent='Entrando…';
-    fetch(API_URL+'?perfil=e&action=login&coren='+encodeURIComponent(crm)+'&pin='+encodeURIComponent(pin))
+    fetch(API_URL+'?perfil=e&action=login&equipe='+encodeURIComponent(crm)+'&pin='+encodeURIComponent(pin))
       .then(r=>r.json()).then(j=>{
-        if(!j.ok){msg.textContent=j.error==='Acesso negado'?'COREN ou senha incorretos, ou cadastro inativo. Após 5 tentativas erradas, o acesso fica bloqueado por 15 minutos.':j.error;return}
-        A.user={perfil:'e',coren:crm,pin,nome:j.enf.nome,id:j.enf.id};A.seen={};msg.textContent='';
-        if(j.trocarSenha){A.view='senha';persist();show();return}
+        if(!j.ok){msg.textContent=j.error==='Acesso negado'?'Equipe ou senha incorretas, ou equipe bloqueada. Após 5 tentativas erradas, o acesso fica bloqueado por 15 minutos.':j.error;return}
+        A.user={perfil:'e',equipe:j.enf.equipe||crm,pin,nome:j.enf.nome};A.seen={};msg.textContent='';
         A.view='home';persist();show();loadCalls();
       }).catch(()=>{msg.textContent='Sem conexão. Tente de novo quando houver sinal.'}).finally(()=>{btn.disabled=false});
     return;
@@ -744,7 +751,7 @@ function doLogin(){
 function saveSenha(){
   const n1=$('s_n1').value.trim(),n2=$('s_n2').value.trim(),msg=$('s_msg'),btn=$('s_btn');
   if(!/^\d{4,8}$/.test(n1)){msg.textContent='A senha deve ter de 4 a 8 números.';return}
-  if(n1===(uP()==='e'?A.user.coren:A.user.crm)){msg.textContent='A nova senha não pode ser igual ao '+PERFIS[uP()].doc+'.';return}
+  if(n1===(uP()==='e'?A.user.equipe:A.user.crm)){msg.textContent='A nova senha não pode ser igual ao '+PERFIS[uP()].doc+'.';return}
   if(n1!==n2){msg.textContent='As duas senhas não conferem.';return}
   const ok=()=>{A.user.pin=n1;A.view='home';$('s_n1').value=$('s_n2').value='';msg.textContent='';persist();show();loadCalls()};
   if(!API_URL){ok();return}
@@ -765,7 +772,7 @@ let confirmOut=false;
 /* chamados */
 function loadCalls(){
   if(!A.user)return;
-  if(!API_URL){CALLS=uP()==='e'?MOCK.filter(c=>ncrm(c.coren)===A.user.coren):MOCK.filter(c=>ncrm(c.crm)===A.user.crm);loadMsg='';markNew();renderHome();return}
+  if(!API_URL){CALLS=uP()==='e'?MOCK.filter(c=>String(c.equipe).toUpperCase()===A.user.equipe):MOCK.filter(c=>ncrm(c.crm)===A.user.crm);loadMsg='';markNew();renderHome();return}
   $('h_ref').disabled=true;
   fetch(API_URL+'?action=list&'+auth())
     .then(r=>r.json()).then(j=>{
@@ -804,8 +811,7 @@ function sirenCycle(){
 }
 function sirenStart(p){
   const b=$('sirene');
-  b.textContent='🚨 '+(p.length>1?p.length+' novos atendimentos':'Novo atendimento · Nº '+p[0].ficha);
-  b.title='Toque para abrir e confirmar: Nº '+p.map(c=>c.ficha).join(', ');
+  b.innerHTML='<b>🚨 '+(p.length>1?p.length+' atendimentos aguardando':'Novo atendimento')+'</b><span>Nº '+esc(p.map(c=>c.ficha).join(', '))+' · toque para abrir e confirmar</span>';
   b.dataset.open=String(p[0].ficha);b.classList.add('on');
   if(sirOn)return;sirOn=true;sirenCycle();sirT=setInterval(sirenCycle,2000);
 }
@@ -832,7 +838,7 @@ function micToggle(id){
   const r=new SR();r.lang='pt-BR';r.continuous=true;r.interimResults=true;
   const base=ta.value.replace(/\s+$/,'');
   r.onresult=e=>{let fin='',tmp='';for(let i=0;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)fin+=x[0].transcript+' ';else tmp+=x[0].transcript}
-    let txt=(base?base+' ':'')+(fin+tmp).replace(/\s+/g,' ').trim();if(S)txt=txt.toUpperCase();
+    let txt=(base?base+' ':'')+(fin+tmp).replace(/\s+/g,' ').trim();if(S&&S.perfil==='e')txt=txt.toUpperCase();
     ta.value=txt;ta.dispatchEvent(new Event('input',{bubbles:true}))};
   r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')toast('Permita o uso do microfone para ditar.');else if(e.error==='network')toast('O ditado precisa de internet.')};
   r.onend=()=>{document.querySelectorAll('.mic.on').forEach(b=>b.classList.remove('on'));if(rec===r){rec=null;recId=''}};
@@ -863,7 +869,7 @@ function openList(){return CALLS.filter(c=>!A.done[dk(c.ficha)]&&!(uP()==='e'&&c
 function renderHome(){
   if(A.view!=='home')return;
   const list=openList(),q=A.queue.length;
-  $('h_who').textContent=(A.user.nome||'')+' · '+PERFIS[uP()].doc+' '+(uP()==='e'?A.user.coren:A.user.crm);
+  $('h_who').textContent=uP()==='e'?'Tablet da equipe '+A.user.equipe:(A.user.nome||'')+' · CRM '+A.user.crm;
   const act=uP()==='e'?activeDraft():null;
   $('h_msg').innerHTML=(loadMsg?'<div class="ebar">'+esc(loadMsg)+'</div>':'')+(q?'<div class="qbar">'+q+' ficha'+(q>1?'s':'')+' aguardando sinal para envio</div>':'');
   if(act)$('h_msg').innerHTML+='<div class="qbar">Atendimento nº '+esc(act.ficha)+' em andamento. Finalize-o para abrir outro.</div>';
@@ -875,7 +881,7 @@ function renderHome(){
       (c.motivo?'<div class="om">'+esc(c.motivo)+'</div>':'')+'<div class="ol">'+esc([c.origem,c.destino].filter(Boolean).join(' → '))+(c.equipe?' · '+esc(c.equipe):'')+'</div>'+st+'</button>'}).join('')
     :'<p class="sn" style="padding:24px 0;text-align:center">Nenhum atendimento seu em aberto.<br>A lista atualiza sozinha a cada '+REFRESH_S+' segundos.</p>';
   const sent=Object.keys(A.done).length;
-  $('h_note').textContent=(API_URL?'Atendimentos disparados pela central para o seu '+PERFIS[uP()].doc+'.':'Protótipo: chamados de exemplo.')+(sent?' '+sent+' ficha'+(sent>1?'s':'')+' finalizada'+(sent>1?'s':'')+' neste aparelho.':'');
+  $('h_note').textContent=(API_URL?'Atendimentos disparados pela central para '+(uP()==='e'?'a equipe '+A.user.equipe:'o seu CRM')+'.':'Protótipo: chamados de exemplo.')+(sent?' '+sent+' ficha'+(sent>1?'s':'')+' finalizada'+(sent>1?'s':'')+' neste aparelho.':'');
   head();
 }
 function openCall(id){
@@ -949,18 +955,16 @@ function vit(){
   return alerts;
 }
 function head(){
-  const fic=A.view==='ficha'&&S,sb=$('sirene');
-  $('pt').parentNode.appendChild(sb);
+  const fic=A.view==='ficha'&&S;
   $('pt').innerHTML='<span class="rt">'+(A.view==='login'?'NOVA Emergências Médicas':P().t)+'</span>'+(fic?'<span class="fn">Ficha Nº: '+esc(String(S.fichaOS||S.ficha).replace(/^\d{4}-/,''))+(S.missao==='V'?' (volta)':'')+'</span>':'');
-  {const fn=$('pt').querySelector('.fn');$('pt').insertBefore(sb,fn||null)}
   $('tback').classList.toggle('on',A.view==='ficha');
   $('hout').classList.toggle('on',!!A.user&&A.view!=='login');
   if(fic)$('tbackt').textContent=S.perfil==='e'?(sk()==='eh'?'Atendimentos':'Missão'):(S.step?stName(STP()[S.step-1][0]):'Atendimentos');
   $('pst').className='sn';
   if(A.view!=='ficha'){
     $('gb').style.display='none';$('steps').innerHTML='';$('pnm').className='';
-    if(A.view==='login'){$('pnm').textContent='Entrar';$('pst').textContent='Acesso do '+(A.lp==='e'?'profissional de enfermagem':'médico');return}
-    if(A.view==='senha'){$('pnm').textContent='Criar sua senha';$('pst').textContent=(A.user?A.user.nome+' · '+PERFIS[uP()].doc+' '+(uP()==='e'?A.user.coren:A.user.crm):'');return}
+    if(A.view==='login'){$('pnm').textContent='Entrar';$('pst').textContent=A.lp==='e'?'Tablet da equipe de enfermagem':'Acesso do médico';return}
+    if(A.view==='senha'){$('pnm').textContent='Criar sua senha';$('pst').textContent=(A.user?A.user.nome+(uP()==='e'?'':' · CRM '+A.user.crm):'');return}
     const n=openList().length;
     $('pnm').textContent='Meus atendimentos';$('pst').textContent=n+' em aberto · atualiza a cada '+REFRESH_S+' s';return;
   }
@@ -1133,7 +1137,7 @@ function answerYn(v){
 }
 function recusarAtend(){
   const key=dk(S.ficha,S.perfil);
-  if(API_URL){(A.sq=A.sq||[]).push(authBody({action:'recusa',fichaOS:S.fichaOS||S.ficha,missao:S.missao||'I',motivo:S.recA.motivo}));flushStatus()}
+  if(API_URL){(A.sq=A.sq||[]).push(authBody({action:'recusa',fichaOS:S.fichaOS||S.ficha,missao:S.missao||'I',motivo:S.recA.motivo,enf:S.enf||'',coren:S.coren||''}));flushStatus()}
   delete A.drafts[key];A.done[key]='recusada';persist();
   $('ovi').className='ic q';$('ovi').textContent='✕';$('ovt').textContent='Atendimento recusado';
   $('ovp').textContent='A central será avisada da recusa da ficha nº '+S.ficha+(API_URL?'.':'. (Protótipo: envio simulado.)');
@@ -1259,7 +1263,7 @@ function init(){
   const up=el=>{
     if(!el||!el.matches||!el.matches('input,textarea'))return;
     if(NUM.includes(el.id)){if(el.id==='ms_k'){const v=el.value.replace(/\D/g,'');if(v!==el.value)el.value=v}return}
-    if(!S)return;
+    if(!S||S.perfil!=='e')return;
     const ty=(el.type||'text').toLowerCase();
     if(el.tagName!=='TEXTAREA'&&ty!=='text'&&ty!=='search')return;
     if(el.inputMode==='numeric'||el.inputMode==='decimal')return;
