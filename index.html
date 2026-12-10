@@ -319,6 +319,28 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
 .capa-btn b{min-width:38px;height:38px;padding:0 10px;border-radius:99px;background:#fff;color:var(--or);font-size:20px;display:inline-grid;place-items:center}
 .capa-btn b:empty{display:none}
 .capa-msg{width:min(100%,520px);margin-top:12px;text-align:left}
+.capa-med{background:#1565c0;border-color:#1565c0;color:#fff;box-shadow:0 8px 22px rgba(21,101,192,.35);font-size:22px}
+.steth{width:40px;height:40px;flex:none;fill:none;stroke:#fff;stroke-width:2.3;stroke-linecap:round}
+.steth circle{fill:#fff;stroke:none}.steth circle:last-child{fill:#fff}
+#cond{display:none}#cond.on{display:block}
+.cd-hub{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:640px;margin:6px 0 16px}
+@media(max-width:520px){.cd-hub{grid-template-columns:1fr}}
+.cd-card{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:130px;padding:16px;border:2px solid var(--or);border-radius:18px;background:var(--orS);color:var(--ink);cursor:pointer;text-align:left}
+.cd-card b{font-size:21px;font-weight:800}.cd-card span{font-size:14px;color:var(--mute);font-weight:600}
+.cd-card svg{width:34px;height:34px;fill:none;stroke:var(--or);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cd-form{max-width:640px}
+.cd-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+@media(max-width:520px){.cd-g{grid-template-columns:1fr}}
+.cd-g .full{grid-column:1/-1}
+.cd-tot{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:12px;background:var(--soft);font-weight:800;margin:0 0 12px}
+.cd-tot b{font-size:24px;color:var(--navy)}
+.cd-ro{min-height:48px;display:flex;align-items:center;padding:0 12px;border:1.5px dashed var(--line);border-radius:10px;color:var(--mute);font-weight:700}
+.cd-yn{display:flex;gap:8px}.cd-yn button{flex:1;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-weight:800;cursor:pointer;color:var(--ink)}
+.cd-yn button.sel{background:var(--or);border-color:var(--or);color:#fff}
+.cd-msg{min-height:20px;margin:4px 0 10px;font-weight:700;color:var(--red)}
+.cd-ok{border:2px solid var(--ok);background:var(--okS);border-radius:14px;padding:14px;margin:0 0 14px;font-weight:700}
+.cd-ok b{font-size:20px}
+.cd-last{font-size:14px;color:var(--mute);margin-top:12px}
 .capa-esc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:min(100%,560px);margin-top:12px}
 .esc{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:110px;border:2px solid var(--or);border-radius:18px;background:var(--orS);color:var(--ink);cursor:pointer;padding:12px}
 .esc b{font-size:24px;font-weight:800}
@@ -375,6 +397,48 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
     <p class="lmsg" id="l_msg" role="alert"></p>
   </section>
 
+  <!-- Condutor/Soc -->
+  <section id="cond">
+    <div id="cd_hub">
+      <div class="cd-hub">
+        <button type="button" class="cd-card" id="cd_bop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13a9 9 0 0 1 18 0"/><path d="M12 13l4-4"/><path d="M3 17h18"/></svg><b>Dados Operacionais</b><span>VTR, placas, KM e horários do plantão</span></button>
+        <button type="button" class="cd-card" id="cd_bos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg><b>Solicitação de Manutenção (OS)</b><span>Abrir uma OS de manutenção da VTR</span></button>
+      </div>
+      <div id="cd_hmsg"></div>
+    </div>
+    <div id="cd_op" class="cd-form">
+      <div id="op_ok"></div>
+      <div class="cd-g">
+        <label class="f"><span>Nº VTR</span><select id="op_vtr" data-cd="op.vtr"></select></label>
+        <label class="f"><span>Placas</span><input id="op_placa" data-cd="op.placa" autocomplete="off"></label>
+        <label class="f"><span>Data/Hr Inicial</span><input id="op_dti" type="datetime-local" data-cd="op.dti"></label>
+        <label class="f"><span>KM Inicial</span><input id="op_kmi" inputmode="numeric" data-cd="op.kmi" data-num="1" autocomplete="off"></label>
+        <label class="f"><span>Data/Hr Final</span><input id="op_dtf" type="datetime-local" data-cd="op.dtf"></label>
+        <label class="f"><span>KM Final</span><input id="op_kmf" inputmode="numeric" data-cd="op.kmf" data-num="1" autocomplete="off"></label>
+      </div>
+      <div class="cd-tot"><span>Total de Km</span><b id="op_tot">—</b></div>
+      <p class="cd-msg" id="op_msg" role="alert"></p>
+      <button class="btn pri" id="op_env" type="button" style="width:100%">Enviar dados operacionais</button>
+      <p class="cd-last" id="op_last"></p>
+    </div>
+    <div id="cd_os" class="cd-form">
+      <div id="os_ok"></div>
+      <div class="cd-g">
+        <div class="f"><span class="lb">Nº OS</span><div class="cd-ro">Automático · gerado ao enviar</div></div>
+        <label class="f"><span>Data/Hr Solic.</span><input id="os_dt" type="datetime-local" data-cd="os.dt"></label>
+        <label class="f"><span>VTR</span><select id="os_vtr" data-cd="os.vtr"></select></label>
+        <label class="f"><span>KM</span><input id="os_km" inputmode="numeric" data-cd="os.km" data-num="1" autocomplete="off"></label>
+        <label class="f full"><span>Condutor/Soc</span><input id="os_cond" data-cd="os.cond" autocomplete="off"></label>
+        <label class="f full"><span>Serviço</span><textarea id="os_serv" rows="3" data-cd="os.serv" placeholder="Descreva o serviço ou o problema"></textarea></label>
+        <div class="f full"><span class="lb">Baixa Imediata</span><div class="cd-yn" id="os_baixa"><button type="button" data-bx="Sim">Sim</button><button type="button" data-bx="Não">Não</button></div></div>
+        <label class="f full"><span>Obs.</span><textarea id="os_obs" rows="3" data-cd="os.obs"></textarea></label>
+      </div>
+      <p class="cd-msg" id="os_msg" role="alert"></p>
+      <button class="btn pri" id="os_env" type="button" style="width:100%">Enviar solicitação de manutenção</button>
+      <p class="cd-last" id="os_last"></p>
+    </div>
+  </section>
+
   <!-- primeiro acesso -->
   <section class="login" id="senha">
     <p class="sn" id="s_tx" style="margin:4px 0 16px">Primeiro acesso: crie a sua senha. Use de 4 a 8 números, diferente do CRM. Ela vale para os próximos acessos.</p>
@@ -390,10 +454,11 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
     <div class="capa" id="capa" style="display:none">
       <div class="amb" id="amb"></div>
       <p class="capa-tab" id="capa_tab"></p>
-      <button class="btn pri capa-btn" id="capa_btn" type="button"><span>Meus atendimentos</span><b id="capa_n"></b></button>
+      <button class="btn pri capa-btn" id="capa_btn" type="button"><span>Acessar Relatórios</span><b id="capa_n"></b></button>
+      <button class="btn capa-btn capa-med" id="capa_med" type="button"><svg class="steth" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5v5.5a4 4 0 0 0 8 0V3.5"/><path d="M9 13v3.5a4.5 4.5 0 0 0 9 0V12.6"/><circle cx="5" cy="2.6" r="1.7"/><circle cx="13" cy="2.6" r="1.7"/><circle cx="18" cy="9.8" r="3.3"/></svg><span>Relatório Digital Médico</span></button>
       <div class="capa-esc" id="capa_esc" style="display:none">
         <button type="button" class="esc" id="esc_e"><b>Enfermagem</b><span>Atendimentos da equipe</span><i id="esc_n"></i></button>
-        <button type="button" class="esc" id="esc_m"><b>Médico</b><span>Entrar com CRM e senha</span></button>
+        <button type="button" class="esc" id="esc_c"><b>Condutor/Soc</b><span>Dados operacionais e manutenção</span></button>
         <button type="button" class="btn ghost sm" id="esc_x" style="grid-column:1/-1">Cancelar</button>
       </div>
       <div id="capa_msg" class="capa-msg"></div>
@@ -1013,14 +1078,101 @@ function ambSvg(eq){
   '<rect x="34" y="368" width="332" height="26" rx="11" fill="#c5ccd7"/><rect x="168" y="373" width="64" height="16" rx="3" fill="#fff" stroke="#97a1b2" stroke-width="2"/>'+
   '</svg>';
 }
+
+/* ===== Condutor/Soc: dados operacionais e solicitação de manutenção (tablet da equipe) ===== */
+const cdD=()=>{if(!A.cd)A.cd={op:{},os:{},carros:[],vtrEq:'',cond:'',hist:[]};return A.cd};
+const dtNow=()=>{const d=new Date(),p=n=>('0'+n).slice(-2);return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes())};
+const dtBr=v=>{const m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);return m?m[3]+'/'+m[2]+'/'+m[1]+' '+m[4]+':'+m[5]:''};
+const placaDe=v=>{const c=(cdD().carros||[]).find(x=>String(x.vtr).toUpperCase()===String(v||'').toUpperCase());return c?c.placa:''};
+function condAbrir(){A.view='condutor';A.cv='hub';A.cs=0;cdD();persist();show();window.scrollTo(0,0);condInfo()}
+function condInfo(){
+  if(!API_URL||!A.user||!A.user.token)return;
+  fetch(API_URL+'?perfil=c&action=info&token='+encodeURIComponent(A.user.token)).then(r=>r.json()).then(j=>{
+    if(!j.ok)return;const d=cdD();d.carros=j.carros||[];d.vtrEq=String(j.vtr||'').toUpperCase();persist();if(A.view==='condutor'){renderCond();head()}
+  }).catch(()=>{});
+}
+function condForm(v){
+  const d=cdD();A.cv=v;
+  if(v==='op'){d.okOp='';if(!d.op.dti)d.op.dti=dtNow();if(!d.op.vtr)d.op.vtr=d.vtrEq||'';if(d.op.vtr&&!d.op.placa)d.op.placa=placaDe(d.op.vtr)}
+  if(v==='os'){d.okOs='';if(!d.os.dt)d.os.dt=dtNow();if(!d.os.vtr)d.os.vtr=d.op.vtr||d.vtrEq||'';if(!d.os.cond)d.os.cond=d.cond||''}
+  persist();show();window.scrollTo(0,0);
+}
+function vtrOpts(sel,val){
+  const l=(cdD().carros||[]).map(c=>String(c.vtr).toUpperCase());
+  if(val&&!l.includes(val))l.unshift(val);
+  sel.innerHTML='<option value="">Selecione…</option>'+l.map(v=>'<option'+(v===val?' selected':'')+'>'+esc(v)+'</option>').join('');
+}
+function opTot(){const o=cdD().op,i=parseInt(o.kmi,10),f=parseInt(o.kmf,10);return !isNaN(i)&&!isNaN(f)&&f>i?f-i:null}
+function renderCond(){
+  const d=cdD(),v=A.cv||'hub';
+  $('cd_hub').style.display=v==='hub'?'':'none';$('cd_op').style.display=v==='op'?'':'none';$('cd_os').style.display=v==='os'?'':'none';
+  if(v==='hub'){$('cd_hmsg').innerHTML=d.op.kmi&&!d.op.kmf?'<div class="qbar">Dados operacionais iniciados (KM inicial '+esc(d.op.kmi)+'). Complete o KM final ao encerrar o plantão.</div>':'';return}
+  if(v==='op'){
+    const o=d.op;vtrOpts($('op_vtr'),o.vtr||'');
+    ['placa','dti','kmi','dtf','kmf'].forEach(k=>{const el=$('op_'+k);if(document.activeElement!==el)el.value=o[k]||''});
+    const t=opTot();$('op_tot').textContent=t===null?'—':t+' km';
+    $('op_ok').innerHTML=d.okOp?'<div class="cd-ok">'+d.okOp+'</div>':'';
+    $('op_last').textContent=d.lastOp?'Último envio: '+d.lastOp:'';
+  }
+  if(v==='os'){
+    const o=d.os;vtrOpts($('os_vtr'),o.vtr||'');
+    ['dt','km','cond','serv','obs'].forEach(k=>{const el=$('os_'+k);if(document.activeElement!==el)el.value=o[k]||''});
+    $('os_baixa').querySelectorAll('button').forEach(b=>{const on=b.dataset.bx===o.baixa;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',on)});
+    $('os_ok').innerHTML=d.okOs?'<div class="cd-ok">'+d.okOs+'</div>':'';
+    $('os_last').textContent=(d.hist||[]).length?'Enviadas neste tablet: '+d.hist.slice(-5).reverse().map(h=>'Nº '+h.n+' ('+h.vtr+')').join(' · '):'';
+  }
+}
+function condInput(el){
+  const k=el.dataset.cd;if(!k)return;const [f,c]=k.split('.'),d=cdD();
+  d[f][c]=el.value;
+  if(k==='op.vtr'){d.op.placa=placaDe(el.value)||d.op.placa||'';$('op_placa').value=d.op.placa}
+  if(k==='op.kmf'&&el.value&&!d.op.dtf){d.op.dtf=dtNow();$('op_dtf').value=d.op.dtf}
+  $('op_msg').textContent='';$('os_msg').textContent='';
+  if(f==='op'){const t=opTot();$('op_tot').textContent=t===null?'—':t+' km'}
+  persist();
+}
+function condPost(action,dados,btn,msg,ok){
+  if(!API_URL){ok({ok:true,numero:(cdD().hist||[]).length+1,total:opTot()});return}
+  btn.disabled=true;msg.style.color='var(--mute)';msg.textContent='Enviando…';
+  fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({perfil:'c',action,token:A.user.token,dados})})
+    .then(r=>r.json()).then(j=>{msg.style.color='';if(!j.ok){msg.textContent=j.error||'Erro ao enviar.';return}msg.textContent='';ok(j)})
+    .catch(()=>{msg.style.color='';msg.textContent='Sem conexão. O formulário fica salvo neste tablet; envie de novo quando houver sinal.'})
+    .finally(()=>{btn.disabled=false});
+}
+function enviarOp(){
+  const d=cdD(),o=d.op,m=$('op_msg');
+  if(!o.vtr){m.textContent='Selecione o Nº da VTR.';return}
+  if(!o.dti||!o.kmi){m.textContent='Informe a data/hora e o KM inicial.';return}
+  if(!o.dtf||!o.kmf){m.textContent='Informe a data/hora e o KM final.';return}
+  if(+o.kmf<=+o.kmi){m.textContent='O KM final deve ser maior que o KM inicial ('+o.kmi+').';return}
+  if(o.dtf<=o.dti){m.textContent='A data/hora final deve ser depois da inicial.';return}
+  condPost('op',Object.assign({},o),$('op_env'),m,j=>{
+    const t=+o.kmf-+o.kmi;d.lastOp=o.vtr+' · '+dtBr(o.dti)+' a '+dtBr(o.dtf)+' · '+t+' km';
+    d.okOp='<b>Dados operacionais enviados.</b><br>'+esc(d.lastOp);
+    d.op={vtr:o.vtr,placa:o.placa};persist();renderCond();window.scrollTo(0,0);
+  });
+}
+function enviarOs(){
+  const d=cdD(),o=d.os,m=$('os_msg');
+  if(!o.vtr){m.textContent='Selecione a VTR.';return}
+  if(!o.km){m.textContent='Informe o KM.';return}
+  if(!String(o.cond||'').trim()){m.textContent='Informe o Condutor/Soc.';return}
+  if(!String(o.serv||'').trim()){m.textContent='Descreva o serviço.';return}
+  if(!o.baixa){m.textContent='Informe se a VTR tem Baixa Imediata (Sim ou Não).';return}
+  condPost('os',Object.assign({placa:placaDe(o.vtr)},o),$('os_env'),m,j=>{
+    d.cond=o.cond;(d.hist=d.hist||[]).push({n:j.numero,vtr:o.vtr});if(d.hist.length>20)d.hist.shift();
+    d.okOs='<b>OS de manutenção Nº '+esc(j.numero)+' registrada.</b><br>'+esc(o.vtr)+' · KM '+esc(o.km)+(o.baixa==='Sim'?' · BAIXA IMEDIATA':'');
+    d.os={vtr:o.vtr,cond:o.cond,dt:dtNow()};persist();renderCond();window.scrollTo(0,0);
+  });
+}
 const isCapa=()=>A.user&&uP()==='e'&&A.hv!=='lista';
 function renderCapa(){
   const n=openList().length,act=activeDraft();
   $('amb').innerHTML=ambSvg(A.user.equipe);
   $('capa_tab').textContent=A.user.tablet||'';
   $('capa_n').textContent=n?String(n):'';$('esc_n').textContent=n?String(n):'';
-  $('capa_btn').style.display=A.cs?'none':'';$('capa_esc').style.display=A.cs?'':'none';
-  $('capa_btn').setAttribute('aria-label','Meus atendimentos'+(n?', '+n+' em aberto':''));
+  $('capa_btn').style.display=A.cs?'none':'';$('capa_med').style.display=A.cs?'none':'';$('capa_esc').style.display=A.cs?'':'none';
+  $('capa_btn').setAttribute('aria-label','Acessar Relatórios'+(n?', '+n+' em aberto':''));
   $('capa_msg').innerHTML=(loadMsg?'<div class="ebar">'+esc(loadMsg)+'</div>':'')+(A.queue.length?'<div class="qbar">'+A.queue.length+' ficha(s) aguardando sinal para envio</div>':'')+(act?'<div class="qbar">Atendimento nº '+esc(act.ficha)+' em andamento.</div>':'');
 }
 function renderHome(){
@@ -1119,10 +1271,10 @@ function vit(){
 function head(){
   const fic=A.view==='ficha'&&S,sb=$('sirene');
   $('pt').parentNode.appendChild(sb);
-  $('pt').innerHTML='<span class="rt">'+((A.view==='home'&&isCapa())||(A.view==='login'&&A.tab)?'Sistema de Relatórios Digital':A.view==='login'?'NOVA Emergências Médicas':P().t)+'</span>'+(fic?'<span class="fn">Ficha Nº: '+esc(String(S.fichaOS||S.ficha).replace(/^\d{4}-/,''))+(S.missao==='V'?' (volta)':'')+'</span>':'');
+  $('pt').innerHTML='<span class="rt">'+(A.view==='condutor'?'Relatório Condutor/Soc':((A.view==='home'&&isCapa())||(A.view==='login'&&A.tab)?'Sistema de Relatórios Digital':A.view==='login'?'NOVA Emergências Médicas':P().t))+'</span>'+(fic?'<span class="fn">Ficha Nº: '+esc(String(S.fichaOS||S.ficha).replace(/^\d{4}-/,''))+(S.missao==='V'?' (volta)':'')+'</span>':'');
   {const fn=$('pt').querySelector('.fn');$('pt').insertBefore(sb,fn||null)}
   const lst=A.view==='home'&&A.user&&uP()==='e'&&A.hv==='lista';
-  $('tback').classList.toggle('on',A.view==='ficha'||lst);if(lst)$('tbackt').textContent='Início';
+  $('tback').classList.toggle('on',A.view==='ficha'||lst||A.view==='condutor');if(lst)$('tbackt').textContent='Início';
   $('hout').classList.toggle('on',!!A.user&&A.view!=='login'&&uP()!=='e');
   if(fic)$('tbackt').textContent=S.perfil==='e'?(sk()==='eh'?'Atendimentos':'Missão'):(S.step?stName(STP()[S.step-1][0]):'Atendimentos');
   $('pst').className='sn';
@@ -1130,6 +1282,7 @@ function head(){
     $('gb').style.display='none';$('steps').innerHTML='';$('pnm').className='';
     if(A.view==='login'){$('pnm').textContent=A.tab?'Médico':'Entrar';$('pst').textContent=A.tab?'Entrar no tablet da equipe '+A.tab.equipe:A.lp==='e'?'Configuração do tablet da equipe (administrador)':'Acesso do médico';return}
     if(A.view==='senha'){$('pnm').textContent='Criar sua senha';$('pst').textContent=(A.user?A.user.nome+(uP()==='e'?'':' · CRM '+A.user.crm):'');return}
+    if(A.view==='condutor'){const v=A.cv||'hub',o=cdD();$('tbackt').textContent=v==='hub'?'Início':'Condutor/Soc';$('pnm').textContent=v==='op'?'Dados Operacionais':v==='os'?'Solicitação de Manutenção (OS)':'Condutor/Soc';$('pst').textContent=['Equipe '+A.user.equipe,(v==='os'?o.os.vtr:o.op.vtr)||o.vtrEq].filter(Boolean).join(' · ');return}
     const n=openList().length;
     $('pnm').textContent='Meus atendimentos';$('pst').textContent=n+' em aberto · atualiza a cada '+REFRESH_S+' s';return;
   }
@@ -1352,18 +1505,19 @@ function setupSig(id){
 }
 
 function show(){
-  const home=A.view==='home',lg=A.view==='login'||A.view==='senha';
+  const home=A.view==='home',lg=A.view==='login'||A.view==='senha',cd=A.view==='condutor';
   document.body.dataset.p=A.view==='ficha'&&S?(S.perfil||'m'):uP();
   micStop();
   if(A.user)sirenCheck();else sirenStop();
   if(A.view==='login')renderLogin();
   if(A.view==='senha')$('s_tx').textContent='Primeiro acesso: crie a sua senha. Use de 4 a 8 números, diferente do '+PERFIS[uP()].doc+'. Ela vale para os próximos acessos.';
   if(!home)document.querySelector('.pat').style.display='';
-  $('home').classList.toggle('on',home);$('login').classList.toggle('on',A.view==='login');$('senha').classList.toggle('on',A.view==='senha');
-  document.querySelector('nav.bot').style.display=home||lg?'none':'';
+  $('home').classList.toggle('on',home);$('cond').classList.toggle('on',cd);$('login').classList.toggle('on',A.view==='login');$('senha').classList.toggle('on',A.view==='senha');
+  document.querySelector('nav.bot').style.display=home||lg||cd?'none':'';
   const k=A.view==='ficha'&&S?sk():null;
   document.querySelectorAll('section.step').forEach(s=>s.classList.toggle('on',s.dataset.s===k));
   if(lg){head();return}
+  if(cd){renderCond();head();return}
   if(home){renderHome();head();return}
   $('prev').textContent=S.step?'Voltar':'Atendimentos';
   $('next').textContent=S.step===last()?'Finalizar e enviar':'Próximo';
@@ -1424,13 +1578,18 @@ function init(){
   $('capa_btn').onclick=()=>{unlockAudio();A.cs=1;renderCapa()};
   $('esc_x').onclick=()=>{A.cs=0;renderCapa()};
   $('esc_e').onclick=()=>{unlockAudio();A.cs=0;A.hv='lista';persist();show();window.scrollTo(0,0)};
-  $('esc_m').onclick=()=>{unlockAudio();medicoNoTablet()};
+  $('cd_bop').onclick=()=>condForm('op');$('cd_bos').onclick=()=>condForm('os');
+  $('op_env').onclick=enviarOp;$('os_env').onclick=enviarOs;
+  document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.cd&&A.view==='condutor')condInput(e.target)});
+  document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.cd&&A.view==='condutor')condInput(e.target)});
+  $('capa_med').onclick=()=>{unlockAudio();medicoNoTablet()};
+  $('esc_c').onclick=()=>{unlockAudio();condAbrir()};
   $('l_back').onclick=voltarTablet;
   $('s_btn').onclick=saveSenha;
   $('s_n2').addEventListener('keydown',e=>{if(e.key==='Enter')saveSenha()});
   $('s_out').onclick=()=>{if(A.tab){voltarTablet();return}A.user=null;A.view='login';persist();show()};
   $('l_pin').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
-  setInterval(()=>{if(A.user&&A.view==='home'&&navigator.onLine)loadCalls()},REFRESH_S*1000);
+  setInterval(()=>{if(A.user&&(A.view==='home'||A.view==='condutor')&&navigator.onLine)loadCalls()},REFRESH_S*1000);
   micSetup();
   document.addEventListener('touchstart',unlockAudio,{passive:true});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){manterTela();if(A.user&&A.view==='home'&&navigator.onLine)loadCalls()}});
@@ -1439,7 +1598,8 @@ function init(){
   const up=el=>{
     if(!el||!el.matches||!el.matches('input,textarea'))return;
     if(NUM.includes(el.id)){if(el.id==='ms_k'){const v=el.value.replace(/\D/g,'');if(v!==el.value)el.value=v}return}
-    if(!S)return;
+    if(el.dataset&&el.dataset.num){const v=el.value.replace(/\D/g,'');if(v!==el.value)el.value=v;return}
+    if(!S&&A.view!=='condutor')return;
     const ty=(el.type||'text').toLowerCase();
     if(el.tagName!=='TEXTAREA'&&ty!=='text'&&ty!=='search')return;
     if(el.inputMode==='numeric'||el.inputMode==='decimal')return;
@@ -1460,6 +1620,7 @@ function init(){
   document.addEventListener('click',e=>{
     unlockAudio();
     const t=e.target.closest('button');if(!t)return;
+    if(t.dataset.bx&&A.view==='condutor'){cdD().os.baixa=t.dataset.bx;$('os_msg').textContent='';persist();renderCond();return}
     if(t.dataset.mic){micToggle(t.dataset.mic);return}
     if(t.dataset.lp){A.lp=t.dataset.lp;persist();renderLogin();head();return}
     if(t.dataset.yn&&SH){answerYn(t.dataset.yn);return}
@@ -1484,7 +1645,7 @@ function init(){
     if(t.dataset.rm!==undefined){S.meds.splice(+t.dataset.rm,1);renderMeds();save();return}
     if(t.dataset.clr){const k=t.dataset.clr;S[k]=null;setupSig({sig:'sig_m',rsig:'sig_r',esig:'sig_e'}[k]);save();if(sk()==='5')review();return}
   });
-  const voltar=()=>{if(A.view==='home'){A.hv='capa';persist();show();window.scrollTo(0,0);return}if(S.perfil==='e'){prevE();return}S.step?go(S.step-1):toHome()};
+  const voltar=()=>{if(A.view==='condutor'){if((A.cv||'hub')==='hub')toHome();else{A.cv='hub';persist();show();window.scrollTo(0,0)}return}if(A.view==='home'){A.hv='capa';persist();show();window.scrollTo(0,0);return}if(S.perfil==='e'){prevE();return}S.step?go(S.step-1):toHome()};
   $('prev').onclick=voltar;
   $('tback').onclick=voltar;
   $('protonote').style.display=API_URL?'none':'';
