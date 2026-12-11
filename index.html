@@ -369,6 +369,19 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
 .mic.on{background:var(--red);border-color:var(--red);color:#fff}
 .mic.on span::after{content:' · ouvindo… toque para parar'}
 @media(prefers-reduced-motion:reduce){.sir{animation:none}}
+.r2box{max-height:92vh;overflow:auto}
+.r2s{font-size:17px;margin:16px 0 6px;color:var(--navy)}
+:root[data-theme=dark] .r2s{color:var(--ink)}
+.r2tag:empty{display:none}
+.r2tag{display:inline-flex;align-items:center;gap:6px;border-radius:99px;background:var(--navy);color:#fff;font-weight:800;font-size:13px;padding:5px 12px;margin:2px 0 6px}
+#r2w{margin:18px 0 6px}
+.r2btn{display:flex;align-items:center;gap:10px;width:100%;max-width:640px;min-height:56px;border:2px dashed var(--navy);background:var(--soft);color:var(--navy);border-radius:14px;padding:10px 14px;font-weight:800;font-size:17px;cursor:pointer;text-align:left}
+:root[data-theme=dark] .r2btn{color:var(--ink);border-color:var(--ink)}
+.r2btn svg{width:26px;height:26px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.r2btn small{display:block;font-weight:600;font-size:13px;color:var(--mute)}
+.r1c{display:flex;align-items:center;gap:10px;justify-content:space-between;max-width:640px;border:1.5px solid var(--line);border-left:5px solid var(--ok);border-radius:12px;padding:10px 12px}
+.r1c b{display:block}.r1c span{font-size:14px;color:var(--mute);font-weight:600}
+.r1v dt{font-weight:800;margin-top:10px;font-size:14px;color:var(--mute)}.r1v dd{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 /* Voltar e Sair em destaque */
 .tback{gap:6px;background:var(--or);color:#fff;border-radius:12px;min-height:46px;padding:8px 18px 8px 12px;margin:12px 0 8px;font-size:17px;font-weight:800;box-shadow:0 4px 12px color-mix(in srgb,var(--or) 30%,transparent)}
 .tback svg{width:22px;height:22px;stroke-width:3}
@@ -582,6 +595,7 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
 
   <!-- 4 -->
   <section class="step" data-s="3">
+    <div class="r2tag only-e"></div>
     <h2>Realizados</h2>
     <div class="chips" data-g="proc"></div>
     <label class="f" style="margin-top:8px"><span>Outros</span><input id="outros" data-f="outros"></label>
@@ -622,6 +636,7 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
 
   <!-- Enfermagem: histórico, sinais vitais e avaliação -->
   <section class="step" data-s="e1">
+    <div class="r2tag only-e"></div>
     <h2>Histórico <em style="color:var(--or);font-style:normal">*</em></h2>
     <textarea id="hist_e" data-f="hist" aria-label="Histórico" style="min-height:130px" placeholder="Queixa, antecedentes, medicações em uso, alergias, situação encontrada"></textarea>
     <div class="lim" id="hist_e_w"></div>
@@ -656,15 +671,18 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
 
   <!-- Enfermagem: relatório e entrega -->
   <section class="step" data-s="e3">
+    <div class="r2tag only-e"></div>
     <h2>Relatório de Enfermagem <em style="color:var(--or);font-style:normal">*</em></h2>
     <textarea id="anot" data-f="anot" aria-label="Relatório de Enfermagem" style="min-height:220px" placeholder="Condições do paciente, cuidados prestados, respostas e intercorrências, em ordem cronológica"></textarea>
     <div class="lim" id="anot_w"></div>
+    <div id="r2w"></div>
     <h2>Condição na entrega</h2>
     <div class="chips" data-g="entrega"></div>
   </section>
 
   <!-- Enfermagem: intercorrências -->
   <section class="step" data-s="ei">
+    <div class="r2tag only-e"></div>
     <h2>Intercorrências do atendimento <small id="icc"></small></h2>
     <div id="icl"></div>
     <div class="add">
@@ -727,8 +745,8 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
     </div>
     </div>
     <div class="only-e">
-    <h2>Profissional de enfermagem</h2>
-    <p class="sn" style="margin:-4px 0 10px">Confirme quem realizou este atendimento. Os dados vêm do empenho da central; corrija se houve troca de profissional.</p>
+    <h2 id="pe_h">Profissional de enfermagem</h2>
+    <p class="sn" id="pe_p" style="margin:-4px 0 10px">Confirme quem realizou este atendimento. Os dados vêm do empenho da central; corrija se houve troca de profissional.</p>
     <div class="row">
       <label class="f"><span>Nome <em>*</em></span><input id="enf" data-f="enf"></label>
       <label class="f"><span>COREN <em>*</em></span><input id="coren" data-f="coren"></label>
@@ -760,11 +778,32 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
   <div style="display:flex;gap:10px;margin-top:8px"><button class="btn" id="ms_c" type="button" style="flex:1">Cancelar</button><button class="btn pri" id="ms_ok" type="button" style="flex:1">Confirmar</button></div>
 </div></div>
 
+<div class="ov" id="r2ov" role="dialog" aria-modal="true" aria-labelledby="r2_h"><div class="box r2box">
+  <h2 id="r2_h" style="margin:0 0 6px">2º Relatório de Enfermagem</h2>
+  <p class="sn" style="margin:0 0 12px">Use quando houver troca da profissional de enfermagem durante o atendimento. Os status da missão continuam os mesmos.</p>
+  <h3 class="r2s">1. Encerrar o 1º relatório</h3>
+  <p class="sn" style="margin:0 0 8px">A profissional que sai confirma os dados e assina. Depois disso o 1º relatório não pode mais ser alterado.</p>
+  <div class="row"><label class="f"><span>Nome</span><input id="r2_n1" autocomplete="off"></label><label class="f"><span>COREN</span><input id="r2_c1" inputmode="numeric" data-num="1" autocomplete="off"></label></div>
+  <div class="sigw"><div class="ln"></div><span class="ph">Assine com o dedo</span><canvas id="sig_p" data-k="sig"></canvas></div>
+  <div class="sigbar"><span id="sig_p_t"></span><button class="btn ghost sm" id="r2_clr" type="button">Limpar</button></div>
+  <h3 class="r2s">2. Profissional que assume</h3>
+  <div class="row"><label class="f"><span>COREN</span><input id="r2_c2" inputmode="numeric" data-num="1" autocomplete="off" placeholder="somente números"></label><label class="f"><span>Senha</span><input id="r2_p2" type="password" inputmode="numeric" autocomplete="off"></label></div>
+  <div class="row" id="r2_nw" style="display:none"><label class="f"><span>Crie sua senha (4 a 8 números)</span><input id="r2_s1" type="password" inputmode="numeric" autocomplete="new-password"></label><label class="f"><span>Repita a senha</span><input id="r2_s2" type="password" inputmode="numeric" autocomplete="new-password"></label></div>
+  <p class="lmsg" id="r2_msg" role="alert"></p>
+  <button class="btn pri" id="r2_ok" type="button" style="width:100%">Encerrar 1º relatório e abrir o 2º</button>
+  <button class="btn ghost" id="r2_x" type="button" style="width:100%;margin-top:6px">Cancelar</button>
+</div></div>
+<div class="ov" id="r1ov" role="dialog" aria-modal="true" aria-labelledby="r1_h"><div class="box r2box">
+  <h2 id="r1_h" style="margin:0 0 4px">1º Relatório de Enfermagem</h2>
+  <p class="sn" id="r1_p" style="margin:0 0 10px"></p>
+  <div id="r1_b"></div>
+  <button class="btn" id="r1_x" type="button" style="width:100%;margin-top:12px">Fechar</button>
+</div></div>
 <div class="ov" id="ov"><div class="box">
   <div class="ic" id="ovi">✓</div>
   <h2 id="ovt">Ficha enviada</h2>
   <p class="sn" id="ovp"></p>
-  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:18px"><button class="btn ovb" id="ovn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>Voltar Tela Inicial</button><a class="btn pri ovb" id="ovpdf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Ver Relatório</a></div>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:18px"><button class="btn ovb" id="ovn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>Voltar Tela Inicial</button><a class="btn pri ovb" id="ovpdf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Ver Relatório</a><a class="btn pri ovb" id="ovpdf2" target="_blank" rel="noopener" style="display:none"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Ver 2º Relatório</a></div>
   <p class="ovnote" id="ovnote"></p>
 </div></div>
 
@@ -1063,7 +1102,7 @@ function micToggle(id){
 }
 function post(f){
   return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(authBody(f.perfil==='e'?{action:'ficha',ficha:f}:{ficha:f}))})
-    .then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.error||'erro');return j});
+    .then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.error||'erro');if(f.r1&&!j.r2)throw new Error('A central ainda não foi atualizada para o 2º relatório');return j});
 }
 /* eventos de acompanhamento (aberto): ficam na fila se não houver sinal */
 function sendEvent(ficha,tipo){if(!API_URL||uP()!=='m')return;(A.evq=A.evq||[]).push({ficha,tipo,quando:new Date().toISOString()});persist();flushEvents()}
@@ -1477,12 +1516,75 @@ function addAfer(){
   if(!any){$('a_pa_s').focus();return}
   S.afer.push(a);AF.forEach(k=>{$('a_'+k).value=''});$('a_hora').value=now();renderAfer();save();
 }
+
+/* ===== 2º Relatório de Enfermagem: troca da profissional durante o atendimento (limite: 2 relatórios) ===== */
+const R1K=['hist','afer','consc','pele','disp','seg','proc','outros','meds','mat','matOutros','anot','entrega','intercs','sig','sig_h'];
+const clone=v=>v==null?v:JSON.parse(JSON.stringify(v));
+function renderR2(){
+  if(!S||S.perfil!=='e')return;
+  const tag=S.r1?'2º Relatório · '+esc(S.enf||'')+(S.coren?' · COREN '+esc(S.coren):''):'';
+  document.querySelectorAll('.r2tag').forEach(e=>e.innerHTML=tag);
+  $('r2w').innerHTML=S.r1
+    ?'<div class="r1c"><div><b>1º Relatório de Enfermagem · encerrado</b><span>'+esc(S.r1.enf||'')+' · COREN '+esc(S.r1.coren||'')+' · às '+esc(S.r1.h||'')+'</span></div><button type="button" class="btn sm" data-r2="ver">Ver</button></div>'
+    :'<button type="button" class="r2btn" data-r2="abrir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3"/><rect x="8" y="1.5" width="8" height="4" rx="1"/><path d="M12 10v7M8.5 13.5h7"/></svg><span>2º Relatório de Enfermagem<small>Opcional · somente se houver troca da profissional</small></span></button>';
+  $('pe_h').textContent=S.r1?'Profissional do 2º relatório':'Profissional de enfermagem';
+  $('pe_p').textContent=S.r1?'Quem assumiu o atendimento depois de '+(S.r1.enf||'')+'. Este relatório gera um PDF separado do 1º.':'Confirme quem realizou este atendimento. Os dados vêm do empenho da central; corrija se houve troca de profissional.';
+}
+function r2Abrir(){
+  if(S.r1)return;
+  const f=[];if(clen('hist')<100)f.push('Histórico com pelo menos 100 caracteres');if(clen('anot')<500)f.push('Relatório de Enfermagem com pelo menos 500 caracteres');
+  if(f.length){toast('Antes de passar o atendimento, complete o 1º relatório: '+f.join(' e ')+'.');lenHint('anot_w','anot',500,1);return}
+  $('r2_n1').value=S.enf||'';$('r2_c1').value=ncrm(S.coren)||'';$('r2_c2').value='';$('r2_p2').value='';$('r2_s1').value='';$('r2_s2').value='';$('r2_nw').style.display='none';$('r2_msg').textContent='';
+  $('r2ov').classList.add('on');setTimeout(()=>setupSig('sig_p'),60);
+}
+function r2Ok(){
+  const n1=$('r2_n1').value.trim().toUpperCase(),c1=ncrm($('r2_c1').value),c2=ncrm($('r2_c2').value),p2=$('r2_p2').value.trim(),msg=$('r2_msg'),btn=$('r2_ok');
+  if(!n1||!c1){msg.textContent='Informe o nome e o COREN de quem encerra o 1º relatório.';return}
+  if(!S.sig){msg.textContent='Falta a assinatura do 1º relatório.';return}
+  if(!c2||!p2){msg.textContent='Informe o COREN e a senha da profissional que assume.';return}
+  if(c2===c1){msg.textContent='O 2º relatório precisa ser de outra profissional (COREN diferente).';return}
+  const nova=$('r2_nw').style.display!=='none';
+  if(nova){const a=$('r2_s1').value.trim(),b=$('r2_s2').value.trim();
+    if(!/^\d{4,8}$/.test(a)){msg.textContent='A nova senha deve ter de 4 a 8 números.';return}
+    if(a===c2){msg.textContent='A nova senha não pode ser igual ao COREN.';return}
+    if(a!==b){msg.textContent='As duas senhas não conferem.';return}}
+  const abrir=nome2=>{
+    const b=blankClin(),r1={};
+    R1K.forEach(k=>{r1[k]=clone(S[k]);S[k]=k in b?clone(b[k]):(Array.isArray(S[k])?[]:'')});
+    r1.enf=n1;r1.coren=c1;r1.h=now();
+    S.r1=r1;S.enf=String(nome2||'').toUpperCase();S.coren=c2;S.r2h=r1.h;S.rk=2;
+    A.enf={coren:c2,nome:S.enf};A.enfLast=c2;
+    save();fill();$('r2ov').classList.remove('on');go(idx('e1'));
+    toast('1º relatório encerrado. 2º relatório aberto para '+S.enf+'.');
+  };
+  if(!API_URL){abrir('ENFERMEIRA COREN '+c2);return}
+  if(!navigator.onLine){msg.textContent='Sem conexão. A troca precisa de sinal para conferir o COREN e a senha.';return}
+  btn.disabled=true;msg.textContent='Conferindo…';
+  const tk=encodeURIComponent(A.tab?A.tab.token:A.user.token);
+  fetch(API_URL+'?perfil=e&action=enflogin&token='+tk+'&coren='+encodeURIComponent(c2)+'&pin='+encodeURIComponent(p2)).then(r=>r.json()).then(j=>{
+    if(!j.ok){msg.textContent=j.error==='Acesso negado'?'COREN ou senha incorretos, ou profissional inativo.':j.error==='Ação desconhecida'?'A central ainda não foi atualizada para o login da enfermagem.':(j.error||'Erro');return}
+    if(j.trocarSenha&&!nova){$('r2_nw').style.display='';msg.textContent='Primeiro acesso desta profissional: crie a senha dela abaixo e toque de novo no botão.';$('r2_s1').focus();return}
+    if(!j.trocarSenha){abrir(j.enf&&j.enf.nome);return}
+    return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({perfil:'e',action:'enfsenha',token:A.tab?A.tab.token:A.user.token,coren:c2,pin:p2,nova:$('r2_s1').value.trim()})})
+      .then(r=>r.json()).then(k=>{if(!k.ok){msg.textContent=k.error||'Erro';return}abrir(j.enf&&j.enf.nome)});
+  }).catch(()=>{msg.textContent='Sem conexão. Tente de novo quando houver sinal.'}).finally(()=>{btn.disabled=false});
+}
+function r1Ver(){
+  const r=S.r1;if(!r)return;const L=a=>a&&a.length?a.join(', '):'—';
+  $('r1_p').textContent=(r.enf||'')+' · COREN '+(r.coren||'')+' · encerrado às '+(r.h||'')+' · somente leitura';
+  const it=[['Histórico',r.hist],['Aferições',(r.afer||[]).map(afTxt).join('\n')],['Consciência',r.consc],['Pele',L(r.pele)],['Dispositivos',L(r.disp)],['Segurança',L(r.seg)],
+    ['Procedimentos',L(r.proc)+(r.outros?'; '+r.outros:'')],['Soluções e medicações',(r.meds||[]).map(x=>(x.tipo==='Medicação'?x.med:x.tipo)+' '+[x.vol,x.dose,x.via].filter(Boolean).join(' ')+' às '+(x.hora||'—')).join('\n')],
+    ['Materiais',L(r.mat)+(r.matOutros?'; '+r.matOutros:'')],['Relatório de Enfermagem',r.anot],['Condição na entrega',r.entrega],['Intercorrências',(r.intercs||[]).map(i=>i.hora+' · '+i.txt).join('\n')]];
+  $('r1_b').innerHTML='<dl class="r1v">'+it.map(([a,b])=>'<dt>'+a+'</dt><dd>'+esc(b||'—')+'</dd>').join('')+'</dl>'+(r.sig?'<img alt="Assinatura" src="'+r.sig+'" style="max-width:100%;height:80px;margin-top:10px">':'');
+  $('r1ov').classList.add('on');
+}
 function sumEnf(blk,L){
   const fa=blk('Atendimento','0',[['Nº ficha',esc(S.ficha||'—')],['Paciente',esc(S.nome||'—')+(S.idade?', '+esc(S.idade)+' anos':'')],['Equipe',esc(S.equipe||'—')+(S.carro?' · '+esc(S.carro):'')],['Trajeto',esc([S.origem,S.destino].filter(Boolean).join(' → ')||'—')]]);
   const kt=kmTot();
   const ms=blk('Missão','eh',MSL().map(x=>[x[1],S.ms[x[0]]?esc(msVal(x)):'—',!S.ms[x[0]]&&!x[4]]).concat([['KM rodados',kt!==null?String(kt).replace('.',','):'—']]));
   const fl=a=>['pa_s','pa_d','fc','fr','sat','tax','dx'].some(k=>vflag(k,a[k]));
-  return fa+ms+blk('Histórico e sinais vitais','e1',[['Histórico',esc(S.hist||'—')],['Aferições',S.afer.length?S.afer.map(a=>esc(afTxt(a))).join('<br>'):'—',S.afer.some(fl)],['Consciência',esc(S.consc||'—')],['Pele',esc(L(S.pele))],['Dispositivos',esc(L(S.disp))],['Segurança',esc(L(S.seg))]])+
+  const r1=S.r1?'<div class="sheet"><h4>1º Relatório de Enfermagem<button type="button" data-r2="ver">Ver</button></h4><dl><dt>Profissional</dt><dd>'+esc(S.r1.enf||'')+' · COREN '+esc(S.r1.coren||'')+'</dd><dt>Encerrado</dt><dd>às '+esc(S.r1.h||'')+' · assinado</dd></dl></div>':'';
+  return fa+ms+r1+blk((S.r1?'2º relatório · ':'')+'Histórico e sinais vitais','e1',[['Histórico',esc(S.hist||'—')],['Aferições',S.afer.length?S.afer.map(a=>esc(afTxt(a))).join('<br>'):'—',S.afer.some(fl)],['Consciência',esc(S.consc||'—')],['Pele',esc(L(S.pele))],['Dispositivos',esc(L(S.disp))],['Segurança',esc(L(S.seg))]])+
     blk('Procedimentos e materiais','3',[['Realizados',esc(L(S.proc))+(S.outros?'; '+esc(S.outros):'')],['Soluções/med.',S.meds.length?S.meds.map(x=>esc((x.tipo==='Medicação'?x.med:x.tipo)+' '+[x.vol,x.dose,x.via].filter(Boolean).join(' ')+' às '+(x.hora||'—'))).join('<br>'):'—'],['Materiais',esc(L(S.mat))+(S.matOutros?'; '+esc(S.matOutros):'')]])+
     blk('Relatório de Enfermagem','e3',[['Relatório',esc(S.anot||'—')],['Condição',esc(S.entrega||'—'),S.entrega&&S.entrega!=='Estável']])+
     blk('Intercorrências','ei',[['Registradas',S.intercs.length?S.intercs.map(i=>esc(i.hora+' · '+i.txt)).join('<br>'):'Nenhuma',S.intercs.length>0]])+
@@ -1494,7 +1596,8 @@ function renderHub(){
   $('tl').innerHTML=MSL().map(x=>{const d=S.ms[x[0]],on=nx&&nx[0]===x[0];return '<button type="button" class="tl'+(d?' done':on?' on':'')+'" data-ms="'+x[0]+'"'+(d||on?'':' disabled')+'><i></i><span class="tn">'+esc(x[1])+(x[4]?' <em>opcional</em>':'')+'</span><span class="tv'+(d&&d.erro?' er':'')+'">'+esc(msVal(x))+(d&&d.env===false?' · aguardando sinal':'')+(d&&d.erro?' · não gravado na central: '+esc(d.erro):'')+'</span></button>'}).join('');
   const kt=kmTot();$('kmtot').textContent=kt!==null?String(kt).replace('.',',')+' km rodados':'';
   const ic=S.intercs.length,rs=(clen('hist')>=100&&clen('anot')>=500)?['Completo','ok']:(clen('hist')||clen('anot')||S.afer.length||(S.proc||[]).length)?['Em andamento','pd']:['Pendente',''];
-  $('acts').innerHTML=[['0','Dados do atendimento',S.ms.conf?['Confirmado','ok']:['A confirmar','pd']],['e1','Relatório de enfermagem',rs],['ei','Intercorrências do atendimento',ic?[ic+' registrada'+(ic>1?'s':''),'pd']:['Nenhuma','']],['4','Termo de recusa',S.recusa?['Registrado','pd']:['Se houver','']]].map(([k,l,[s,c]])=>'<button type="button" class="act" data-goto="'+k+'"><b>'+l+'</b><span class="'+c+'">'+s+'</span></button>').join('');
+  const r1a=S.r1?'<button type="button" class="act" data-r2="ver"><b>1º Relatório de enfermagem · '+esc(S.r1.enf||'')+'</b><span class="ok">Encerrado</span></button>':'';
+  $('acts').innerHTML=r1a+[['0','Dados do atendimento',S.ms.conf?['Confirmado','ok']:['A confirmar','pd']],['e1',S.r1?'2º Relatório de enfermagem':'Relatório de enfermagem',rs],['ei','Intercorrências do atendimento',ic?[ic+' registrada'+(ic>1?'s':''),'pd']:['Nenhuma','']],['4','Termo de recusa',S.recusa?['Registrado','pd']:['Se houver','']]].map(([k,l,[s,c]])=>'<button type="button" class="act" data-goto="'+k+'"><b>'+l+'</b><span class="'+c+'">'+s+'</span></button>').join('');
 }
 function renderEdAct(){const v=S.ms.conf;$('edact').innerHTML=v?'<div class="okb">Atendimento confirmado às '+esc(v.hora)+(v.km?' · KM '+esc(v.km):'')+'</div>':'<div class="edb"><button type="button" class="btn okc" data-ms="conf">Confirmar atendimento</button><button type="button" class="btn noc" data-reca="1">Recusar atendimento</button></div>'}
 function renderIc(){const l=S.intercs;$('icc').textContent=l.length?l.length+' registrada'+(l.length>1?'s':''):'';$('icl').innerHTML=l.length?l.map((x,i)=>'<div class="card"><div class="t"><b>'+esc(x.txt)+'</b></div><time>'+esc(x.hora)+'</time><button class="x" type="button" data-rmi="'+i+'" aria-label="Remover">×</button></div>').join(''):'<p class="sn">Nenhuma intercorrência registrada.</p>';$('ic_h').value=now()}
@@ -1619,6 +1722,7 @@ function show(){
   if(k==='eh')renderHub();
   if(k==='e1'){renderAfer();lenHint('hist_e_w','hist',100)}
   if(k==='e3')lenHint('anot_w','anot',500);
+  if(S.perfil==='e')renderR2();
   if(k==='es')renderEs();
   if(k==='ei')renderIc();
   if(k==='5'){review();setupSig('sig_m')}
@@ -1630,7 +1734,7 @@ function go(i,focusKey){
 function finish(){
   const f=S,btn=$('next');
   if(f.perfil==='e'){const kt=kmTot();f.kmTot=kt!==null?String(kt).replace('.',','):''}
-  const done=(ok,pdf)=>{
+  const done=(ok,pdf,pdf2)=>{
     const fk=dk(f.ficha,f.perfil);delete A.drafts[fk];if(f.perfil==='m'&&A.extra)delete A.extra[String(f.ficha)];
     if(ok)A.done[fk]='enviada';else{A.done[fk]='fila';A.queue.push(f)}
     persist();btn.disabled=false;
@@ -1640,12 +1744,14 @@ function finish(){
     const v=$('ovpdf');
     if(pdf){v.href=pdf;v.classList.remove('dis');v.removeAttribute('aria-disabled');$('ovnote').textContent=''}
     else{v.removeAttribute('href');v.classList.add('dis');v.setAttribute('aria-disabled','true');$('ovnote').textContent=ok?(API_URL?'':'No protótipo não há PDF.'):'O relatório fica disponível depois do envio.'}
+    const v2=$('ovpdf2');if(pdf2){v2.href=pdf2;v2.style.display=''}else{v2.removeAttribute('href');v2.style.display='none'}
+    v.lastChild.textContent=pdf2?'Ver 1º Relatório':'Ver Relatório';
     $('ov').classList.add('on');
   };
   if(!API_URL){done(true,'');return}
   if(!navigator.onLine){done(false);return}
   btn.disabled=true;btn.textContent='Enviando…';
-  post(f).then(j=>done(true,j.pdfUrl||'')).catch(()=>done(false)).finally(()=>{btn.textContent='Finalizar e enviar'});
+  post(f).then(j=>done(true,j.pdfUrl||'',j.pdfUrl2||'')).catch(()=>done(false)).finally(()=>{btn.textContent='Finalizar e enviar'});
 }
 function fill(){
   document.querySelectorAll('[data-f]').forEach(el=>{el.value=S[el.dataset.f]??''});
@@ -1669,6 +1775,8 @@ function init(){
   $('esc_e').onclick=()=>{unlockAudio();enfAbrir()};
   $('eh_at').onclick=()=>{unlockAudio();A.view='home';A.hv='lista';persist();show();window.scrollTo(0,0);loadCalls()};
   $('eh_ck').onclick=()=>{A.ev='chk';persist();show();window.scrollTo(0,0)};
+  $('r2_ok').onclick=r2Ok;$('r2_x').onclick=()=>$('r2ov').classList.remove('on');$('r1_x').onclick=()=>$('r1ov').classList.remove('on');
+  $('r2_clr').onclick=()=>{S.sig=null;S.sig_h='';setupSig('sig_p');save()};
   $('el_btn').onclick=enfEntrar;$('el_back').onclick=()=>{A.view='home';A.hv='capa';A.cs=1;persist();show();window.scrollTo(0,0)};
   $('el_p').addEventListener('keydown',e=>{if(e.key==='Enter')enfEntrar()});
   $('cd_bop').onclick=()=>condForm('op');$('cd_bos').onclick=()=>condForm('os');
@@ -1714,6 +1822,7 @@ function init(){
     unlockAudio();
     const t=e.target.closest('button');if(!t)return;
     if(t.dataset.bx&&A.view==='condutor'){cdD().os.baixa=t.dataset.bx;$('os_msg').textContent='';persist();renderCond();return}
+    if(t.dataset.r2&&S){if(t.dataset.r2==='abrir')r2Abrir();else r1Ver();return}
     if(t.dataset.mic){micToggle(t.dataset.mic);return}
     if(t.dataset.lp){A.lp=t.dataset.lp;persist();renderLogin();head();return}
     if(t.dataset.yn&&SH){answerYn(t.dataset.yn);return}
