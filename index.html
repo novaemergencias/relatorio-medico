@@ -208,6 +208,7 @@ nav.bot .pri{flex:1}
 .ric svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .ric:disabled svg{animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
+
 .hout.warn{background:var(--red);border-color:var(--red)}
 .hout svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:400px){.hout #houtt{display:none}.top .pill{font-size:12px;padding:5px 8px}}
@@ -368,6 +369,14 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
 .mic.on{background:var(--red);border-color:var(--red);color:#fff}
 .mic.on span::after{content:' · ouvindo… toque para parar'}
 @media(prefers-reduced-motion:reduce){.sir{animation:none}}
+/* Voltar e Sair em destaque */
+.tback{gap:6px;background:var(--or);color:#fff;border-radius:12px;min-height:46px;padding:8px 18px 8px 12px;margin:12px 0 8px;font-size:17px;font-weight:800;box-shadow:0 4px 12px color-mix(in srgb,var(--or) 30%,transparent)}
+.tback svg{width:22px;height:22px;stroke-width:3}
+.tback:active{transform:translateY(1px)}
+.hout{background:#c62828;border-color:#c62828;min-height:44px;padding:0 14px;font-size:16px;font-weight:800;gap:7px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.hout svg{width:22px;height:22px;stroke-width:2.4}
+.hout.warn{background:#fff;color:#c62828;border-color:#fff}
+@media(max-width:400px){.hout #houtt{display:inline}.top .pill span{display:none}}
 </style>
 </head>
 <body>
@@ -969,6 +978,7 @@ function logout(){
   if(!confirmOut){confirmOut=true;b.classList.add('warn');t.textContent='Confirmar';toast('Toque de novo em Sair para confirmar.'+(Object.keys(A.drafts).length?' As fichas em andamento ficam salvas.':''));setTimeout(()=>{confirmOut=false;b.classList.remove('warn');t.textContent='Sair'},4000);return}
   confirmOut=false;b.classList.remove('warn');t.textContent='Sair';$('newbar').classList.remove('on');
   sirenStop();micStop();try{wakeL&&wakeL.release()}catch(e){}
+  if(A.tab&&uP()==='e'){A.enf=null;A.view='home';A.hv='capa';A.cs=0;A.cur=null;S=null;persist();show();window.scrollTo(0,0);toast('Saída registrada. As fichas em andamento ficam salvas neste tablet.');return}
   if(A.tab){voltarTablet();return}
   A.user=null;A.view='login';A.cur=null;S=null;CALLS=[];persist();show();window.scrollTo(0,0);
 }
@@ -1348,7 +1358,7 @@ function head(){
   const lst=A.view==='home'&&A.user&&uP()==='e'&&A.hv==='lista';
   $('tback').classList.toggle('on',A.view==='ficha'||lst||A.view==='condutor'||A.view==='elog'||A.view==='enfhub'||(A.view==='login'&&!!A.tab));if(A.view==='elog'||A.view==='login')$('tbackt').textContent='Voltar';
   $('hadm').classList.toggle('on',!!A.tab&&A.view!=='ficha');if(lst)$('tbackt').textContent=A.enf?'Enfermagem':'Início';
-  $('hout').classList.toggle('on',!!A.user&&A.view!=='login'&&uP()!=='e');
+  $('hout').classList.toggle('on',!!A.user&&A.view!=='login'&&A.view!=='elog'&&(uP()!=='e'||A.view==='condutor'||(!!A.enf&&A.view!=='senha'&&!(A.view==='home'&&isCapa()))));
   if(fic)$('tbackt').textContent=S.perfil==='e'?(sk()==='eh'?'Atendimentos':'Missão'):(S.step?stName(STP()[S.step-1][0]):'Atendimentos');
   $('pst').className='sn';
   if(A.view!=='ficha'){
