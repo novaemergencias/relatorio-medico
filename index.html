@@ -1140,7 +1140,7 @@ function flushQueue(){
   if(!API_URL||!A.user||flushing||!A.queue.length||!navigator.onLine)return;
   flushing=true;
   const f=A.queue[0];
-  post(f).then(()=>{A.queue.shift();A.done[dk(f.ficha,f.perfil)]=marca('enviada',f);persist();flushing=false;renderHome();flushQueue()}).catch(()=>{flushing=false});
+  post(f).then(()=>{A.queue.shift();A.done[f._key||dk(f.ficha,f.perfil)]=marca('enviada',f);persist();flushing=false;renderHome();flushQueue()}).catch(()=>{flushing=false});
 }
 /* ===== Médico: relatório de qualquer atendimento, mesmo sem estar escalado na equipe =====
    As fichas buscadas pelo número ficam na lista deste aparelho até o relatório ser enviado. */
@@ -1168,10 +1168,13 @@ function buscarFicha(){
 /* Fichas enviadas/recusadas neste aparelho. O número da ficha pode ter sido reaproveitado pela central,
    então só esconde se for o MESMO atendimento (mesmo paciente) e recente, ou se ainda estiver na fila de envio.
    Fora isso, vale o que a central devolve (ela já tira da lista o que tem relatório). */
-const marca=(st,f)=>({s:st,t:Date.now(),nome:String((f&&f.nome)||'')});
+const marca=(st,f)=>({s:st,t:Date.now(),nome:String((f&&f.nome)||''),eq:(A.user&&A.user.equipe)||'',tf:f&&f.transf?1:0});
 const pac=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]+/g,' ').trim();
 function feita(c){
   const k=dk(c.ficha),d=A.done[k];if(!d)return false;
+  // relatório de transferência não fecha a ficha; e ficha que chegou por troca de equipe não é escondida por envio de outra equipe
+  if(typeof d==='object'&&d.tf)return false;
+  if(c.reemp&&(typeof d!=='object'||!d.eq||(A.user&&d.eq!==A.user.equipe)))return false;
   if(A.queue.some(f=>dk(f.ficha,f.perfil)===k&&pac(f.nome)===pac(c.nome)))return true;
   return typeof d==='object'&&pac(d.nome)===pac(c.nome)&&Date.now()-d.t<864e5;
 }
