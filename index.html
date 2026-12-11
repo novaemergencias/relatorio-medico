@@ -201,6 +201,13 @@ nav.bot .pri{flex:1}
 .ov h2{margin:0 0 6px;font-size:24px}
 .hout{display:none;align-items:center;gap:6px;border:1.5px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:10px;min-height:40px;padding:0 10px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
 .hout.on{display:inline-flex}
+.hadm{display:none;align-items:center;justify-content:center;border:1.5px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:10px;width:40px;height:40px;padding:0;cursor:pointer;flex:none}
+.hadm.on{display:inline-flex}
+.hadm svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ric{flex:none;width:46px;height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--or);display:grid;place-items:center;cursor:pointer}
+.ric svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.ric:disabled svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 .hout.warn{background:var(--red);border-color:var(--red)}
 .hout svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:400px){.hout #houtt{display:none}.top .pill{font-size:12px;padding:5px 8px}}
@@ -345,7 +352,7 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
 .esc{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:110px;border:2px solid var(--or);border-radius:18px;background:var(--orS);color:var(--ink);cursor:pointer;padding:12px}
 .esc b{font-size:24px;font-weight:800}
 .esc span{font-size:14px;color:var(--mute);font-weight:600}
-.esc i{position:absolute;top:10px;right:12px;font-style:normal;min-width:30px;height:30px;padding:0 8px;border-radius:99px;background:var(--or);color:#fff;font-weight:800;display:grid;place-items:center}
+.esc i{position:absolute;top:-12px;right:-8px;box-shadow:0 0 0 3px var(--bg);font-style:normal;min-width:30px;height:30px;padding:0 8px;border-radius:99px;background:var(--or);color:#fff;font-weight:800;display:grid;place-items:center}
 .esc i:empty{display:none}
 #esc_m{border-color:var(--navy);background:var(--soft)}
 .capa-msg:empty{display:none}
@@ -364,6 +371,7 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
       
       <div class="pill" id="net"><i></i><span>Online</span></div>
       <span class="g" id="gb"></span>
+      <button type="button" class="hadm" id="hadm" aria-label="Administrador" title="Administrador"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l7.5 3v5.5c0 4.6-3.1 8.6-7.5 10-4.4-1.4-7.5-5.4-7.5-10V5.5z"/><circle cx="12" cy="10" r="2.6"/><path d="M7.8 16.2a5 5 0 0 1 8.4 0"/></svg></button>
       <button type="button" class="hout" id="hout" aria-label="Sair do app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l-5-5 5-5"/><path d="M5 12h11"/></svg><span id="houtt">Sair</span></button>
     </div>
     <div class="pt" id="pt"></div>
@@ -372,11 +380,18 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
   </div>
 </header>
 
+<div class="ov" id="admov" role="dialog" aria-modal="true" aria-labelledby="adm_h"><div class="box">
+  <h2 id="adm_h" style="margin:0 0 4px">Administrador</h2>
+  <p class="sn" id="adm_tx" style="margin:0 0 14px"></p>
+  <label class="f"><span>Senha do administrador</span><input id="h_adm" type="password" inputmode="numeric" autocomplete="off"></label>
+  <button class="btn" id="h_desv" type="button" style="width:100%">Desvincular tablet da equipe</button>
+  <p class="lmsg" id="h_admmsg"></p>
+  <button class="btn ghost" id="adm_x" type="button" style="width:100%;margin-top:6px">Fechar</button>
+</div></div>
 <main class="wrap">
   <div class="pat"><button type="button" class="tback" id="tback"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span id="tbackt">Voltar</span></button><h1 id="pnm"></h1><p class="sn" id="pst"></p></div>
   <!-- login -->
   <section class="login" id="login">
-    <button type="button" class="btn ghost sm" id="l_back" style="display:none;padding-left:0">‹ Voltar ao tablet da equipe</button>
     <div id="l_pfw"><div class="lb">Entrar como</div>
     <div class="prof" id="l_pf"></div></div>
     <p class="sn" id="l_tx" style="margin:4px 0 16px"></p>
@@ -384,6 +399,7 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
     <label class="f"><span id="l_lb">CRM</span><input id="l_crm" inputmode="numeric" autocomplete="username" placeholder="somente números"></label>
     <label class="f"><span>Senha</span><input id="l_pin" type="password" inputmode="numeric" autocomplete="current-password"></label>
     <button class="btn pri" id="l_btn" type="button" style="width:100%">Entrar</button>
+    <button class="btn" id="l_back" type="button" style="display:none;width:100%;margin-top:10px">‹ Voltar ao tablet da equipe</button>
     </div>
     <div id="l_ebox" style="display:none">
     <label class="f"><span>Senha do administrador</span><input id="l_adm" type="password" inputmode="numeric" autocomplete="off"></label>
@@ -395,6 +411,16 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
     </div>
     </div>
     <p class="lmsg" id="l_msg" role="alert"></p>
+  </section>
+
+  <!-- Enfermagem: confirmação de acesso no tablet da equipe -->
+  <section class="login" id="elog">
+    <p class="sn" id="el_tx" style="margin:0 0 16px"></p>
+    <label class="f"><span>COREN</span><input id="el_c" inputmode="numeric" data-num="1" autocomplete="username" placeholder="somente números"></label>
+    <label class="f"><span>Senha</span><input id="el_p" type="password" inputmode="numeric" autocomplete="current-password"></label>
+    <button class="btn pri" id="el_btn" type="button" style="width:100%">Entrar</button>
+    <button class="btn" id="el_back" type="button" style="width:100%;margin-top:10px">‹ Voltar</button>
+    <p class="lmsg" id="el_msg" role="alert"></p>
   </section>
 
   <!-- Condutor/Soc -->
@@ -457,15 +483,14 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
       <button class="btn pri capa-btn" id="capa_btn" type="button"><span>Acessar Relatórios</span><b id="capa_n"></b></button>
       <button class="btn capa-btn capa-med" id="capa_med" type="button"><svg class="steth" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5v5.5a4 4 0 0 0 8 0V3.5"/><path d="M9 13v3.5a4.5 4.5 0 0 0 9 0V12.6"/><circle cx="5" cy="2.6" r="1.7"/><circle cx="13" cy="2.6" r="1.7"/><circle cx="18" cy="9.8" r="3.3"/></svg><span>Relatório Digital Médico</span></button>
       <div class="capa-esc" id="capa_esc" style="display:none">
-        <button type="button" class="esc" id="esc_e"><b>Enfermagem</b><span>Atendimentos da equipe</span><i id="esc_n"></i></button>
-        <button type="button" class="esc" id="esc_c"><b>Condutor/Soc</b><span>Dados operacionais e manutenção</span></button>
+        <button type="button" class="esc" id="esc_e"><b>Enfermagem</b><span>Relatório de Enfermagem</span><i id="esc_n"></i></button>
+        <button type="button" class="esc" id="esc_c"><b>Condutor/Soc</b><span>Operacional e Frota</span></button>
         <button type="button" class="btn ghost sm" id="esc_x" style="grid-column:1/-1">Cancelar</button>
       </div>
       <div id="capa_msg" class="capa-msg"></div>
     </div>
     <div id="lista">
-    <div class="who"><span id="h_who"></span></div>
-    <button class="btn" id="h_ref" type="button" style="width:100%;margin-bottom:12px">Atualizar lista</button>
+    <div class="who"><span id="h_who"></span><button type="button" class="ric" id="h_ref" aria-label="Atualizar lista" title="Atualizar lista"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button></div>
     <div class="only-m busca" id="h_busca">
       <div class="inl"><label class="f"><span>Relatório de outro atendimento (nº da ficha)</span><input id="h_bf" inputmode="numeric" autocomplete="off" placeholder="ex.: 1004"></label><button class="btn sm" id="h_bb" type="button">Buscar</button></div>
       <p class="sn" id="h_bm" style="margin-top:6px"></p>
@@ -473,14 +498,6 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
     <div id="h_msg"></div>
     <div id="h_list"></div>
     <p class="sn" id="h_note" style="margin-top:14px"></p>
-    <div class="only-e" style="margin-top:28px;border-top:1px solid var(--line);padding-top:10px">
-      <button class="btn ghost sm" id="h_admb" type="button">Administrador: desvincular este tablet</button>
-      <div id="h_admw" style="display:none;max-width:420px">
-        <label class="f"><span>Senha do administrador</span><input id="h_adm" type="password" inputmode="numeric" autocomplete="off"></label>
-        <button class="btn" id="h_desv" type="button" style="width:100%">Desvincular tablet da equipe</button>
-        <p class="lmsg" id="h_admmsg"></p>
-      </div>
-    </div>
     </div>
   </section>
 
@@ -790,7 +807,7 @@ const sx=v=>{v=String(v||'').trim().toUpperCase();return v.startsWith('M')?'M':v
 const ncrm=v=>String(v||'').replace(/\D/g,'').replace(/^0+/,'');
 const fromCall=(c,p)=>{const f=Object.assign({step:0,perfil:p||'m',t0:Date.now(),saved:null,call:c},blankClin(),{fichaOS:String(c.fichaOS||c.ficha),missao:c.missao||'I',tipoRec:c.tipoRec||'',hrOrigem:c.hrOrigem||'',coren:c.coren||'',ficha:String(c.ficha),equipe:c.equipe||'',carro:c.carro||'',condutor:c.condutor||'',enf:c.enf||'',cod:c.cod||'',recurso:c.recurso||'',trajeto:c.percurso||'',data:c.data||today(),hora:c.hora||'',origem:c.origem||'',motivo:c.motivo||'',
   nome:c.nome||'',idade:String(c.idade||''),sexo:sx(c.sexo),nasc:c.nasc||'',peso:String(c.peso||''),conv:c.conv||'',hd:c.diag||'',destino:c.destino||'',medico:(A.user&&A.user.perfil==='m'&&A.user.nome)||c.medico||'',crm:(A.user&&A.user.perfil==='m'&&A.user.crm)||c.crm||''});
-  if(f.perfil==='e'){f.medico=c.medico||'';f.crm=c.crm||'';f.enf=c.enf||'';f.coren=ncrm(c.coren)||'';
+  if(f.perfil==='e'){f.medico=c.medico||'';f.crm=c.crm||'';f.enf=(A.enf&&A.enf.nome)||c.enf||'';f.coren=(A.enf&&A.enf.coren)||ncrm(c.coren)||'';
     Object.keys(c.ops||{}).forEach(k=>{const o=c.ops[k];f.ms[k]={hora:o.hora,env:true};if(o.km)f.ms[k].km=o.km})}
   return f};
 const defaultApp=()=>({user:null,lp:'m',view:'login',cur:null,drafts:{},done:{},queue:[],sq:[],cache:[],seen:{}});
@@ -899,16 +916,26 @@ function vincular(){
 function desvincular(){
   const adm=$('h_adm').value.trim(),msg=$('h_admmsg'),b=$('h_desv');
   if(!adm){msg.textContent='Informe a senha do administrador.';$('h_adm').focus();return}
-  const ok=()=>{sirenStop();A.tab=null;A.user=null;A.view='login';A.lp='e';A.cur=null;S=null;CALLS=[];$('h_adm').value='';$('h_admw').style.display='none';msg.textContent='';persist();show();window.scrollTo(0,0)};
+  const ok=()=>{sirenStop();A.tab=null;A.user=null;A.enf=null;A.view='login';A.lp='e';A.cur=null;S=null;CALLS=[];$('h_adm').value='';$('admov').classList.remove('on');msg.textContent='';persist();show();window.scrollTo(0,0)};
   if(!API_URL){ok();return}
   b.disabled=true;msg.textContent='Desvinculando…';
-  fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({perfil:'e',action:'desvincular',admin:adm,token:A.user.token})})
+  fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({perfil:'e',action:'desvincular',admin:adm,token:A.tab.token})})
     .then(r=>r.json()).then(j=>{if(!j.ok){msg.textContent=j.error||'Erro';return}ok()})
     .catch(()=>{msg.textContent='Sem conexão. Tente de novo quando houver sinal.'}).finally(()=>{b.disabled=false});
 }
 function saveSenha(){
   const n1=$('s_n1').value.trim(),n2=$('s_n2').value.trim(),msg=$('s_msg'),btn=$('s_btn');
   if(!/^\d{4,8}$/.test(n1)){msg.textContent='A senha deve ter de 4 a 8 números.';return}
+  if(A.enfPend){const ep=A.enfPend;
+    if(n1===ep.coren){msg.textContent='A nova senha não pode ser igual ao COREN.';return}
+    if(n1!==n2){msg.textContent='As duas senhas não conferem.';return}
+    const fim=()=>{A.enf={coren:ep.coren,nome:String(ep.nome||'').toUpperCase()};A.enfPend=null;A.view='home';A.hv='lista';$('s_n1').value=$('s_n2').value='';msg.textContent='';persist();show();loadCalls()};
+    if(!API_URL){fim();return}
+    btn.disabled=true;msg.textContent='Salvando…';
+    fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({perfil:'e',action:'enfsenha',token:A.tab.token,coren:ep.coren,pin:ep.pin,nova:n1})})
+      .then(r=>r.json()).then(j=>{if(j.ok)fim();else msg.textContent=j.error==='Acesso negado'?'Acesso negado. Entre de novo.':j.error})
+      .catch(()=>{msg.textContent='Sem conexão. Tente de novo quando houver sinal.'}).finally(()=>{btn.disabled=false});
+    return}
   if(n1===(uP()==='e'?A.user.equipe:A.user.crm)){msg.textContent='A nova senha não pode ser igual ao '+PERFIS[uP()].doc+'.';return}
   if(n1!==n2){msg.textContent='As duas senhas não conferem.';return}
   const ok=()=>{A.user.pin=n1;A.view='home';$('s_n1').value=$('s_n2').value='';msg.textContent='';persist();show();loadCalls()};
@@ -1165,6 +1192,23 @@ function enviarOs(){
     d.os={vtr:o.vtr,cond:o.cond,dt:dtNow()};persist();renderCond();window.scrollTo(0,0);
   });
 }
+
+/* ===== Enfermagem: o profissional confirma o acesso (COREN + senha) a cada entrada pelo tablet da equipe ===== */
+function enfAbrir(){A.view='elog';A.cs=0;$('el_c').value=A.enfLast||'';$('el_p').value='';$('el_msg').textContent='';persist();show();window.scrollTo(0,0);setTimeout(()=>$(A.enfLast?'el_p':'el_c').focus(),60)}
+function enfEntrar(){
+  const c=ncrm($('el_c').value),pin=$('el_p').value.trim(),msg=$('el_msg'),btn=$('el_btn');
+  if(!c||!pin){msg.textContent='Informe o COREN e a senha.';return}
+  const ok=(nome,trocar)=>{A.enfLast=c;$('el_p').value='';msg.textContent='';
+    if(trocar){A.enfPend={coren:c,pin,nome};A.view='senha';persist();show();return}
+    A.enf={coren:c,nome:String(nome||'').toUpperCase()};A.view='home';A.hv='lista';persist();show();window.scrollTo(0,0);loadCalls()};
+  if(!API_URL){ok('ENFERMEIRA COREN '+c,pin===c);return}
+  btn.disabled=true;msg.textContent='Conferindo…';
+  fetch(API_URL+'?perfil=e&action=enflogin&token='+encodeURIComponent(A.tab.token)+'&coren='+encodeURIComponent(c)+'&pin='+encodeURIComponent(pin))
+    .then(r=>r.json()).then(j=>{
+      if(!j.ok){msg.textContent=j.error==='Acesso negado'?'COREN ou senha incorretos, ou profissional inativo. Após 5 tentativas erradas, o acesso fica bloqueado por 15 minutos.':j.error==='Ação desconhecida'?'A central ainda não foi atualizada para o login da enfermagem.':j.error==='Tablet desvinculado'?'Este tablet foi desvinculado. Fale com o administrador.':(j.error||'Erro');return}
+      ok(j.enf&&j.enf.nome,j.trocarSenha);
+    }).catch(()=>{msg.textContent='Sem conexão. Tente de novo quando houver sinal.'}).finally(()=>{btn.disabled=false});
+}
 const isCapa=()=>A.user&&uP()==='e'&&A.hv!=='lista';
 function renderCapa(){
   const n=openList().length,act=activeDraft();
@@ -1182,7 +1226,7 @@ function renderHome(){
   document.querySelector('.pat').style.display=capa?'none':'';
   if(capa){renderCapa();head();return}
   const list=openList(),q=A.queue.length;
-  $('h_who').textContent=uP()==='e'?'Tablet da equipe '+A.user.equipe+(A.user.tablet?' · '+A.user.tablet:''):(A.user.nome||'')+' · CRM '+A.user.crm;
+  $('h_who').textContent=uP()==='e'?'Equipe '+A.user.equipe+(A.enf?' · '+A.enf.nome+' (COREN '+A.enf.coren+')':''):(A.user.nome||'')+' · CRM '+A.user.crm;
   const act=uP()==='e'?activeDraft():null;
   $('h_msg').innerHTML=(loadMsg?'<div class="ebar">'+esc(loadMsg)+'</div>':'')+(q?'<div class="qbar">'+q+' ficha'+(q>1?'s':'')+' aguardando sinal para envio</div>':'');
   if(act)$('h_msg').innerHTML+='<div class="qbar">Atendimento nº '+esc(act.ficha)+' em andamento. Finalize-o para abrir outro.</div>';
@@ -1271,16 +1315,19 @@ function vit(){
 function head(){
   const fic=A.view==='ficha'&&S,sb=$('sirene');
   $('pt').parentNode.appendChild(sb);
-  $('pt').innerHTML='<span class="rt">'+(A.view==='condutor'?'Relatório Condutor/Soc':((A.view==='home'&&isCapa())||(A.view==='login'&&A.tab)?'Sistema de Relatórios Digital':A.view==='login'?'NOVA Emergências Médicas':P().t))+'</span>'+(fic?'<span class="fn">Ficha Nº: '+esc(String(S.fichaOS||S.ficha).replace(/^\d{4}-/,''))+(S.missao==='V'?' (volta)':'')+'</span>':'');
+  $('pt').innerHTML='<span class="rt">'+(A.view==='condutor'?'Relatório Condutor/Soc':A.view==='elog'?'Relatório de Enfermagem':((A.view==='home'&&isCapa())||(A.view==='login'&&A.tab)?'Sistema de Relatórios Digital':A.view==='login'?'NOVA Emergências Médicas':P().t))+'</span>'+(fic?'<span class="fn">Ficha Nº: '+esc(String(S.fichaOS||S.ficha).replace(/^\d{4}-/,''))+(S.missao==='V'?' (volta)':'')+'</span>':'');
   {const fn=$('pt').querySelector('.fn');$('pt').insertBefore(sb,fn||null)}
   const lst=A.view==='home'&&A.user&&uP()==='e'&&A.hv==='lista';
-  $('tback').classList.toggle('on',A.view==='ficha'||lst||A.view==='condutor');if(lst)$('tbackt').textContent='Início';
+  $('tback').classList.toggle('on',A.view==='ficha'||lst||A.view==='condutor'||A.view==='elog'||(A.view==='login'&&!!A.tab));if(A.view==='elog'||A.view==='login')$('tbackt').textContent='Voltar';
+  $('hadm').classList.toggle('on',!!A.tab&&A.view!=='ficha');if(lst)$('tbackt').textContent='Início';
   $('hout').classList.toggle('on',!!A.user&&A.view!=='login'&&uP()!=='e');
   if(fic)$('tbackt').textContent=S.perfil==='e'?(sk()==='eh'?'Atendimentos':'Missão'):(S.step?stName(STP()[S.step-1][0]):'Atendimentos');
   $('pst').className='sn';
   if(A.view!=='ficha'){
     $('gb').style.display='none';$('steps').innerHTML='';$('pnm').className='';
     if(A.view==='login'){$('pnm').textContent=A.tab?'Médico':'Entrar';$('pst').textContent=A.tab?'Entrar no tablet da equipe '+A.tab.equipe:A.lp==='e'?'Configuração do tablet da equipe (administrador)':'Acesso do médico';return}
+    if(A.view==='elog'){$('pnm').textContent='Enfermagem';$('pst').textContent='Equipe '+A.tab.equipe+' · confirme seu acesso';$('el_tx').textContent='Para acessar os atendimentos da equipe '+A.tab.equipe+', entre com seu COREN e sua senha. No primeiro acesso, a senha é o próprio COREN.';return}
+    if(A.view==='senha'&&A.enfPend){$('pnm').textContent='Criar sua senha';$('pst').textContent=(A.enfPend.nome||'')+' · COREN '+A.enfPend.coren;return}
     if(A.view==='senha'){$('pnm').textContent='Criar sua senha';$('pst').textContent=(A.user?A.user.nome+(uP()==='e'?'':' · CRM '+A.user.crm):'');return}
     if(A.view==='condutor'){const v=A.cv||'hub',o=cdD();$('tbackt').textContent=v==='hub'?'Início':'Condutor/Soc';$('pnm').textContent=v==='op'?'Dados Operacionais':v==='os'?'Solicitação de Manutenção (OS)':'Condutor/Soc';$('pst').textContent=['Equipe '+A.user.equipe,(v==='os'?o.os.vtr:o.op.vtr)||o.vtrEq].filter(Boolean).join(' · ');return}
     const n=openList().length;
@@ -1505,14 +1552,14 @@ function setupSig(id){
 }
 
 function show(){
-  const home=A.view==='home',lg=A.view==='login'||A.view==='senha',cd=A.view==='condutor';
+  const home=A.view==='home',lg=A.view==='login'||A.view==='senha'||A.view==='elog',cd=A.view==='condutor';
   document.body.dataset.p=A.view==='ficha'&&S?(S.perfil||'m'):uP();
   micStop();
   if(A.user)sirenCheck();else sirenStop();
   if(A.view==='login')renderLogin();
-  if(A.view==='senha')$('s_tx').textContent='Primeiro acesso: crie a sua senha. Use de 4 a 8 números, diferente do '+PERFIS[uP()].doc+'. Ela vale para os próximos acessos.';
+  if(A.view==='senha')$('s_tx').textContent='Primeiro acesso: crie a sua senha. Use de 4 a 8 números, diferente do '+(A.enfPend?'COREN':PERFIS[uP()].doc)+'. Ela vale para os próximos acessos.';
   if(!home)document.querySelector('.pat').style.display='';
-  $('home').classList.toggle('on',home);$('cond').classList.toggle('on',cd);$('login').classList.toggle('on',A.view==='login');$('senha').classList.toggle('on',A.view==='senha');
+  $('home').classList.toggle('on',home);$('cond').classList.toggle('on',cd);$('login').classList.toggle('on',A.view==='login');$('senha').classList.toggle('on',A.view==='senha');$('elog').classList.toggle('on',A.view==='elog');
   document.querySelector('nav.bot').style.display=home||lg||cd?'none':'';
   const k=A.view==='ficha'&&S?sk():null;
   document.querySelectorAll('section.step').forEach(s=>s.classList.toggle('on',s.dataset.s===k));
@@ -1573,11 +1620,15 @@ function init(){
   $('l_btn').onclick=doLogin;
   $('l_eqb').onclick=loadEquipes;$('l_vinc').onclick=vincular;
   $('l_adm').addEventListener('keydown',e=>{if(e.key==='Enter')loadEquipes()});
-  $('h_admb').onclick=()=>{const w=$('h_admw');w.style.display=w.style.display==='none'?'':'none';if(w.style.display==='')$('h_adm').focus()};
+  $('hadm').onclick=()=>{if(!A.tab)return;$('adm_tx').textContent='Tablet da equipe '+A.tab.equipe+(A.tab.tablet?' · '+A.tab.tablet:'')+'. Desvincular faz o tablet parar de receber os atendimentos desta equipe.';$('h_admmsg').textContent='';$('admov').classList.add('on');setTimeout(()=>$('h_adm').focus(),50)};
+  $('adm_x').onclick=()=>{$('h_adm').value='';$('admov').classList.remove('on')};
+  $('h_adm').addEventListener('keydown',e=>{if(e.key==='Enter')desvincular()});
   $('h_desv').onclick=desvincular;
   $('capa_btn').onclick=()=>{unlockAudio();A.cs=1;renderCapa()};
   $('esc_x').onclick=()=>{A.cs=0;renderCapa()};
-  $('esc_e').onclick=()=>{unlockAudio();A.cs=0;A.hv='lista';persist();show();window.scrollTo(0,0)};
+  $('esc_e').onclick=()=>{unlockAudio();enfAbrir()};
+  $('el_btn').onclick=enfEntrar;$('el_back').onclick=()=>{A.view='home';A.hv='capa';A.cs=1;persist();show();window.scrollTo(0,0)};
+  $('el_p').addEventListener('keydown',e=>{if(e.key==='Enter')enfEntrar()});
   $('cd_bop').onclick=()=>condForm('op');$('cd_bos').onclick=()=>condForm('os');
   $('op_env').onclick=enviarOp;$('os_env').onclick=enviarOs;
   document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.cd&&A.view==='condutor')condInput(e.target)});
@@ -1587,7 +1638,7 @@ function init(){
   $('l_back').onclick=voltarTablet;
   $('s_btn').onclick=saveSenha;
   $('s_n2').addEventListener('keydown',e=>{if(e.key==='Enter')saveSenha()});
-  $('s_out').onclick=()=>{if(A.tab){voltarTablet();return}A.user=null;A.view='login';persist();show()};
+  $('s_out').onclick=()=>{if(A.enfPend){A.enfPend=null;A.view='home';A.hv='capa';A.cs=0;persist();show();return}if(A.tab){voltarTablet();return}A.user=null;A.view='login';persist();show()};
   $('l_pin').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
   setInterval(()=>{if(A.user&&(A.view==='home'||A.view==='condutor')&&navigator.onLine)loadCalls()},REFRESH_S*1000);
   micSetup();
@@ -1645,7 +1696,7 @@ function init(){
     if(t.dataset.rm!==undefined){S.meds.splice(+t.dataset.rm,1);renderMeds();save();return}
     if(t.dataset.clr){const k=t.dataset.clr;S[k]=null;setupSig({sig:'sig_m',rsig:'sig_r',esig:'sig_e'}[k]);save();if(sk()==='5')review();return}
   });
-  const voltar=()=>{if(A.view==='condutor'){if((A.cv||'hub')==='hub')toHome();else{A.cv='hub';persist();show();window.scrollTo(0,0)}return}if(A.view==='home'){A.hv='capa';persist();show();window.scrollTo(0,0);return}if(S.perfil==='e'){prevE();return}S.step?go(S.step-1):toHome()};
+  const voltar=()=>{if(A.view==='elog'){$('el_back').click();return}if(A.view==='login'&&A.tab){voltarTablet();return}if(A.view==='condutor'){if((A.cv||'hub')==='hub')toHome();else{A.cv='hub';persist();show();window.scrollTo(0,0)}return}if(A.view==='home'){A.hv='capa';persist();show();window.scrollTo(0,0);return}if(S.perfil==='e'){prevE();return}S.step?go(S.step-1):toHome()};
   $('prev').onclick=voltar;
   $('tback').onclick=voltar;
   $('protonote').style.display=API_URL?'none':'';
