@@ -330,6 +330,13 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
 .steth{width:40px;height:40px;flex:none;fill:none;stroke:#fff;stroke-width:2.3;stroke-linecap:round}
 .steth circle{fill:#fff;stroke:none}.steth circle:last-child{fill:#fff}
 #cond{display:none}#cond.on{display:block}
+#ehub{display:none}#ehub.on{display:block}
+.cd-card{position:relative}
+.cd-card i{position:absolute;top:-12px;right:-8px;font-style:normal;min-width:32px;height:32px;padding:0 9px;border-radius:99px;background:var(--or);color:#fff;font-weight:800;display:grid;place-items:center;box-shadow:0 0 0 3px var(--bg)}
+.cd-card i:empty{display:none}
+.cons{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;max-width:640px;padding:40px 20px;border:2px dashed var(--or);border-radius:18px;background:var(--orS)}
+.cons svg{width:64px;height:64px;fill:none;stroke:var(--or);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cons b{font-size:22px;font-weight:800}.cons span{color:var(--mute);font-weight:600}
 .cd-hub{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:640px;margin:6px 0 16px}
 @media(max-width:520px){.cd-hub{grid-template-columns:1fr}}
 .cd-card{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:130px;padding:16px;border:2px solid var(--or);border-radius:18px;background:var(--orS);color:var(--ink);cursor:pointer;text-align:left}
@@ -421,6 +428,18 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
     <button class="btn pri" id="el_btn" type="button" style="width:100%">Entrar</button>
     <button class="btn" id="el_back" type="button" style="width:100%;margin-top:10px">‹ Voltar</button>
     <p class="lmsg" id="el_msg" role="alert"></p>
+  </section>
+
+  <!-- Enfermagem: menu depois do login -->
+  <section id="ehub">
+    <div id="eh_menu">
+      <div class="cd-hub">
+        <button type="button" class="cd-card" id="eh_at"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg><b>Atendimentos</b><span>Atendimentos da equipe e relatórios</span><i id="eh_n"></i></button>
+        <button type="button" class="cd-card" id="eh_ck"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4"/><path d="M8.5 12.5l2.3 2.3 4.7-4.7"/></svg><b>Checklist</b><span>Conferência da VTR e dos materiais</span></button>
+      </div>
+      <div id="eh_msg"></div>
+    </div>
+    <div id="eh_chk" class="cons"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h4l5 16H5z"/><path d="M8 10h8M6.8 14.5h10.4"/><path d="M3 21h18"/></svg><b>Página em construção</b><span>O Checklist estará disponível em breve.</span></div>
   </section>
 
   <!-- Condutor/Soc -->
@@ -929,7 +948,7 @@ function saveSenha(){
   if(A.enfPend){const ep=A.enfPend;
     if(n1===ep.coren){msg.textContent='A nova senha não pode ser igual ao COREN.';return}
     if(n1!==n2){msg.textContent='As duas senhas não conferem.';return}
-    const fim=()=>{A.enf={coren:ep.coren,nome:String(ep.nome||'').toUpperCase()};A.enfPend=null;A.view='home';A.hv='lista';$('s_n1').value=$('s_n2').value='';msg.textContent='';persist();show();loadCalls()};
+    const fim=()=>{A.enf={coren:ep.coren,nome:String(ep.nome||'').toUpperCase()};A.enfPend=null;A.view='enfhub';A.ev='hub';$('s_n1').value=$('s_n2').value='';msg.textContent='';persist();show();loadCalls()};
     if(!API_URL){fim();return}
     btn.disabled=true;msg.textContent='Salvando…';
     fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({perfil:'e',action:'enfsenha',token:A.tab.token,coren:ep.coren,pin:ep.pin,nova:n1})})
@@ -965,7 +984,7 @@ function loadCalls(){
       if(!j.ok){if(j.error==='Tablet desvinculado'){sirenStop();A.tab=null;A.user=null;A.view='login';A.lp='e';$('l_msg').textContent='Este tablet foi desvinculado ou desativado pelo administrador. Peça para vinculá-lo de novo.';persist();show()}if(j.error==='Troque a senha'){A.view='senha';persist();show()}if(j.error==='Acesso negado'){A.user=null;A.view='login';$('l_msg').textContent='Seu acesso mudou. Entre de novo.';persist();show()}throw new Error(j.error||'erro')}
       CALLS=mergeExtra(j.calls||[]);A['cache_'+uP()]=j.calls||[];A['cacheAt_'+uP()]=now();loadMsg='';markNew();persist()})
     .catch(()=>{if(!A.user)return;const p=uP();CALLS=mergeExtra(A['cache_'+p]||[]);loadMsg='Sem conexão com a central. Mostrando a lista salva'+(A['cacheAt_'+p]?' às '+A['cacheAt_'+p]:'')+'.'})
-    .finally(()=>{$('h_ref').disabled=false;renderHome();sirenCheck();manterTela();flushQueue();flushEvents();flushStatus()});
+    .finally(()=>{$('h_ref').disabled=false;renderHome();if(A.view==='enfhub')renderEhub();sirenCheck();manterTela();flushQueue();flushEvents();flushStatus()});
 }
 function markNew(){
   const first=!Object.keys(A.seen).length;let n=0;
@@ -1195,12 +1214,21 @@ function enviarOs(){
 
 /* ===== Enfermagem: o profissional confirma o acesso (COREN + senha) a cada entrada pelo tablet da equipe ===== */
 function enfAbrir(){A.view='elog';A.cs=0;$('el_c').value=A.enfLast||'';$('el_p').value='';$('el_msg').textContent='';persist();show();window.scrollTo(0,0);setTimeout(()=>$(A.enfLast?'el_p':'el_c').focus(),60)}
+
+function renderEhub(){
+  const v=A.ev||'hub',n=openList().length,act=activeDraft();
+  $('eh_menu').style.display=v==='hub'?'':'none';$('eh_chk').style.display=v==='chk'?'':'none';
+  $('eh_n').textContent=n?String(n):'';
+  $('eh_at').setAttribute('aria-label','Atendimentos'+(n?', '+n+' em aberto':''));
+  $('eh_msg').innerHTML=(A.queue.length?'<div class="qbar">'+A.queue.length+' ficha(s) aguardando sinal para envio</div>':'')+(act?'<div class="qbar">Atendimento nº '+esc(act.ficha)+' em andamento.</div>':'');
+}
+function enfMenu(){A.view='enfhub';A.ev='hub';A.cur=null;S=null;persist();show();window.scrollTo(0,0)}
 function enfEntrar(){
   const c=ncrm($('el_c').value),pin=$('el_p').value.trim(),msg=$('el_msg'),btn=$('el_btn');
   if(!c||!pin){msg.textContent='Informe o COREN e a senha.';return}
   const ok=(nome,trocar)=>{A.enfLast=c;$('el_p').value='';msg.textContent='';
     if(trocar){A.enfPend={coren:c,pin,nome};A.view='senha';persist();show();return}
-    A.enf={coren:c,nome:String(nome||'').toUpperCase()};A.view='home';A.hv='lista';persist();show();window.scrollTo(0,0);loadCalls()};
+    A.enf={coren:c,nome:String(nome||'').toUpperCase()};A.view='enfhub';A.ev='hub';persist();show();window.scrollTo(0,0);loadCalls()};
   if(!API_URL){ok('ENFERMEIRA COREN '+c,pin===c);return}
   btn.disabled=true;msg.textContent='Conferindo…';
   fetch(API_URL+'?perfil=e&action=enflogin&token='+encodeURIComponent(A.tab.token)+'&coren='+encodeURIComponent(c)+'&pin='+encodeURIComponent(pin))
@@ -1315,17 +1343,18 @@ function vit(){
 function head(){
   const fic=A.view==='ficha'&&S,sb=$('sirene');
   $('pt').parentNode.appendChild(sb);
-  $('pt').innerHTML='<span class="rt">'+(A.view==='condutor'?'Relatório Condutor/Soc':A.view==='elog'?'Relatório de Enfermagem':((A.view==='home'&&isCapa())||(A.view==='login'&&A.tab)?'Sistema de Relatórios Digital':A.view==='login'?'NOVA Emergências Médicas':P().t))+'</span>'+(fic?'<span class="fn">Ficha Nº: '+esc(String(S.fichaOS||S.ficha).replace(/^\d{4}-/,''))+(S.missao==='V'?' (volta)':'')+'</span>':'');
+  $('pt').innerHTML='<span class="rt">'+(A.view==='condutor'?'Relatório Condutor/Soc':A.view==='elog'||A.view==='enfhub'?'Relatório de Enfermagem':((A.view==='home'&&isCapa())||(A.view==='login'&&A.tab)?'Sistema de Relatórios Digital':A.view==='login'?'NOVA Emergências Médicas':P().t))+'</span>'+(fic?'<span class="fn">Ficha Nº: '+esc(String(S.fichaOS||S.ficha).replace(/^\d{4}-/,''))+(S.missao==='V'?' (volta)':'')+'</span>':'');
   {const fn=$('pt').querySelector('.fn');$('pt').insertBefore(sb,fn||null)}
   const lst=A.view==='home'&&A.user&&uP()==='e'&&A.hv==='lista';
-  $('tback').classList.toggle('on',A.view==='ficha'||lst||A.view==='condutor'||A.view==='elog'||(A.view==='login'&&!!A.tab));if(A.view==='elog'||A.view==='login')$('tbackt').textContent='Voltar';
-  $('hadm').classList.toggle('on',!!A.tab&&A.view!=='ficha');if(lst)$('tbackt').textContent='Início';
+  $('tback').classList.toggle('on',A.view==='ficha'||lst||A.view==='condutor'||A.view==='elog'||A.view==='enfhub'||(A.view==='login'&&!!A.tab));if(A.view==='elog'||A.view==='login')$('tbackt').textContent='Voltar';
+  $('hadm').classList.toggle('on',!!A.tab&&A.view!=='ficha');if(lst)$('tbackt').textContent=A.enf?'Enfermagem':'Início';
   $('hout').classList.toggle('on',!!A.user&&A.view!=='login'&&uP()!=='e');
   if(fic)$('tbackt').textContent=S.perfil==='e'?(sk()==='eh'?'Atendimentos':'Missão'):(S.step?stName(STP()[S.step-1][0]):'Atendimentos');
   $('pst').className='sn';
   if(A.view!=='ficha'){
     $('gb').style.display='none';$('steps').innerHTML='';$('pnm').className='';
     if(A.view==='login'){$('pnm').textContent=A.tab?'Médico':'Entrar';$('pst').textContent=A.tab?'Entrar no tablet da equipe '+A.tab.equipe:A.lp==='e'?'Configuração do tablet da equipe (administrador)':'Acesso do médico';return}
+    if(A.view==='enfhub'){const v=A.ev||'hub';$('tbackt').textContent=v==='hub'?'Início':'Enfermagem';$('pnm').textContent=v==='chk'?'Checklist':'Enfermagem';$('pst').textContent=A.enf?A.enf.nome+' · COREN '+A.enf.coren+' · Equipe '+A.tab.equipe:'';return}
     if(A.view==='elog'){$('pnm').textContent='Enfermagem';$('pst').textContent='Equipe '+A.tab.equipe+' · confirme seu acesso';$('el_tx').textContent='Para acessar os atendimentos da equipe '+A.tab.equipe+', entre com seu COREN e sua senha. No primeiro acesso, a senha é o próprio COREN.';return}
     if(A.view==='senha'&&A.enfPend){$('pnm').textContent='Criar sua senha';$('pst').textContent=(A.enfPend.nome||'')+' · COREN '+A.enfPend.coren;return}
     if(A.view==='senha'){$('pnm').textContent='Criar sua senha';$('pst').textContent=(A.user?A.user.nome+(uP()==='e'?'':' · CRM '+A.user.crm):'');return}
@@ -1552,19 +1581,20 @@ function setupSig(id){
 }
 
 function show(){
-  const home=A.view==='home',lg=A.view==='login'||A.view==='senha'||A.view==='elog',cd=A.view==='condutor';
+  const home=A.view==='home',lg=A.view==='login'||A.view==='senha'||A.view==='elog',cd=A.view==='condutor',eh=A.view==='enfhub';
   document.body.dataset.p=A.view==='ficha'&&S?(S.perfil||'m'):uP();
   micStop();
   if(A.user)sirenCheck();else sirenStop();
   if(A.view==='login')renderLogin();
   if(A.view==='senha')$('s_tx').textContent='Primeiro acesso: crie a sua senha. Use de 4 a 8 números, diferente do '+(A.enfPend?'COREN':PERFIS[uP()].doc)+'. Ela vale para os próximos acessos.';
   if(!home)document.querySelector('.pat').style.display='';
-  $('home').classList.toggle('on',home);$('cond').classList.toggle('on',cd);$('login').classList.toggle('on',A.view==='login');$('senha').classList.toggle('on',A.view==='senha');$('elog').classList.toggle('on',A.view==='elog');
-  document.querySelector('nav.bot').style.display=home||lg||cd?'none':'';
+  $('home').classList.toggle('on',home);$('cond').classList.toggle('on',cd);$('ehub').classList.toggle('on',eh);$('login').classList.toggle('on',A.view==='login');$('senha').classList.toggle('on',A.view==='senha');$('elog').classList.toggle('on',A.view==='elog');
+  document.querySelector('nav.bot').style.display=home||lg||cd||eh?'none':'';
   const k=A.view==='ficha'&&S?sk():null;
   document.querySelectorAll('section.step').forEach(s=>s.classList.toggle('on',s.dataset.s===k));
   if(lg){head();return}
   if(cd){renderCond();head();return}
+  if(eh){renderEhub();head();return}
   if(home){renderHome();head();return}
   $('prev').textContent=S.step?'Voltar':'Atendimentos';
   $('next').textContent=S.step===last()?'Finalizar e enviar':'Próximo';
@@ -1627,6 +1657,8 @@ function init(){
   $('capa_btn').onclick=()=>{unlockAudio();A.cs=1;renderCapa()};
   $('esc_x').onclick=()=>{A.cs=0;renderCapa()};
   $('esc_e').onclick=()=>{unlockAudio();enfAbrir()};
+  $('eh_at').onclick=()=>{unlockAudio();A.view='home';A.hv='lista';persist();show();window.scrollTo(0,0);loadCalls()};
+  $('eh_ck').onclick=()=>{A.ev='chk';persist();show();window.scrollTo(0,0)};
   $('el_btn').onclick=enfEntrar;$('el_back').onclick=()=>{A.view='home';A.hv='capa';A.cs=1;persist();show();window.scrollTo(0,0)};
   $('el_p').addEventListener('keydown',e=>{if(e.key==='Enter')enfEntrar()});
   $('cd_bop').onclick=()=>condForm('op');$('cd_bos').onclick=()=>condForm('os');
@@ -1640,7 +1672,7 @@ function init(){
   $('s_n2').addEventListener('keydown',e=>{if(e.key==='Enter')saveSenha()});
   $('s_out').onclick=()=>{if(A.enfPend){A.enfPend=null;A.view='home';A.hv='capa';A.cs=0;persist();show();return}if(A.tab){voltarTablet();return}A.user=null;A.view='login';persist();show()};
   $('l_pin').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
-  setInterval(()=>{if(A.user&&(A.view==='home'||A.view==='condutor')&&navigator.onLine)loadCalls()},REFRESH_S*1000);
+  setInterval(()=>{if(A.user&&(A.view==='home'||A.view==='condutor'||A.view==='enfhub')&&navigator.onLine)loadCalls()},REFRESH_S*1000);
   micSetup();
   document.addEventListener('touchstart',unlockAudio,{passive:true});
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){manterTela();if(A.user&&A.view==='home'&&navigator.onLine)loadCalls()}});
@@ -1696,7 +1728,7 @@ function init(){
     if(t.dataset.rm!==undefined){S.meds.splice(+t.dataset.rm,1);renderMeds();save();return}
     if(t.dataset.clr){const k=t.dataset.clr;S[k]=null;setupSig({sig:'sig_m',rsig:'sig_r',esig:'sig_e'}[k]);save();if(sk()==='5')review();return}
   });
-  const voltar=()=>{if(A.view==='elog'){$('el_back').click();return}if(A.view==='login'&&A.tab){voltarTablet();return}if(A.view==='condutor'){if((A.cv||'hub')==='hub')toHome();else{A.cv='hub';persist();show();window.scrollTo(0,0)}return}if(A.view==='home'){A.hv='capa';persist();show();window.scrollTo(0,0);return}if(S.perfil==='e'){prevE();return}S.step?go(S.step-1):toHome()};
+  const voltar=()=>{if(A.view==='enfhub'){if((A.ev||'hub')==='hub'){A.view='home';A.hv='capa';A.cs=0;persist();show();window.scrollTo(0,0)}else enfMenu();return}if(A.view==='home'&&A.hv==='lista'&&A.enf&&uP()==='e'){enfMenu();return}if(A.view==='elog'){$('el_back').click();return}if(A.view==='login'&&A.tab){voltarTablet();return}if(A.view==='condutor'){if((A.cv||'hub')==='hub')toHome();else{A.cv='hub';persist();show();window.scrollTo(0,0)}return}if(A.view==='home'){A.hv='capa';persist();show();window.scrollTo(0,0);return}if(S.perfil==='e'){prevE();return}S.step?go(S.step-1):toHome()};
   $('prev').onclick=voltar;
   $('tback').onclick=voltar;
   $('protonote').style.display=API_URL?'none':'';
