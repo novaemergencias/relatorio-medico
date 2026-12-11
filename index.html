@@ -387,6 +387,11 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
 .pend button{border:0;border-radius:10px;background:#c62828;color:#fff;font-weight:800;padding:10px 14px;cursor:pointer;min-height:44px}
 :root[data-theme=dark] .pend{background:#3b1414;color:#fecaca}
 .capa-enf{font-weight:700;color:var(--mute);margin-top:4px;font-size:14px}
+.tfb{border:2px solid #1565c0;background:#e8f0fb;color:#0d3c78;border-radius:14px;padding:12px 14px;margin:0 0 12px;max-width:640px;font-weight:600}
+.tfb b{display:block;font-size:17px;color:#1565c0}.tfb button{margin-top:8px}
+.tfb.out{border-color:#c62828;background:#fdecea;color:#7f1d1d}.tfb.out b{color:#c62828}
+:root[data-theme=dark] .tfb{background:#10233d;color:#cfe0f7}:root[data-theme=dark] .tfb.out{background:#3b1414;color:#fecaca}
+.os.tf{background:#e8f0fb;color:#1565c0}
 /* Voltar e Sair em destaque */
 .tback{gap:6px;background:var(--or);color:#fff;border-radius:12px;min-height:46px;padding:8px 18px 8px 12px;margin:12px 0 8px;font-size:17px;font-weight:800;box-shadow:0 4px 12px color-mix(in srgb,var(--or) 30%,transparent)}
 .tback svg{width:22px;height:22px;stroke-width:3}
@@ -634,6 +639,7 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
 
   <!-- Enfermagem: painel da missão -->
   <section class="step" data-s="eh">
+    <div id="tfw"></div>
     <div id="nx"></div>
     <h2>Status da missão <small id="kmtot"></small></h2>
     <div id="tl"></div>
@@ -800,6 +806,12 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
   <button class="btn pri" id="r2_ok" type="button" style="width:100%">Encerrar 1º relatório e abrir o 2º</button>
   <button class="btn ghost" id="r2_x" type="button" style="width:100%;margin-top:6px">Cancelar</button>
 </div></div>
+<div class="ov" id="reov" role="dialog" aria-modal="true" aria-labelledby="re_h"><div class="box r2box">
+  <h2 id="re_h" style="margin:0 0 4px">Registros da equipe anterior</h2>
+  <p class="sn" id="re_p" style="margin:0 0 10px"></p>
+  <div id="re_b"></div>
+  <button class="btn" id="re_x" type="button" style="width:100%;margin-top:12px">Fechar</button>
+</div></div>
 <div class="ov" id="r1ov" role="dialog" aria-modal="true" aria-labelledby="r1_h"><div class="box r2box">
   <h2 id="r1_h" style="margin:0 0 4px">1º Relatório de Enfermagem</h2>
   <p class="sn" id="r1_p" style="margin:0 0 10px"></p>
@@ -879,7 +891,7 @@ const sampleClin=()=>({consc:'Alerta',vias:['Permeável'],resp:['Difícil'],circ
   evol:'Mantém dor 6/10 após AAS. ECG de 12 derivações com supra de ST em DII, DIII e aVF. Contato com hemodinâmica do destino às 14:40.',inter:'Não',step:2});
 const sx=v=>{v=String(v||'').trim().toUpperCase();return v.startsWith('M')?'M':v.startsWith('F')?'F':''};
 const ncrm=v=>String(v||'').replace(/\D/g,'').replace(/^0+/,'');
-const fromCall=(c,p)=>{const f=Object.assign({step:0,perfil:p||'m',t0:Date.now(),saved:null,call:c},blankClin(),{fichaOS:String(c.fichaOS||c.ficha),missao:c.missao||'I',tipoRec:c.tipoRec||'',hrOrigem:c.hrOrigem||'',coren:c.coren||'',ficha:String(c.ficha),equipe:c.equipe||'',carro:c.carro||'',condutor:c.condutor||'',enf:c.enf||'',cod:c.cod||'',recurso:c.recurso||'',trajeto:c.percurso||'',data:c.data||today(),hora:c.hora||'',origem:c.origem||'',motivo:c.motivo||'',
+const fromCall=(c,p)=>{const f=Object.assign({reemp:c.reemp||null,step:0,perfil:p||'m',t0:Date.now(),saved:null,call:c},blankClin(),{fichaOS:String(c.fichaOS||c.ficha),missao:c.missao||'I',tipoRec:c.tipoRec||'',hrOrigem:c.hrOrigem||'',coren:c.coren||'',ficha:String(c.ficha),equipe:c.equipe||'',carro:c.carro||'',condutor:c.condutor||'',enf:c.enf||'',cod:c.cod||'',recurso:c.recurso||'',trajeto:c.percurso||'',data:c.data||today(),hora:c.hora||'',origem:c.origem||'',motivo:c.motivo||'',
   nome:c.nome||'',idade:String(c.idade||''),sexo:sx(c.sexo),nasc:c.nasc||'',peso:String(c.peso||''),conv:c.conv||'',hd:c.diag||'',destino:c.destino||'',medico:(A.user&&A.user.perfil==='m'&&A.user.nome)||c.medico||'',crm:(A.user&&A.user.perfil==='m'&&A.user.crm)||c.crm||''});
   if(f.perfil==='e'){f.medico=c.medico||'';f.crm=c.crm||'';f.enf=(A.enf&&A.enf.nome)||c.enf||'';f.coren=(A.enf&&A.enf.coren)||ncrm(c.coren)||'';
     Object.keys(c.ops||{}).forEach(k=>{const o=c.ops[k];f.ms[k]={hora:o.hora,env:true};if(o.km)f.ms[k].km=o.km})}
@@ -1022,6 +1034,7 @@ function saveSenha(){
 function logout(){
   const b=$('hout'),t=$('houtt');
   if(A.tab&&uP()==='e'&&A.view!=='condutor'&&pendEnf()){pendAviso();return}
+  if(A.tab&&uP()==='e'&&A.view!=='condutor'&&transfPend()){toast('Ficha Nº '+transfPend().ficha+' transferida: conclua o Relatório de transferência antes de sair.');return}
   if(!confirmOut){confirmOut=true;b.classList.add('warn');t.textContent='Confirmar';toast('Toque de novo em Sair para confirmar.'+(Object.keys(A.drafts).length?' As fichas em andamento ficam salvas.':''));setTimeout(()=>{confirmOut=false;b.classList.remove('warn');t.textContent='Sair'},4000);return}
   confirmOut=false;b.classList.remove('warn');t.textContent='Sair';$('newbar').classList.remove('on');
   sirenStop();micStop();try{wakeL&&wakeL.release()}catch(e){}
@@ -1039,7 +1052,7 @@ function loadCalls(){
   fetch(API_URL+'?action=list&'+auth())
     .then(r=>r.json()).then(j=>{
       if(!j.ok){if(j.error==='Tablet desvinculado'){sirenStop();A.tab=null;A.user=null;A.view='login';A.lp='e';$('l_msg').textContent='Este tablet foi desvinculado ou desativado pelo administrador. Peça para vinculá-lo de novo.';persist();show()}if(j.error==='Troque a senha'){A.view='senha';persist();show()}if(j.error==='Acesso negado'){A.user=null;A.view='login';$('l_msg').textContent='Seu acesso mudou. Entre de novo.';persist();show()}throw new Error(j.error||'erro')}
-      CALLS=mergeExtra(j.calls||[]);A['cache_'+uP()]=j.calls||[];A['cacheAt_'+uP()]=now();loadMsg='';markNew();persist()})
+      CALLS=mergeExtra(j.calls||[]);A['cache_'+uP()]=j.calls||[];if(j.transferidas)setTimeout(()=>tratarTransferidas(j.transferidas),0);A['cacheAt_'+uP()]=now();loadMsg='';markNew();persist()})
     .catch(()=>{if(!A.user)return;const p=uP();CALLS=mergeExtra(A['cache_'+p]||[]);loadMsg='Sem conexão com a central. Mostrando a lista salva'+(A['cacheAt_'+p]?' às '+A['cacheAt_'+p]:'')+'.'})
     .finally(()=>{$('h_ref').disabled=false;renderHome();if(A.view==='enfhub')renderEhub();sirenCheck();manterTela();flushQueue();flushEvents();flushStatus()});
 }
@@ -1110,7 +1123,7 @@ function micToggle(id){
 }
 function post(f){
   return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(authBody(f.perfil==='e'?{action:'ficha',ficha:f}:{ficha:f}))})
-    .then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.error||'erro');if(f.r1&&!j.r2)throw new Error('A central ainda não foi atualizada para o 2º relatório');return j});
+    .then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.error||'erro');if(f.r1&&!j.r2)throw new Error('A central ainda não foi atualizada para o 2º relatório');if(f.transf&&!j.transf)throw new Error('A central ainda não foi atualizada para o relatório de transferência');return j});
 }
 /* eventos de acompanhamento (aberto): ficam na fila se não houver sinal */
 function sendEvent(ficha,tipo){if(!API_URL||uP()!=='m')return;(A.evq=A.evq||[]).push({ficha,tipo,quando:new Date().toISOString()});persist();flushEvents()}
@@ -1306,7 +1319,7 @@ const enfArea=()=>A.view==='enfhub'||(A.view==='home'&&A.hv==='lista'&&uP()==='e
 function enfBloquear(){if(A.view==='elog')return;A.elPrev={view:A.view,hv:A.hv,ev:A.ev};A.view='elog';A.elMode='lock';$('el_p').value='';$('el_msg').textContent='';persist();show();window.scrollTo(0,0);setTimeout(()=>$('el_p').focus(),60)}
 function enfIrMenu(){unlockAudio();const e=enfSessao();if(!e){A.elMode='';enfAbrir();return}if(enfIdle()){A.elPrev={view:'enfhub',hv:A.hv,ev:'hub'};A.view='elog';A.elMode='lock';$('el_p').value='';$('el_msg').textContent='';persist();show();return}e.last=Date.now();enfMenu()}
 function pendHtml(){
-  const d=pendEnf();if(!d)return '';
+  const d=pendEnf();if(!d)return transfHtml();
   return '<div class="pend" role="alert"><div style="flex:1 1 240px"><b>⚠ Ficha Nº '+esc(d.ficha)+' pendente de finalização</b><span>'+esc(d.enf||'')+(d.coren?' · COREN '+esc(d.coren):'')+'. Finalize o relatório de enfermagem e envie a ficha antes de iniciar outro atendimento, trocar de profissional ou sair.</span></div><button type="button" data-open="'+esc(d.ficha)+'">Continuar ficha</button></div>';
 }
 function pendAviso(){const d=pendEnf();toast('Ficha Nº '+(d?d.ficha:'')+' pendente de finalização. Finalize o relatório de enfermagem e envie a ficha primeiro.')}
@@ -1376,10 +1389,10 @@ function renderHome(){
   $('h_who').textContent=uP()==='e'?'Equipe '+A.user.equipe+(A.enf?' · '+A.enf.nome+' (COREN '+A.enf.coren+')':''):(A.user.nome||'')+' · CRM '+A.user.crm;
   const act=uP()==='e'?activeDraft():null;
   $('h_msg').innerHTML=(loadMsg?'<div class="ebar">'+esc(loadMsg)+'</div>':'')+(q?'<div class="qbar">'+q+' ficha'+(q>1?'s':'')+' aguardando sinal para envio</div>':'');
-  if(act)$('h_msg').innerHTML+=pendHtml();
+  if(act)$('h_msg').innerHTML+=pendHtml();else if(uP()==='e')$('h_msg').innerHTML+=transfHtml();
   $('h_list').innerHTML=list.length?list.map(c=>{
     const id=String(c.ficha),d=A.drafts[dk(id)],lock=act&&String(act.ficha)!==id;
-    const st=lock?'<span class="os">Bloqueado · Ficha Nº '+esc(act.ficha)+' pendente de finalização</span>':d?'<span class="os dr">'+(d.perfil==='e'?'Em andamento · '+Object.keys(d.ms||{}).length+' status registrados':'Ficha em andamento · etapa '+(d.step+1)+' de 6')+'</span>':'<span class="os new">'+(fresh[id]?'Acabou de chegar':'Novo')+' · '+esc(c.status||'aberta')+'</span>';
+    const st=lock?'<span class="os">Bloqueado · Ficha Nº '+esc(act.ficha)+' pendente de finalização</span>':d?'<span class="os dr">'+(d.perfil==='e'?'Em andamento · '+Object.keys(d.ms||{}).length+' status registrados':'Ficha em andamento · etapa '+(d.step+1)+' de 6')+'</span>':'<span class="os new">'+(fresh[id]?'Acabou de chegar':'Novo')+' · '+esc(c.status||'aberta')+'</span>'+(c.reemp?' <span class="os tf">Transferido de '+esc(c.reemp.de)+'</span>':'');
     return '<button type="button" class="oc'+(fresh[id]?' fresh':'')+(lock?' lk':'')+'" data-open="'+esc(id)+'"'+(lock?' disabled':'')+'><div class="oh"><span class="cd '+esc(c.cod)+'"></span><b>'+esc(c.hora)+'</b><span>Nº '+esc(id)+'</span><span class="tag">'+esc([c.recurso,c.tipoRec||c.percurso].filter(Boolean).join(' · '))+'</span></div>'+
       '<div class="onm">'+esc(c.nome||'Paciente sem nome')+(c.idade||sx(c.sexo)?' <span>'+esc([c.idade?c.idade+' a':'',sx(c.sexo)].filter(Boolean).join(' · '))+'</span>':'')+'</div>'+
       (c.buscada?'<div class="om" style="color:var(--or);font-weight:700">Buscada pelo número · você não está escalado nesta ficha</div>':'')+(c.motivo?'<div class="om">'+esc(c.motivo)+'</div>':'')+'<div class="ol">'+esc([c.origem,c.destino].filter(Boolean).join(' → '))+(c.equipe?' · '+esc(c.equipe):'')+'</div>'+st+'</button>'}).join('')
@@ -1390,7 +1403,7 @@ function renderHome(){
   head();
 }
 function openCall(id){
-  const ac=uP()==='e'?activeDraft():null;if(ac&&String(ac.ficha)!==String(id)){pendAviso();return}
+  const ac=uP()==='e'?activeDraft():null,dd=A.drafts[dk(id)];if(ac&&String(ac.ficha)!==String(id)&&!(dd&&dd.transf)){pendAviso();return}
   const c=CALLS.find(x=>String(x.ficha)===id);
   if(!A.drafts[dk(id)]&&!c)return;
   if(!A.drafts[dk(id)])sendEvent(id,'aberto');
@@ -1511,6 +1524,7 @@ function missing(){
   if(S.recusa&&!S.rsig)m.push(['rsig','Assinatura do responsável (recusa)','4']);
   if(S.recusa&&!S.r_nome)m.push(['r_nome','Nome do responsável (recusa)','4']);
   if(p==='m'&&['ao','rv','rm'].some(k=>S[k]===''))m.push(['ao','Glasgow incompleto','1']);
+  if(p==='e'&&S.transf)return m;
   if(p==='e'){
     const l=MSL(),req=S.recusa?['conf','cheg_o']:l.filter(x=>!x[4]).map(x=>x[0]),ms=[];
     l.forEach(x=>{if(req.includes(x[0])&&!S.ms[x[0]])ms.push(['ms_'+x[0],'Status: '+x[1],'eh'])});
@@ -1654,6 +1668,46 @@ function r1Ver(){
   $('r1_b').innerHTML='<dl class="r1v">'+it.map(([a,b])=>'<dt>'+a+'</dt><dd>'+esc(b||'—')+'</dd>').join('')+'</dl>'+(r.sig?'<img alt="Assinatura" src="'+r.sig+'" style="max-width:100%;height:80px;margin-top:10px">':'');
   $('r1ov').classList.add('on');
 }
+
+/* ===== Troca de equipe (reempenho na central) =====
+   Equipe anterior: sem contato com o paciente, o rascunho é descartado; com contato, vira o "Relatório de transferência"
+   (obrigatório, sem os mínimos de 100/500 caracteres, assinado, PDF próprio). Nova equipe: atendimento novo, com o histórico. */
+const contato=d=>!!(d&&((d.afer||[]).length||(d.meds||[]).length||(d.proc||[]).length||(d.intercs||[]).length||String(d.hist||'').trim()||String(d.anot||'').trim()||(d.ms&&d.ms.cheg_o)));
+function tratarTransferidas(l){
+  if(!A||uP()!=='e'||!Array.isArray(l))return;
+  A.tfVistos=A.tfVistos||{};let msgs=[];
+  l.forEach(t=>{
+    const marca=t.fichaOS+'|'+t.missao+'|'+t.quando;if(A.tfVistos[marca])return;
+    const ent=Object.entries(A.drafts).find(([k,d])=>k.startsWith('e:')&&String(d.fichaOS||d.ficha)===String(t.fichaOS)&&(d.missao||'I')===t.missao&&!d.transf);
+    if(ent){
+      const [k,d]=ent;A.sq=(A.sq||[]).filter(x=>x.draft!==k);
+      if(contato(d)){d.transf={para:t.para,quando:t.quando,motivo:t.motivo};if(S&&dk(S.ficha,S.perfil)===k)S.transf=d.transf;msgs.push('Atendimento nº '+t.fichaOS+' transferido para a equipe '+t.para+'. Conclua o Relatório de transferência.')}
+      else{delete A.drafts[k];if(S&&dk(S.ficha,S.perfil)===k){S=null;A.cur=null;A.view='home';A.hv='lista'}msgs.push('Atendimento nº '+t.fichaOS+' transferido para a equipe '+t.para+(t.motivo?' ('+t.motivo+')':'')+'.')}
+    }else if(CALLS.length||A.cache_e)msgs.push('Atendimento nº '+t.fichaOS+' foi transferido para a equipe '+t.para+'.');
+    A.tfVistos[marca]=1;
+  });
+  if(msgs.length){persist();toast(msgs.join(' '));if(A.view!=='ficha'||!S)show();else if(sk()==='eh')renderHub()}
+}
+const transfPend=()=>{const e=Object.values(A.drafts||{}).find(d=>d&&d.perfil==='e'&&d.transf);return e||null};
+function transfHtml(){
+  const d=transfPend();if(!d)return '';
+  return '<div class="pend" role="alert"><div style="flex:1 1 240px"><b>⚠ Ficha Nº '+esc(d.ficha)+' transferida para a equipe '+esc(d.transf.para)+'</b><span>Conclua e assine o Relatório de transferência do que foi feito até a troca.</span></div><button type="button" data-open="'+esc(d.ficha)+'">Abrir relatório</button></div>';
+}
+function tfFaixa(){
+  if(!S||S.perfil!=='e')return '';
+  if(S.transf)return '<div class="tfb out"><b>Transferido para a equipe '+esc(S.transf.para)+'</b>Em '+esc(S.transf.quando)+(S.transf.motivo?' · '+esc(S.transf.motivo):'')+'. Os status desta equipe foram encerrados. Conclua e assine o <b style="display:inline;font-size:inherit">Relatório de transferência</b> com o que foi feito até a troca.</div>';
+  if(S.reemp)return '<div class="tfb"><b>Transferido da equipe '+esc(S.reemp.de)+'</b>Em '+esc(S.reemp.quando)+(S.reemp.motivo?' · '+esc(S.reemp.motivo):'')+'. Este atendimento começa do zero para a sua equipe.<br><button type="button" class="btn sm" data-reemp="1">Ver registros da equipe anterior</button></div>';
+  return '';
+}
+function reempVer(){
+  const r=S&&S.reemp;if(!r)return;
+  const nomes={conf:'Início (confirmar atendimento)',cheg_o:'Chegada na origem',said_o:'Saída da origem',cheg_d:'Chegada no destino',said_d:'Saída do destino'};
+  $('re_p').textContent='Equipe '+r.de+' · transferido em '+r.quando+(r.motivo?' · '+r.motivo:'');
+  const st=Object.keys(nomes).filter(k=>r.st&&r.st[k]).map(k=>'<dt>'+nomes[k]+'</dt><dd>'+esc(r.st[k].hora)+(r.st[k].km?' · KM '+esc(r.st[k].km):'')+'</dd>').join('');
+  $('re_b').innerHTML='<dl class="r1v">'+(st||'<dt>Status</dt><dd>Nenhum status registrado antes da troca.</dd>')+(r.enf?'<dt>Enfermagem</dt><dd>'+esc(r.enf)+(r.coren?' · COREN '+esc(r.coren):'')+'</dd>':'')+'</dl>'+
+    (r.pdf?'<a class="btn pri" style="width:100%;margin-top:12px;display:flex;justify-content:center" href="'+esc(r.pdf)+'" target="_blank" rel="noopener">Ver Relatório de transferência (PDF)</a>':'<p class="sn" style="margin-top:12px">O Relatório de transferência da equipe anterior ainda não foi enviado.</p>');
+  $('reov').classList.add('on');
+}
 function sumEnf(blk,L){
   const fa=blk('Atendimento','0',[['Nº ficha',esc(S.ficha||'—')],['Paciente',esc(S.nome||'—')+(S.idade?', '+esc(S.idade)+' anos':'')],['Equipe',esc(S.equipe||'—')+(S.carro?' · '+esc(S.carro):'')],['Trajeto',esc([S.origem,S.destino].filter(Boolean).join(' → ')||'—')]]);
   const kt=kmTot();
@@ -1667,6 +1721,7 @@ function sumEnf(blk,L){
     (S.recusa?blk('Termo de recusa','4',[['Responsável',esc(S.r_nome||'—'),1]]):'');
 }
 function renderHub(){
+  $('tfw').innerHTML=tfFaixa();
   const nx=nextMs();
   $('nx').innerHTML=nx&&!S.recusa?'<button type="button" class="nxb" data-ms="'+nx[0]+'"><small>Próximo passo</small>'+esc(nx[1])+'<span>'+(nx[2]==='km'?'Registrar hora e KM':nx[2]==='h'?'Registrar hora (KM igual ao da chegada)':nx[2]==='sig'?'Colher assinatura':nx[2]==='a'?'Aguardando registro automático':'Responder')+'</span></button>':'<div class="okb">'+(S.recusa?'Termo de recusa registrado. Conclua o relatório e finalize.':'Todos os status registrados. Conclua o relatório e finalize.')+'</div>';
   $('tl').innerHTML=MSL().map(x=>{const d=S.ms[x[0]],on=nx&&nx[0]===x[0];return '<button type="button" class="tl'+(d?' done':on?' on':'')+'" data-ms="'+x[0]+'"'+(d||on?'':' disabled')+'><i></i><span class="tn">'+esc(x[1])+(x[4]?' <em>opcional</em>':'')+'</span><span class="tv'+(d&&d.erro?' er':'')+'">'+esc(msVal(x))+(d&&d.env===false?' · aguardando sinal':'')+(d&&d.erro?' · não gravado na central: '+esc(d.erro):'')+'</span></button>'}).join('');
@@ -1674,14 +1729,15 @@ function renderHub(){
   const ic=S.intercs.length,rs=(clen('hist')>=100&&clen('anot')>=500)?['Completo','ok']:(clen('hist')||clen('anot')||S.afer.length||(S.proc||[]).length)?['Em andamento','pd']:['Pendente',''];
   const r1a=S.r1?'<button type="button" class="act" data-r2="ver"><b>1º Relatório de enfermagem · '+esc(S.r1.enf||'')+'</b><span class="ok">Encerrado</span></button>':'';
   $('acts').innerHTML=r1a+[['0','Dados do atendimento',S.ms.conf?['Confirmado','ok']:['A confirmar','pd']],['e1',S.r1?'2º Relatório de enfermagem':'Relatório de enfermagem',rs],['ei','Intercorrências do atendimento',ic?[ic+' registrada'+(ic>1?'s':''),'pd']:['Nenhuma','']],['4','Termo de recusa',S.recusa?['Registrado','pd']:['Se houver','']]].map(([k,l,[s,c]])=>'<button type="button" class="act" data-goto="'+k+'"><b>'+l+'</b><span class="'+c+'">'+s+'</span></button>').join('');
+  if(S.transf)$('nx').innerHTML='';
 }
 function renderEdAct(){const v=S.ms.conf;$('edact').innerHTML=v?'<div class="okb">Atendimento confirmado às '+esc(v.hora)+(v.km?' · KM '+esc(v.km):'')+'</div>':'<div class="edb"><button type="button" class="btn okc" data-ms="conf">Confirmar atendimento</button><button type="button" class="btn noc" data-reca="1">Recusar atendimento</button></div>'}
 function renderIc(){const l=S.intercs;$('icc').textContent=l.length?l.length+' registrada'+(l.length>1?'s':''):'';$('icl').innerHTML=l.length?l.map((x,i)=>'<div class="card"><div class="t"><b>'+esc(x.txt)+'</b></div><time>'+esc(x.hora)+'</time><button class="x" type="button" data-rmi="'+i+'" aria-label="Remover">×</button></div>').join(''):'<p class="sn">Nenhuma intercorrência registrada.</p>';$('ic_h').value=now()}
 function renderEs(){const x=MSL().find(y=>y[0]===S.cur_sig)||MSB[2],v=S.ms[x[0]]||{};$('es_t').textContent=x[1];$('es_p').textContent=x[3]||'';$('es_n').value=v.nome||'';$('es_d').value=v.doc||'';$('es_skip').style.display=x[4]?'':'none';setupSig('sig_e')}
-function navE(k){const n={eh:['Atendimentos','Finalizar atendimento'],ei:['Voltar',''],e1:['Missão','Próximo'],'3':['Voltar','Próximo'],e3:['Voltar','Concluir relatório'],es:['Cancelar','Confirmar assinatura'],'5':['Missão','Finalizar e enviar']}[k]||['Missão',''];$('prev').textContent=n[0];$('next').textContent=n[1];$('next').style.display=n[1]?'':'none'}
-function nextE(){const k=sk();if(k==='5')return false;if(k==='eh')go(idx('5'));else if(k==='e1'){if(!lenHint('hist_e_w','hist',100,1)){$('hist_e').focus();return true}go(idx('3'))}else if(k==='3')go(idx('e3'));else if(k==='e3'){if(!lenHint('anot_w','anot',500,1)){$('anot').focus();return true}go(0)}else if(k==='es')confirmSig();else go(0);return true}
+function navE(k){const n={eh:['Atendimentos','Finalizar atendimento'],ei:['Voltar',''],e1:['Missão','Próximo'],'3':['Voltar','Próximo'],e3:['Voltar','Concluir relatório'],es:['Cancelar','Confirmar assinatura'],'5':['Missão','Finalizar e enviar']}[k]||['Missão',''];if(S&&S.transf&&k==='5')n[1]='Enviar relatório de transferência';if(S&&S.transf&&k==='eh')n[1]='Concluir relatório de transferência';$('prev').textContent=n[0];$('next').textContent=n[1];$('next').style.display=n[1]?'':'none'}
+function nextE(){const k=sk();if(k==='5')return false;if(k==='eh')go(idx('5'));else if(k==='e1'){if(!S.transf&&!lenHint('hist_e_w','hist',100,1)){$('hist_e').focus();return true}go(idx('3'))}else if(k==='3')go(idx('e3'));else if(k==='e3'){if(!S.transf&&!lenHint('anot_w','anot',500,1)){$('anot').focus();return true}go(0)}else if(k==='es')confirmSig();else go(0);return true}
 function prevE(){const k=sk();if(k==='eh')return toHome();if(k==='3')return go(idx('e1'));if(k==='e3')return go(idx('3'));if(k==='es')S.esig=null;go(0)}
-function doMs(id){const x=MSL().find(y=>y[0]===id);if(!x||x[2]==='a')return;if(x[2]==='km'||x[2]==='h')openSheet(x[2],x);else if(x[2]==='yn')openSheet('yn',x);else{S.cur_sig=id;const v=S.ms[id];S.esig=v&&v.img||null;go(idx('es'))}}
+function doMs(id){if(S&&S.transf){toast('Atendimento transferido: os status desta equipe foram encerrados.');return}const x=MSL().find(y=>y[0]===id);if(!x||x[2]==='a')return;if(x[2]==='km'||x[2]==='h')openSheet(x[2],x);else if(x[2]==='yn')openSheet('yn',x);else{S.cur_sig=id;const v=S.ms[id];S.esig=v&&v.img||null;go(idx('es'))}}
 function confirmSig(){const id=S.cur_sig,n=$('es_n').value.trim();if(!n){$('es_n').focus();return}if(!S.esig){$('sig_e_t').textContent='Falta a assinatura';return}const old=S.ms[id]||{};S.ms[id]={hora:old.hora||now(),nome:n,doc:$('es_d').value.trim(),img:S.esig};S.esig=null;save();go(0)}
 let SH=null;
 function openSheet(mode,x){
@@ -1800,6 +1856,7 @@ function show(){
   if(k==='e1'){renderAfer();lenHint('hist_e_w','hist',100)}
   if(k==='e3')lenHint('anot_w','anot',500);
   if(S.perfil==='e')renderR2();
+  if(S.perfil==='e'&&S.transf){const b=$('r2w').querySelector('[data-r2="abrir"]');if(b)b.style.display='none'}
   if(k==='es')renderEs();
   if(k==='ei')renderIc();
   if(k==='5'){review();setupSig('sig_m')}
@@ -1816,7 +1873,7 @@ function finish(){
     if(ok)A.done[fk]=marca('enviada',f);else{A.done[fk]=marca('fila',f);A.queue.push(f)}
     persist();btn.disabled=false;
     $('ovi').className='ic'+(ok?'':' q');$('ovi').textContent=ok?'✓':'⏱';
-    $('ovt').textContent=ok?'Ficha enviada':'Na fila de envio';
+    $('ovt').textContent=ok?(f.transf?'Relatório de transferência enviado':'Ficha enviada'):'Na fila de envio';
     const p=$('ovp');p.textContent=ok?'Ficha nº '+f.ficha+' registrada'+(API_URL?' e PDF gerado no Drive.':'. (Protótipo: envio simulado.)'):'Sem conexão agora. A ficha nº '+f.ficha+' fica salva no aparelho e será enviada sozinha quando houver sinal.';
     const v=$('ovpdf');
     if(pdf){v.href=pdf;v.classList.remove('dis');v.removeAttribute('aria-disabled');$('ovnote').textContent=''}
@@ -1857,10 +1914,11 @@ function init(){
   },true);
   document.addEventListener('keydown',()=>{if(A&&A.enf&&enfArea()&&!enfIdle())A.enf.last=Date.now()},true);
   setInterval(()=>{if(A&&A.tab&&uP()==='e'&&A.enf&&enfArea()&&enfIdle())enfBloquear()},6e4);
-  $('eh_tr').onclick=()=>{if(pendEnf()){pendAviso();return}A.enf=null;persist();enfAbrir()};
+  $('eh_tr').onclick=()=>{if(pendEnf()){pendAviso();return}if(transfPend()){toast('Conclua o Relatório de transferência da ficha Nº '+transfPend().ficha+' antes de trocar de profissional.');return}A.enf=null;persist();enfAbrir()};
   $('el_out').onclick=()=>{if(pendEnf()){pendAviso();return}A.enf=null;A.elMode='';A.elPrev=null;persist();enfAbrir()};
   $('eh_at').onclick=()=>{unlockAudio();A.view='home';A.hv='lista';persist();show();window.scrollTo(0,0);loadCalls()};
   $('eh_ck').onclick=()=>{A.ev='chk';persist();show();window.scrollTo(0,0)};
+  $('re_x').onclick=()=>$('reov').classList.remove('on');
   $('r2_ok').onclick=r2Ok;$('r2_x').onclick=()=>$('r2ov').classList.remove('on');$('r1_x').onclick=()=>$('r1ov').classList.remove('on');
   $('r2_clr').onclick=()=>{S.sig=null;S.sig_h='';setupSig('sig_p');save()};
   $('el_btn').onclick=enfEntrar;$('el_back').onclick=()=>{A.elMode='';A.elPrev=null;A.view='home';A.hv='capa';A.cs=1;persist();show();window.scrollTo(0,0)};
@@ -1908,6 +1966,7 @@ function init(){
     unlockAudio();
     const t=e.target.closest('button');if(!t)return;
     if(t.dataset.bx&&A.view==='condutor'){cdD().os.baixa=t.dataset.bx;$('os_msg').textContent='';persist();renderCond();return}
+    if(t.dataset.reemp&&S){reempVer();return}
     if(t.dataset.r2&&S){if(t.dataset.r2==='abrir')r2Abrir();else r1Ver();return}
     if(t.dataset.mic){micToggle(t.dataset.mic);return}
     if(t.dataset.lp){A.lp=t.dataset.lp;persist();renderLogin();head();return}
