@@ -435,8 +435,8 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
     <div class="prof" id="l_pf"></div></div>
     <p class="sn" id="l_tx" style="margin:4px 0 16px"></p>
     <div id="l_mbox">
-    <label class="f"><span id="l_lb">CRM</span><input id="l_crm" inputmode="numeric" autocomplete="username" placeholder="somente números"></label>
-    <label class="f"><span>Senha</span><input id="l_pin" type="password" inputmode="numeric" autocomplete="current-password"></label>
+    <label class="f"><span id="l_lb">CRM</span><input id="l_crm" inputmode="numeric" autocomplete="off" placeholder="somente números"></label>
+    <label class="f"><span>Senha</span><input id="l_pin" type="password" inputmode="numeric" autocomplete="one-time-code"></label>
     <button class="btn pri" id="l_btn" type="button" style="width:100%">Entrar</button>
     <button class="btn" id="l_back" type="button" style="display:none;width:100%;margin-top:10px">‹ Voltar ao tablet da equipe</button>
     </div>
@@ -455,8 +455,8 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
   <!-- Enfermagem: confirmação de acesso no tablet da equipe -->
   <section class="login" id="elog">
     <p class="sn" id="el_tx" style="margin:0 0 16px"></p>
-    <label class="f"><span>COREN</span><input id="el_c" inputmode="numeric" data-num="1" autocomplete="username" placeholder="somente números"></label>
-    <label class="f"><span>Senha</span><input id="el_p" type="password" inputmode="numeric" autocomplete="current-password"></label>
+    <label class="f"><span>COREN</span><input id="el_c" inputmode="numeric" data-num="1" autocomplete="off" placeholder="somente números"></label>
+    <label class="f"><span>Senha</span><input id="el_p" type="password" inputmode="numeric" autocomplete="one-time-code"></label>
     <button class="btn pri" id="el_btn" type="button" style="width:100%">Entrar</button>
     <button class="btn" id="el_back" type="button" style="width:100%;margin-top:10px">‹ Voltar</button>
     <button class="btn ghost" id="el_out" type="button" style="width:100%;margin-top:6px;display:none">Entrar com outra profissional</button>
@@ -521,8 +521,8 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
   <!-- primeiro acesso -->
   <section class="login" id="senha">
     <p class="sn" id="s_tx" style="margin:4px 0 16px">Primeiro acesso: crie a sua senha. Use de 4 a 8 números, diferente do CRM. Ela vale para os próximos acessos.</p>
-    <label class="f"><span>Nova senha</span><input id="s_n1" type="password" inputmode="numeric" autocomplete="new-password"></label>
-    <label class="f"><span>Repita a nova senha</span><input id="s_n2" type="password" inputmode="numeric" autocomplete="new-password"></label>
+    <label class="f"><span>Nova senha</span><input id="s_n1" type="password" inputmode="numeric" autocomplete="one-time-code"></label>
+    <label class="f"><span>Repita a nova senha</span><input id="s_n2" type="password" inputmode="numeric" autocomplete="one-time-code"></label>
     <button class="btn pri" id="s_btn" type="button" style="width:100%">Salvar senha e entrar</button>
     <p class="lmsg" id="s_msg" role="alert"></p>
     <button class="btn ghost sm" id="s_out" type="button">Cancelar e sair</button>
@@ -801,7 +801,7 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
   <div class="sigbar"><span id="sig_p_t"></span><button class="btn ghost sm" id="r2_clr" type="button">Limpar</button></div>
   <h3 class="r2s">2. Profissional que assume</h3>
   <div class="row"><label class="f"><span>COREN</span><input id="r2_c2" inputmode="numeric" data-num="1" autocomplete="off" placeholder="somente números"></label><label class="f"><span>Senha</span><input id="r2_p2" type="password" inputmode="numeric" autocomplete="off"></label></div>
-  <div class="row" id="r2_nw" style="display:none"><label class="f"><span>Crie sua senha (4 a 8 números)</span><input id="r2_s1" type="password" inputmode="numeric" autocomplete="new-password"></label><label class="f"><span>Repita a senha</span><input id="r2_s2" type="password" inputmode="numeric" autocomplete="new-password"></label></div>
+  <div class="row" id="r2_nw" style="display:none"><label class="f"><span>Crie sua senha (4 a 8 números)</span><input id="r2_s1" type="password" inputmode="numeric" autocomplete="one-time-code"></label><label class="f"><span>Repita a senha</span><input id="r2_s2" type="password" inputmode="numeric" autocomplete="one-time-code"></label></div>
   <p class="lmsg" id="r2_msg" role="alert"></p>
   <button class="btn pri" id="r2_ok" type="button" style="width:100%">Encerrar 1º relatório e abrir o 2º</button>
   <button class="btn ghost" id="r2_x" type="button" style="width:100%;margin-top:6px">Cancelar</button>
@@ -907,6 +907,7 @@ const start=d=>{
   migrar();
   try{moverTransf()}catch(e){}
   A.hv='capa';A.cs=0;
+  if(mdExpirada())mdEncerrar(false);
   if(!A.user)A.view='login';
   else if(A.view==='senha'){}
   else if(A.view==='ficha'&&A.cur&&A.drafts[A.cur])S=norm(A.drafts[A.cur]);
@@ -941,7 +942,20 @@ function renderLogin(){
   $('l_pf').innerHTML=Object.entries(PERFIS).map(([k,p])=>'<button type="button" data-lp="'+k+'" class="'+(k===lp?'sel':'')+'" aria-pressed="'+(k===lp)+'">'+p.n+'<small>'+(k==='e'?'Tablet da equipe':p.sub+' + senha')+'</small></button>').join('');
   $('l_lb').textContent=d;
   $('l_mbox').style.display=lp==='e'?'none':'';$('l_ebox').style.display=lp==='e'?'':'none';
-  $('l_tx').textContent=lp==='e'?'Este tablet ainda não está vinculado a uma equipe. O administrador informa a senha, escolhe a equipe e vincula. Depois disso o tablet fica sempre conectado a ela e recebe os atendimentos da equipe, qualquer que seja o profissional de plantão.':'Entre com seu '+d+' e sua senha. No primeiro acesso, a senha é o próprio '+d+'. O app lembra de você neste aparelho.';
+  $('l_tx').textContent=lp==='e'?'Este tablet ainda não está vinculado a uma equipe. O administrador informa a senha, escolhe a equipe e vincula. Depois disso o tablet fica sempre conectado a ela e recebe os atendimentos da equipe, qualquer que seja o profissional de plantão.':'Entre com seu '+d+' e sua senha. No primeiro acesso, a senha é o próprio '+d+'. Por segurança, o app não guarda seus dados de acesso: a sessão se encerra após 15 minutos sem uso.';
+}
+function limpaLogin(){$('l_crm').value='';$('l_pin').value=''}
+/* Médico: sessão encerra após 15 min sem uso (também com o app fechado) */
+const MD_IDLE=15*60*1000;
+const mdAtivo=()=>!!(A&&A.user&&A.user.perfil==='m');
+function mdExpirada(){return mdAtivo()&&(!A.user.last||Date.now()-A.user.last>MD_IDLE)}
+function mdEncerrar(aviso){
+  if(S)try{save()}catch(e){}
+  try{sirenStop();micStop()}catch(e){}
+  A.cur=null;S=null;CALLS=[];A.seen={};limpaLogin();
+  if(A.tab){A.user=tabUser();A.view='home';A.hv='capa';A.cs=0}else{A.user=null;A.view='login';A.lp='m'}
+  persist();
+  if(aviso){show();window.scrollTo(0,0);toast('Sessão encerrada após 15 minutos sem uso. As fichas em andamento ficam salvas.')}
 }
 function doLogin(){
   const lp=A.lp||'m',d=PERFIS[lp].doc;
@@ -954,14 +968,14 @@ function doLogin(){
     fetch(API_URL+'?perfil=e&action=login&equipe='+encodeURIComponent(crm)+'&pin='+encodeURIComponent(pin))
       .then(r=>r.json()).then(j=>{
         if(!j.ok){msg.textContent=j.error==='Acesso negado'?'Equipe ou senha incorretas, ou equipe bloqueada. Após 5 tentativas erradas, o acesso fica bloqueado por 15 minutos.':j.error;return}
-        A.user={perfil:'e',equipe:j.enf.equipe||crm,pin,nome:j.enf.nome};A.seen={};msg.textContent='';
+        A.user={perfil:'e',equipe:j.enf.equipe||crm,pin,nome:j.enf.nome};A.seen={};msg.textContent='';limpaLogin();
         A.view='home';persist();show();loadCalls();
       }).catch(()=>{msg.textContent='Sem conexão. Tente de novo quando houver sinal.'}).finally(()=>{btn.disabled=false});
     return;
   }
   if(!API_URL){
     const c=MOCK.find(x=>ncrm(x.crm)===crm);
-    A.user={perfil:'m',crm,pin,nome:c?c.medico:'Médico(a) CRM '+crm};
+    A.user={perfil:'m',crm,pin,nome:c?c.medico:'Médico(a) CRM '+crm,last:Date.now()};limpaLogin();
     if(c&&crm==='123456'&&!Object.keys(A.drafts).length){const f=fromCall(MOCK[0],'m');A.drafts[dk(f.ficha,'m')]=Object.assign(f,sampleClin())}
     if(pin===crm){A.view='senha';persist();show();return}
     A.view='home';persist();show();loadCalls();return;
@@ -970,7 +984,7 @@ function doLogin(){
   fetch(API_URL+'?action=login&crm='+encodeURIComponent(crm)+'&pin='+encodeURIComponent(pin))
     .then(r=>r.json()).then(j=>{
       if(!j.ok){msg.textContent=j.error==='Acesso negado'?'CRM ou senha incorretos, ou médico inativo. Após 5 tentativas erradas, o acesso fica bloqueado por 15 minutos.':j.error;return}
-      A.user={perfil:'m',crm,pin,nome:j.medico.nome};A.seen={};msg.textContent='';
+      A.user={perfil:'m',crm,pin,nome:j.medico.nome,last:Date.now()};A.seen={};msg.textContent='';limpaLogin();
       if(j.trocarSenha){A.view='senha';persist();show();return}
       A.view='home';persist();show();loadCalls();
     }).catch(()=>{msg.textContent='Sem conexão. Tente de novo quando houver sinal.'}).finally(()=>{btn.disabled=false});
@@ -1041,7 +1055,7 @@ function logout(){
   sirenStop();micStop();try{wakeL&&wakeL.release()}catch(e){}
   if(A.tab&&uP()==='e'){if(A.view!=='condutor')A.enf=null;A.view='home';A.hv='capa';A.cs=0;A.cur=null;S=null;persist();show();window.scrollTo(0,0);toast('Saída registrada. As fichas em andamento ficam salvas neste tablet.');return}
   if(A.tab){voltarTablet();return}
-  A.user=null;A.view='login';A.cur=null;S=null;CALLS=[];persist();show();window.scrollTo(0,0);
+  A.user=null;A.view='login';A.cur=null;S=null;CALLS=[];limpaLogin();persist();show();window.scrollTo(0,0);
 }
 let confirmOut=false;
 
@@ -1309,7 +1323,7 @@ function turnoExp(t,agora){
   return fb;
 }
 const hashPin=(c,p)=>{try{return crypto.subtle.digest('SHA-256',new TextEncoder().encode('nova-e|'+c+'|'+p)).then(b=>Array.from(new Uint8Array(b)).map(x=>x.toString(16).padStart(2,'0')).join('')).catch(()=>'')}catch(e){return Promise.resolve('')}};
-function novaSessao(c,nome,turno,pin){const t=Date.now();A.enfTurno=turno||A.enfTurno||null;A.enf={coren:c,nome:String(nome||'').toUpperCase(),desde:t,exp:turnoExp(A.enfTurno,t),last:t,ph:''};A.enfLast=c;
+function novaSessao(c,nome,turno,pin){const t=Date.now();A.enfTurno=turno||A.enfTurno||null;A.enf={coren:c,nome:String(nome||'').toUpperCase(),desde:t,exp:turnoExp(A.enfTurno,t),last:t,ph:''};
   hashPin(c,pin).then(h=>{if(A.enf&&A.enf.coren===c){A.enf.ph=h;persist()}})}
 const pendEnf=()=>activeDraft();
 function enfSessao(){
@@ -1328,7 +1342,7 @@ function pendHtml(){
 }
 function pendAviso(){const d=pendEnf();toast('Ficha Nº '+(d?d.ficha:'')+' pendente de finalização. Finalize o relatório de enfermagem e envie a ficha primeiro.')}
 let lastPersistEnf=0;
-function enfAbrir(){A.view='elog';A.elMode='';A.cs=0;$('el_c').value=A.enfLast||'';$('el_p').value='';$('el_msg').textContent='';persist();show();window.scrollTo(0,0);setTimeout(()=>$(A.enfLast?'el_p':'el_c').focus(),60)}
+function enfAbrir(){A.view='elog';A.elMode='';A.cs=0;$('el_c').value='';$('el_p').value='';$('el_msg').textContent='';persist();show();window.scrollTo(0,0);setTimeout(()=>$('el_c').focus(),60)}
 
 function renderEhub(){
   const v=A.ev||'hub',n=openList().length,act=activeDraft();
@@ -1361,7 +1375,7 @@ function enfEntrar(){
   const pd=pendEnf();
   if(pd&&ncrm(pd.coren)&&ncrm(pd.coren)!==c){msg.textContent='Ficha Nº '+pd.ficha+' pendente de finalização ('+(pd.enf||'')+'). Somente ela pode continuar. Para troca de profissional, use o 2º Relatório de Enfermagem dentro da ficha.';return}
   let turno=null;
-  const ok=(nome,trocar)=>{A.enfLast=c;$('el_p').value='';msg.textContent='';
+  const ok=(nome,trocar)=>{$('el_c').value='';$('el_p').value='';msg.textContent='';
     if(trocar){A.enfPend={coren:c,pin,nome,turno};A.view='senha';persist();show();return}
     novaSessao(c,nome,turno,pin);A.view='enfhub';A.ev='hub';persist();show();window.scrollTo(0,0);loadCalls()};
   if(!API_URL){ok('ENFERMEIRA COREN '+c,pin===c);return}
@@ -1921,6 +1935,14 @@ function init(){
   },true);
   document.addEventListener('keydown',()=>{if(A&&A.enf&&enfArea()&&!enfIdle())A.enf.last=Date.now()},true);
   setInterval(()=>{if(A&&A.tab&&uP()==='e'&&A.enf&&enfArea()&&enfIdle())enfBloquear()},6e4);
+  let lastPersistMd=0;
+  const mdToque=e=>{if(!mdAtivo())return;if(mdExpirada()){if(e&&e.type==='pointerdown'){e.preventDefault();e.stopPropagation()}mdEncerrar(true);return}
+    A.user.last=Date.now();if(Date.now()-lastPersistMd>3e4){lastPersistMd=Date.now();persist()}};
+  document.addEventListener('pointerdown',mdToque,true);
+  document.addEventListener('keydown',mdToque,true);
+  document.addEventListener('input',mdToque,true);
+  setInterval(()=>{if(mdExpirada())mdEncerrar(true)},3e4);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&mdExpirada())mdEncerrar(true)});
   $('eh_tr').onclick=()=>{if(pendEnf()){pendAviso();return}if(transfPend()){toast('Conclua o Relatório de transferência da ficha Nº '+transfPend().ficha+' antes de trocar de profissional.');return}A.enf=null;persist();enfAbrir()};
   $('el_out').onclick=()=>{if(pendEnf()){pendAviso();return}A.enf=null;A.elMode='';A.elPrev=null;persist();enfAbrir()};
   $('eh_at').onclick=()=>{unlockAudio();A.view='home';A.hv='lista';persist();show();window.scrollTo(0,0);loadCalls()};
