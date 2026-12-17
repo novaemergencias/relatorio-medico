@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Relatório NOVA</title>
+<title>AppNova Mobile</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1b2a4e">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Relatório NOVA">
+<meta name="apple-mobile-web-app-title" content="AppNova Mobile">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -352,6 +352,9 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
 .cd-ro{min-height:48px;display:flex;align-items:center;padding:0 12px;border:1.5px dashed var(--line);border-radius:10px;color:var(--mute);font-weight:700}
 .cd-yn{display:flex;gap:8px}.cd-yn button{flex:1;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-weight:800;cursor:pointer;color:var(--ink)}
 .cd-yn button.sel{background:var(--or);border-color:var(--or);color:#fff}
+.cd-yn button{padding:8px 10px;line-height:1.2}.cd-yn button.sel.bad{background:var(--red);border-color:var(--red)}
+.cd-form .f>.lb{display:block;font-size:14px;font-weight:600;margin-bottom:5px}.cd-form em{color:var(--or);font-style:normal}
+.cd-hub.c3{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:760px){.cd-hub.c3{grid-template-columns:1fr}}
 .cd-msg{min-height:20px;margin:4px 0 10px;font-weight:700;color:var(--red)}
 .cd-ok{border:2px solid var(--ok);background:var(--okS);border-radius:14px;padding:14px;margin:0 0 14px;font-weight:700}
 .cd-ok b{font-size:20px}
@@ -436,7 +439,7 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
     <p class="sn" id="l_tx" style="margin:4px 0 16px"></p>
     <div id="l_mbox">
     <label class="f"><span id="l_lb">CRM</span><input id="l_crm" inputmode="numeric" autocomplete="off" placeholder="somente números"></label>
-    <label class="f"><span>Senha</span><input id="l_pin" type="password" inputmode="numeric" autocomplete="one-time-code"></label>
+    <label class="f" id="l_pinbox"><span>Senha</span><input id="l_pin" type="password" inputmode="numeric" autocomplete="one-time-code"></label>
     <button class="btn pri" id="l_btn" type="button" style="width:100%">Entrar</button>
     <button class="btn" id="l_back" type="button" style="display:none;width:100%;margin-top:10px">‹ Voltar ao tablet da equipe</button>
     </div>
@@ -478,39 +481,70 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
 
   <!-- Condutor/Soc -->
   <section id="cond">
+    <div id="cd_login" class="cd-form">
+      <p class="sn" id="cl_tx" style="margin:0 0 16px">Entre com o seu CPF e a sua senha. No primeiro acesso, a senha é o próprio CPF.</p>
+      <label class="f"><span>CPF</span><input id="cl_c" inputmode="numeric" data-num="1" autocomplete="off" placeholder="somente números" maxlength="14"></label>
+      <label class="f"><span>Senha</span><input id="cl_p" type="password" inputmode="numeric" autocomplete="one-time-code"></label>
+      <button class="btn pri" id="cl_btn" type="button" style="width:100%">Entrar</button>
+      <p class="lmsg" id="cl_msg" role="alert"></p>
+    </div>
+    <div id="cd_senha" class="cd-form">
+      <p class="sn" style="margin:0 0 16px">Primeiro acesso: crie a sua senha pessoal, de 4 a 8 números e diferente do CPF. Ela vale para os próximos acessos.</p>
+      <label class="f"><span>Nova senha</span><input id="cs_n1" type="password" inputmode="numeric" data-num="1" autocomplete="one-time-code"></label>
+      <label class="f"><span>Repita a nova senha</span><input id="cs_n2" type="password" inputmode="numeric" data-num="1" autocomplete="one-time-code"></label>
+      <button class="btn pri" id="cs_btn" type="button" style="width:100%">Salvar senha e entrar</button>
+      <p class="lmsg" id="cs_msg" role="alert"></p>
+    </div>
     <div id="cd_hub">
-      <div class="cd-hub">
-        <button type="button" class="cd-card" id="cd_bop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13a9 9 0 0 1 18 0"/><path d="M12 13l4-4"/><path d="M3 17h18"/></svg><b>Dados Operacionais</b><span>VTR, placas, KM e horários do plantão</span></button>
+      <div class="cd-hub c3">
+        <button type="button" class="cd-card" id="cd_bck"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4"/><path d="M8.5 12.5l2.3 2.3 4.7-4.7"/></svg><b>Checklist Diário</b><span id="cd_ckst">KM, níveis, etiqueta de óleo e pneus</span></button>
+        <button type="button" class="cd-card" id="cd_bab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16"/><path d="M3 21h12"/><path d="M7 7h4"/><path d="M14 10h2a2 2 0 0 1 2 2v4a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg><b>Controle de Abastecimento</b><span>Data, VTR, valor e litros</span></button>
         <button type="button" class="cd-card" id="cd_bos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg><b>Solicitação de Manutenção (OS)</b><span>Abrir uma OS de manutenção da VTR</span></button>
       </div>
       <div id="cd_hmsg"></div>
+      <button class="btn" id="cd_tr" type="button" style="width:100%;max-width:640px;margin-top:8px">Trocar condutor</button>
     </div>
-    <div id="cd_op" class="cd-form">
-      <div id="op_ok"></div>
+    <div id="cd_ck" class="cd-form">
+      <div id="ck_ok"></div>
       <div class="cd-g">
-        <label class="f"><span>Nº VTR</span><select id="op_vtr" data-cd="op.vtr"></select></label>
-        <label class="f"><span>Placas</span><input id="op_placa" data-cd="op.placa" autocomplete="off"></label>
-        <label class="f"><span>Data/Hr Inicial</span><input id="op_dti" type="datetime-local" data-cd="op.dti"></label>
-        <label class="f"><span>KM Inicial</span><input id="op_kmi" inputmode="numeric" data-cd="op.kmi" data-num="1" autocomplete="off"></label>
-        <label class="f"><span>Data/Hr Final</span><input id="op_dtf" type="datetime-local" data-cd="op.dtf"></label>
-        <label class="f"><span>KM Final</span><input id="op_kmf" inputmode="numeric" data-cd="op.kmf" data-num="1" autocomplete="off"></label>
+        <label class="f"><span>VTR <em>*</em></span><select id="ck_vtr" data-cd="ck.vtr"></select></label>
+        <label class="f"><span>1. KM Atual <em>*</em></span><input id="ck_km" inputmode="numeric" data-cd="ck.km" data-num="1" autocomplete="off"></label>
       </div>
-      <div class="cd-tot"><span>Total de Km</span><b id="op_tot">—</b></div>
-      <p class="cd-msg" id="op_msg" role="alert"></p>
-      <button class="btn pri" id="op_env" type="button" style="width:100%">Enviar dados operacionais</button>
-      <p class="cd-last" id="op_last"></p>
+      <div class="f"><span class="lb">2. Nível do Óleo do Motor <em>*</em></span><div class="cd-yn" data-ck="oleo"><button type="button" data-v="OK">OK</button><button type="button" data-v="Nível Abaixo do Normal">Nível Abaixo do Normal</button></div></div>
+      <div class="f"><span class="lb">3. Nível de Água <em>*</em></span><div class="cd-yn" data-ck="agua"><button type="button" data-v="OK">OK</button><button type="button" data-v="Nível Abaixo do Normal">Nível Abaixo do Normal</button></div></div>
+      <div class="f"><span class="lb">4. Nível de Óleo de Freio <em>*</em></span><div class="cd-yn" data-ck="freio"><button type="button" data-v="OK">OK</button><button type="button" data-v="Nível Abaixo do Normal">Nível Abaixo do Normal</button></div></div>
+      <div class="f"><span class="lb">5. Óleo - Etiqueta Interna <em>*</em></span><div class="cd-yn" data-ck="etiq"><button type="button" data-v="OK">OK</button><button type="button" data-v="Vencido">Vencido</button><button type="button" data-v="Sem Etiqueta">Sem Etiqueta</button></div></div>
+      <label class="f"><span>6. Pneus (calibração/obs)</span><textarea id="ck_pneus" rows="2" data-cd="ck.pneus"></textarea></label>
+      <label class="f"><span>7. Observações/Avarias</span><textarea id="ck_obs" rows="3" data-cd="ck.obs"></textarea></label>
+      <div class="qbar">📷 Caso necessário, envie fotos à Coord. Frota.</div>
+      <p class="cd-msg" id="ck_msg" role="alert"></p>
+      <button class="btn pri" id="ck_env" type="button" style="width:100%">Enviar checklist</button>
+      <p class="cd-last" id="ck_last"></p>
+    </div>
+    <div id="cd_ab" class="cd-form">
+      <div id="ab_ok"></div>
+      <div class="cd-g">
+        <label class="f"><span>Data do Abastecimento <em>*</em></span><input id="ab_dt" type="date" data-cd="ab.dt"></label>
+        <label class="f"><span>Nome Socorrista <em>*</em></span><input id="ab_nome" data-cd="ab.nome" autocomplete="off"></label>
+        <label class="f"><span>VTR <em>*</em></span><select id="ab_vtr" data-cd="ab.vtr"></select></label>
+        <label class="f"><span>Valor (R$) <em>*</em></span><input id="ab_val" inputmode="decimal" data-cd="ab.val" autocomplete="off" placeholder="0,00"></label>
+        <label class="f"><span>Qtd Litros <em>*</em></span><input id="ab_lt" inputmode="decimal" data-cd="ab.lt" autocomplete="off" placeholder="0,00"></label>
+        <label class="f full"><span>Observações</span><textarea id="ab_obs" rows="3" data-cd="ab.obs"></textarea></label>
+      </div>
+      <p class="cd-msg" id="ab_msg" role="alert"></p>
+      <button class="btn pri" id="ab_env" type="button" style="width:100%">Enviar abastecimento</button>
+      <p class="cd-last" id="ab_last"></p>
     </div>
     <div id="cd_os" class="cd-form">
       <div id="os_ok"></div>
       <div class="cd-g">
+        <label class="f full"><span>Condutor <em>*</em></span><input id="os_cond" data-cd="os.cond" autocomplete="off"></label>
+        <label class="f"><span>VTR <em>*</em></span><select id="os_vtr" data-cd="os.vtr"></select></label>
+        <label class="f"><span>KM <em>*</em></span><input id="os_km" inputmode="numeric" data-cd="os.km" data-num="1" autocomplete="off"></label>
+        <label class="f full"><span>Descrição do(s) Serviço(s) <em>*</em></span><textarea id="os_serv" rows="3" data-cd="os.serv" placeholder="Descreva o serviço ou o problema"></textarea></label>
+        <div class="f full"><span class="lb">A VTR precisa ser baixada imediatamente? <em>*</em></span><div class="cd-yn" id="os_baixa"><button type="button" data-bx="Sim">Sim</button><button type="button" data-bx="Não">Não</button></div></div>
+        <label class="f"><span>Data <em>*</em></span><input id="os_dt" type="date" data-cd="os.dt"></label>
         <div class="f"><span class="lb">Nº OS</span><div class="cd-ro">Automático · gerado ao enviar</div></div>
-        <label class="f"><span>Data/Hr Solic.</span><input id="os_dt" type="datetime-local" data-cd="os.dt"></label>
-        <label class="f"><span>VTR</span><select id="os_vtr" data-cd="os.vtr"></select></label>
-        <label class="f"><span>KM</span><input id="os_km" inputmode="numeric" data-cd="os.km" data-num="1" autocomplete="off"></label>
-        <label class="f full"><span>Condutor/Soc</span><input id="os_cond" data-cd="os.cond" autocomplete="off"></label>
-        <label class="f full"><span>Serviço</span><textarea id="os_serv" rows="3" data-cd="os.serv" placeholder="Descreva o serviço ou o problema"></textarea></label>
-        <div class="f full"><span class="lb">Baixa Imediata</span><div class="cd-yn" id="os_baixa"><button type="button" data-bx="Sim">Sim</button><button type="button" data-bx="Não">Não</button></div></div>
-        <label class="f full"><span>Obs.</span><textarea id="os_obs" rows="3" data-cd="os.obs"></textarea></label>
       </div>
       <p class="cd-msg" id="os_msg" role="alert"></p>
       <button class="btn pri" id="os_env" type="button" style="width:100%">Enviar solicitação de manutenção</button>
@@ -872,6 +906,8 @@ const dk=(f,p)=>(p||uP())+':'+f;
 
 /* ===== Integração com a central =====
    API_URL: endereço do Apps Script publicado (Implantar > App da Web). Vazio = protótipo com dados de exemplo. */
+/* TEMPORÁRIO: médico entra só com o CRM (a central define o médico de cada atendimento). Para voltar a pedir senha: false (e no servidor). */
+const MED_SEM_SENHA=true;
 const API_URL='https://script.google.com/macros/s/AKfycbx1y69CdscRghfNsUlhMP2vVJDxUSYLOcuCj62hHjHABZU-Bzp2kv_WeaCG-s8Lf249/exec';
 const REFRESH_S=30;
 const MOCK=[
@@ -943,6 +979,8 @@ function renderLogin(){
   $('l_lb').textContent=d;
   $('l_mbox').style.display=lp==='e'?'none':'';$('l_ebox').style.display=lp==='e'?'':'none';
   $('l_tx').textContent=lp==='e'?'Este tablet ainda não está vinculado a uma equipe. O administrador informa a senha, escolhe a equipe e vincula. Depois disso o tablet fica sempre conectado a ela e recebe os atendimentos da equipe, qualquer que seja o profissional de plantão.':'Entre com seu '+d+' e sua senha. No primeiro acesso, a senha é o próprio '+d+'. Por segurança, o app não guarda seus dados de acesso: a sessão se encerra após 15 minutos sem uso.';
+  if(lp==='m'&&MED_SEM_SENHA)$('l_tx').textContent='Entre com o seu CRM. Você verá os atendimentos que a central enviou para você. A sessão se encerra após 15 minutos sem uso.';
+  $('l_pinbox').style.display=lp==='m'&&MED_SEM_SENHA?'none':'';
 }
 function limpaLogin(){$('l_crm').value='';$('l_pin').value=''}
 /* Médico: sessão encerra após 15 min sem uso (também com o app fechado) */
@@ -959,7 +997,7 @@ function mdEncerrar(aviso){
 }
 function doLogin(){
   const lp=A.lp||'m',d=PERFIS[lp].doc;
-  const crm=lp==='e'?$('l_crm').value.replace(/\s+/g,'').toUpperCase():ncrm($('l_crm').value),pin=$('l_pin').value.trim(),msg=$('l_msg'),btn=$('l_btn');
+  const crm=lp==='e'?$('l_crm').value.replace(/\s+/g,'').toUpperCase():ncrm($('l_crm').value),pin=(lp==='m'&&MED_SEM_SENHA)?'0':$('l_pin').value.trim(),msg=$('l_msg'),btn=$('l_btn');
   if(!crm||!pin){msg.textContent=lp==='e'?'Informe a equipe e a senha.':'Informe o '+d+' e a senha.';return}
   unlockAudio();
   if(lp==='e'){
@@ -983,7 +1021,7 @@ function doLogin(){
   btn.disabled=true;msg.textContent='Entrando…';
   fetch(API_URL+'?action=login&crm='+encodeURIComponent(crm)+'&pin='+encodeURIComponent(pin))
     .then(r=>r.json()).then(j=>{
-      if(!j.ok){msg.textContent=j.error==='Acesso negado'?'CRM ou senha incorretos, ou médico inativo. Após 5 tentativas erradas, o acesso fica bloqueado por 15 minutos.':j.error;return}
+      if(!j.ok){msg.textContent=j.error==='Acesso negado'?(MED_SEM_SENHA?'CRM não cadastrado ou inativo. Fale com a central.':'CRM ou senha incorretos, ou médico inativo. Após 5 tentativas erradas, o acesso fica bloqueado por 15 minutos.'):j.error;return}
       A.user={perfil:'m',crm,pin,nome:j.medico.nome,last:Date.now()};A.seen={};msg.textContent='';limpaLogin();
       if(j.trocarSenha){A.view='senha';persist();show();return}
       A.view='home';persist();show();loadCalls();
@@ -1053,6 +1091,7 @@ function logout(){
   if(!confirmOut){confirmOut=true;b.classList.add('warn');t.textContent='Confirmar';toast('Toque de novo em Sair para confirmar.'+(Object.keys(A.drafts).length?' As fichas em andamento ficam salvas.':''));setTimeout(()=>{confirmOut=false;b.classList.remove('warn');t.textContent='Sair'},4000);return}
   confirmOut=false;b.classList.remove('warn');t.textContent='Sair';$('newbar').classList.remove('on');
   sirenStop();micStop();try{wakeL&&wakeL.release()}catch(e){}
+  if(A.tab&&uP()==='e'&&A.view==='condutor'){A.cond=null;CPEND=null;A.view='home';A.hv='capa';A.cs=0;persist();show();window.scrollTo(0,0);toast('Saída do condutor registrada.');return}
   if(A.tab&&uP()==='e'){if(A.view!=='condutor')A.enf=null;A.view='home';A.hv='capa';A.cs=0;A.cur=null;S=null;persist();show();window.scrollTo(0,0);toast('Saída registrada. As fichas em andamento ficam salvas neste tablet.');return}
   if(A.tab){voltarTablet();return}
   A.user=null;A.view='login';A.cur=null;S=null;CALLS=[];limpaLogin();persist();show();window.scrollTo(0,0);
@@ -1223,22 +1262,56 @@ function ambSvg(eq){
   '</svg>';
 }
 
-/* ===== Condutor/Soc: dados operacionais e solicitação de manutenção (tablet da equipe) ===== */
-const cdD=()=>{if(!A.cd)A.cd={op:{},os:{},carros:[],vtrEq:'',cond:'',hist:[]};return A.cd};
+/* ===== Condutor/Soc (tablet da equipe): login por CPF + senha, sessão do plantão;
+   Checklist Diário, Controle de Abastecimento e Solicitação de Manutenção (OS) ===== */
+const cdD=()=>{if(!A.cd)A.cd={};const d=A.cd;d.ck=d.ck||{};d.ab=d.ab||{};d.os=d.os||{};d.carros=d.carros||[];d.vtrEq=d.vtrEq||'';d.hist=d.hist||[];return d};
 const dtNow=()=>{const d=new Date(),p=n=>('0'+n).slice(-2);return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes())};
-const dtBr=v=>{const m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);return m?m[3]+'/'+m[2]+'/'+m[1]+' '+m[4]+':'+m[5]:''};
+const dHoje=()=>dtNow().slice(0,10);
+const dBr=v=>{const m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+'/'+m[2]+'/'+m[1]:''};
 const placaDe=v=>{const c=(cdD().carros||[]).find(x=>String(x.vtr).toUpperCase()===String(v||'').toUpperCase());return c?c.placa:''};
-function condAbrir(){A.view='condutor';A.cv='hub';A.cs=0;cdD();persist();show();window.scrollTo(0,0);condInfo()}
+const soNum=v=>String(v||'').replace(/\D/g,'');
+let CPEND=null;
+function condSessao(){const c=A.cond;if(!c)return null;if(Date.now()>(c.exp||0)){A.cond=null;persist();toast('Plantão encerrado: o condutor precisa entrar de novo.');return null}return c}
+function condAbrir(){A.view='condutor';A.cs=0;cdD();A.cv=condSessao()?'hub':'login';if(A.cv==='login'){$('cl_c').value='';$('cl_p').value='';$('cl_msg').textContent=''}persist();show();window.scrollTo(0,0);condInfo();if(A.cv==='login')setTimeout(()=>$('cl_c').focus(),60)}
 function condInfo(){
   if(!API_URL||!A.user||!A.user.token)return;
   fetch(API_URL+'?perfil=c&action=info&token='+encodeURIComponent(A.user.token)).then(r=>r.json()).then(j=>{
     if(!j.ok)return;const d=cdD();d.carros=j.carros||[];d.vtrEq=String(j.vtr||'').toUpperCase();persist();if(A.view==='condutor'){renderCond();head()}
   }).catch(()=>{});
 }
+function condNova(cpf,nome,turno){const t=Date.now();A.cond={cpf,nome:String(nome||'').toUpperCase(),desde:t,exp:turnoExp(turno||null,t)};A.cv='hub';CPEND=null;persist();show();window.scrollTo(0,0)}
+function condEntrar(){
+  const c=soNum($('cl_c').value),pin=$('cl_p').value.trim(),msg=$('cl_msg'),btn=$('cl_btn');
+  if(c.length!==11||!pin){msg.textContent='Informe o CPF (11 números) e a senha.';return}
+  const ok=(nome,trocar,turno)=>{$('cl_c').value='';$('cl_p').value='';msg.textContent='';
+    if(trocar){CPEND={cpf:c,pin,nome,turno};A.cv='senha';$('cs_n1').value=$('cs_n2').value='';$('cs_msg').textContent='';persist();show();setTimeout(()=>$('cs_n1').focus(),60);return}
+    condNova(c,nome,turno)};
+  if(!API_URL){ok('CONDUTOR CPF '+c,pin===c,null);return}
+  btn.disabled=true;msg.textContent='Conferindo…';
+  fetch(API_URL+'?perfil=c&action=condlogin&token='+encodeURIComponent(A.user.token)+'&cpf='+encodeURIComponent(c)+'&pin='+encodeURIComponent(pin))
+    .then(r=>r.json()).then(j=>{
+      if(!j.ok){msg.textContent=j.error==='Acesso negado'?'CPF ou senha incorretos, ou condutor inativo. Após 5 tentativas erradas, o acesso fica bloqueado por 15 minutos.':j.error==='Ação desconhecida'?'O servidor ainda não foi atualizado para o login do condutor.':j.error==='Tablet desvinculado'?'Este tablet foi desvinculado. Fale com o administrador.':(j.error||'Erro');return}
+      ok(j.cond&&j.cond.nome,j.trocarSenha,j.turno);
+    }).catch(()=>{msg.textContent='Sem conexão. Tente de novo quando houver sinal.'}).finally(()=>{btn.disabled=false});
+}
+function condSenha(){
+  const n1=$('cs_n1').value.trim(),n2=$('cs_n2').value.trim(),msg=$('cs_msg'),btn=$('cs_btn');
+  if(!CPEND){A.cv='login';show();return}
+  if(!/^\d{4,8}$/.test(n1)){msg.textContent='A senha deve ter de 4 a 8 números.';return}
+  if(n1===CPEND.cpf){msg.textContent='A nova senha não pode ser igual ao CPF.';return}
+  if(n1!==n2){msg.textContent='As duas senhas não conferem.';return}
+  const P0=CPEND;
+  if(!API_URL){condNova(P0.cpf,P0.nome,P0.turno);return}
+  btn.disabled=true;msg.textContent='Salvando…';
+  fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({perfil:'c',action:'condsenha',token:A.user.token,cpf:P0.cpf,pin:P0.pin,nova:n1})})
+    .then(r=>r.json()).then(j=>{if(j.ok){$('cs_n1').value=$('cs_n2').value='';msg.textContent='';condNova(P0.cpf,P0.nome,P0.turno)}else msg.textContent=j.error==='Acesso negado'?'Acesso negado. Entre de novo.':j.error})
+    .catch(()=>{msg.textContent='Sem conexão. Tente de novo quando houver sinal.'}).finally(()=>{btn.disabled=false});
+}
 function condForm(v){
-  const d=cdD();A.cv=v;
-  if(v==='op'){d.okOp='';if(!d.op.dti)d.op.dti=dtNow();if(!d.op.vtr)d.op.vtr=d.vtrEq||'';if(d.op.vtr&&!d.op.placa)d.op.placa=placaDe(d.op.vtr)}
-  if(v==='os'){d.okOs='';if(!d.os.dt)d.os.dt=dtNow();if(!d.os.vtr)d.os.vtr=d.op.vtr||d.vtrEq||'';if(!d.os.cond)d.os.cond=d.cond||''}
+  const d=cdD(),c=A.cond||{},vt=d.vtrEq||'';A.cv=v;
+  if(v==='ck'){d.okCk='';if(!d.ck.vtr)d.ck.vtr=vt}
+  if(v==='ab'){d.okAb='';if(!d.ab.dt)d.ab.dt=dHoje();if(!d.ab.vtr)d.ab.vtr=vt;if(!d.ab.nome)d.ab.nome=c.nome||''}
+  if(v==='os'){d.okOs='';if(!d.os.dt||d.os.dt.length>10)d.os.dt=dHoje();if(!d.os.vtr)d.os.vtr=vt;if(!d.os.cond)d.os.cond=c.nome||''}
   persist();show();window.scrollTo(0,0);
 }
 function vtrOpts(sel,val){
@@ -1246,67 +1319,90 @@ function vtrOpts(sel,val){
   if(val&&!l.includes(val))l.unshift(val);
   sel.innerHTML='<option value="">Selecione…</option>'+l.map(v=>'<option'+(v===val?' selected':'')+'>'+esc(v)+'</option>').join('');
 }
-function opTot(){const o=cdD().op,i=parseInt(o.kmi,10),f=parseInt(o.kmf,10);return !isNaN(i)&&!isNaN(f)&&f>i?f-i:null}
+const ckFeito=()=>{const k=cdD().ckDia;return k&&k.data===dHoje()?k:null};
 function renderCond(){
-  const d=cdD(),v=A.cv||'hub';
-  $('cd_hub').style.display=v==='hub'?'':'none';$('cd_op').style.display=v==='op'?'':'none';$('cd_os').style.display=v==='os'?'':'none';
-  if(v==='hub'){$('cd_hmsg').innerHTML=d.op.kmi&&!d.op.kmf?'<div class="qbar">Dados operacionais iniciados (KM inicial '+esc(d.op.kmi)+'). Complete o KM final ao encerrar o plantão.</div>':'';return}
-  if(v==='op'){
-    const o=d.op;vtrOpts($('op_vtr'),o.vtr||'');
-    ['placa','dti','kmi','dtf','kmf'].forEach(k=>{const el=$('op_'+k);if(document.activeElement!==el)el.value=o[k]||''});
-    const t=opTot();$('op_tot').textContent=t===null?'—':t+' km';
-    $('op_ok').innerHTML=d.okOp?'<div class="cd-ok">'+d.okOp+'</div>':'';
-    $('op_last').textContent=d.lastOp?'Último envio: '+d.lastOp:'';
+  const d=cdD();let v=A.cv||'hub';
+  if(v!=='login'&&v!=='senha'&&!condSessao()){v=A.cv='login'}
+  ['login','senha','hub','ck','ab','os'].forEach(k=>{$('cd_'+k).style.display=v===k?'':'none'});
+  if(v==='hub'){
+    const k=ckFeito();
+    $('cd_ckst').textContent=k?'✓ Feito hoje às '+k.hora+' · '+k.vtr+' · KM '+k.km:'KM, níveis, etiqueta de óleo e pneus';
+    $('cd_hmsg').innerHTML=(A.cond?'<p class="capa-enf">Condutor: '+esc(A.cond.nome)+' · desde '+new Date(A.cond.desde).toTimeString().slice(0,5)+'</p>':'')+(k?'':'<div class="qbar">Checklist diário ainda não enviado hoje.</div>');
+    return;
+  }
+  const put=(f,ks)=>ks.forEach(k=>{const el=$(f+'_'+k);if(el&&document.activeElement!==el)el.value=d[f][k]||''});
+  if(v==='ck'){
+    vtrOpts($('ck_vtr'),d.ck.vtr||'');put('ck',['km','pneus','obs']);
+    document.querySelectorAll('#cd_ck [data-ck]').forEach(g=>g.querySelectorAll('button').forEach(b=>{const on=d.ck[g.dataset.ck]===b.dataset.v;b.classList.toggle('sel',on);b.classList.toggle('bad',on&&b.dataset.v!=='OK');b.setAttribute('aria-pressed',on)}));
+    $('ck_ok').innerHTML=d.okCk?'<div class="cd-ok">'+d.okCk+'</div>':'';
+    const k=ckFeito();$('ck_last').textContent=k?'Hoje: enviado às '+k.hora+' por '+k.nome+'.':'';
+  }
+  if(v==='ab'){
+    vtrOpts($('ab_vtr'),d.ab.vtr||'');put('ab',['dt','nome','val','lt','obs']);
+    $('ab_ok').innerHTML=d.okAb?'<div class="cd-ok">'+d.okAb+'</div>':'';
+    $('ab_last').textContent=d.lastAb?'Último envio: '+d.lastAb:'';
   }
   if(v==='os'){
-    const o=d.os;vtrOpts($('os_vtr'),o.vtr||'');
-    ['dt','km','cond','serv','obs'].forEach(k=>{const el=$('os_'+k);if(document.activeElement!==el)el.value=o[k]||''});
-    $('os_baixa').querySelectorAll('button').forEach(b=>{const on=b.dataset.bx===o.baixa;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',on)});
+    vtrOpts($('os_vtr'),d.os.vtr||'');put('os',['dt','km','cond','serv']);
+    $('os_baixa').querySelectorAll('button').forEach(b=>{const on=b.dataset.bx===d.os.baixa;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',on)});
     $('os_ok').innerHTML=d.okOs?'<div class="cd-ok">'+d.okOs+'</div>':'';
     $('os_last').textContent=(d.hist||[]).length?'Enviadas neste tablet: '+d.hist.slice(-5).reverse().map(h=>'Nº '+h.n+' ('+h.vtr+')').join(' · '):'';
   }
 }
 function condInput(el){
   const k=el.dataset.cd;if(!k)return;const [f,c]=k.split('.'),d=cdD();
+  if(f==='ab'&&(c==='val'||c==='lt')){const v=el.value.replace(/[^\d,]/g,'').replace(/,(?=.*,)/g,'');if(v!==el.value)el.value=v}
   d[f][c]=el.value;
-  if(k==='op.vtr'){d.op.placa=placaDe(el.value)||d.op.placa||'';$('op_placa').value=d.op.placa}
-  if(k==='op.kmf'&&el.value&&!d.op.dtf){d.op.dtf=dtNow();$('op_dtf').value=d.op.dtf}
-  $('op_msg').textContent='';$('os_msg').textContent='';
-  if(f==='op'){const t=opTot();$('op_tot').textContent=t===null?'—':t+' km'}
+  ['ck_msg','ab_msg','os_msg'].forEach(i=>$(i).textContent='');
   persist();
 }
 function condPost(action,dados,btn,msg,ok){
-  if(!API_URL){ok({ok:true,numero:(cdD().hist||[]).length+1,total:opTot()});return}
+  if(!API_URL){ok({ok:true,numero:(cdD().hist||[]).length+1});return}
   btn.disabled=true;msg.style.color='var(--mute)';msg.textContent='Enviando…';
-  fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({perfil:'c',action,token:A.user.token,dados})})
+  fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({perfil:'c',action,token:A.user.token,cond:{cpf:(A.cond||{}).cpf||'',nome:(A.cond||{}).nome||''},dados})})
     .then(r=>r.json()).then(j=>{msg.style.color='';if(!j.ok){msg.textContent=j.error||'Erro ao enviar.';return}msg.textContent='';ok(j)})
     .catch(()=>{msg.style.color='';msg.textContent='Sem conexão. O formulário fica salvo neste tablet; envie de novo quando houver sinal.'})
     .finally(()=>{btn.disabled=false});
 }
-function enviarOp(){
-  const d=cdD(),o=d.op,m=$('op_msg');
-  if(!o.vtr){m.textContent='Selecione o Nº da VTR.';return}
-  if(!o.dti||!o.kmi){m.textContent='Informe a data/hora e o KM inicial.';return}
-  if(!o.dtf||!o.kmf){m.textContent='Informe a data/hora e o KM final.';return}
-  if(+o.kmf<=+o.kmi){m.textContent='O KM final deve ser maior que o KM inicial ('+o.kmi+').';return}
-  if(o.dtf<=o.dti){m.textContent='A data/hora final deve ser depois da inicial.';return}
-  condPost('op',Object.assign({},o),$('op_env'),m,j=>{
-    const t=+o.kmf-+o.kmi;d.lastOp=o.vtr+' · '+dtBr(o.dti)+' a '+dtBr(o.dtf)+' · '+t+' km';
-    d.okOp='<b>Dados operacionais enviados.</b><br>'+esc(d.lastOp);
-    d.op={vtr:o.vtr,placa:o.placa};persist();renderCond();window.scrollTo(0,0);
+function enviarCk(){
+  const d=cdD(),o=d.ck,m=$('ck_msg');
+  if(!o.vtr){m.textContent='Selecione a VTR.';return}
+  if(!o.km){m.textContent='Informe o KM atual.';return}
+  const fl={oleo:'Nível do Óleo do Motor',agua:'Nível de Água',freio:'Nível de Óleo de Freio',etiq:'Óleo - Etiqueta Interna'};
+  for(const k in fl)if(!o[k]){m.textContent='Responda: '+fl[k]+'.';return}
+  condPost('chk',Object.assign({placa:placaDe(o.vtr)},o),$('ck_env'),m,j=>{
+    const h=new Date().toTimeString().slice(0,5);d.ckDia={data:dHoje(),hora:h,vtr:o.vtr,km:o.km,nome:(A.cond||{}).nome||''};
+    const al=['oleo','agua','freio','etiq'].filter(k=>o[k]!=='OK').map(k=>fl[k]+': '+o[k]);
+    d.okCk='<b>Checklist diário enviado.</b><br>'+esc(o.vtr)+' · KM '+esc(o.km)+(al.length?'<br><span style="color:var(--red)">'+al.map(esc).join('<br>')+'</span>':'');
+    d.ck={vtr:o.vtr};persist();renderCond();window.scrollTo(0,0);
+  });
+}
+function enviarAb(){
+  const d=cdD(),o=d.ab,m=$('ab_msg'),num=v=>parseFloat(String(v||'').replace(',','.'));
+  if(!o.dt){m.textContent='Informe a data do abastecimento.';return}
+  if(o.dt>dHoje()){m.textContent='A data do abastecimento não pode ser futura.';return}
+  if(!String(o.nome||'').trim()){m.textContent='Informe o nome do socorrista.';return}
+  if(!o.vtr){m.textContent='Selecione a VTR.';return}
+  if(!(num(o.val)>0)){m.textContent='Informe o valor.';return}
+  if(!(num(o.lt)>0)){m.textContent='Informe a quantidade de litros.';return}
+  condPost('ab',Object.assign({placa:placaDe(o.vtr)},o),$('ab_env'),m,j=>{
+    d.lastAb=o.vtr+' · '+dBr(o.dt)+' · R$ '+o.val+' · '+o.lt+' L';
+    d.okAb='<b>Abastecimento registrado.</b><br>'+esc(d.lastAb);
+    d.ab={vtr:o.vtr,nome:o.nome,dt:dHoje()};persist();renderCond();window.scrollTo(0,0);
   });
 }
 function enviarOs(){
   const d=cdD(),o=d.os,m=$('os_msg');
+  if(!String(o.cond||'').trim()){m.textContent='Informe o condutor.';return}
   if(!o.vtr){m.textContent='Selecione a VTR.';return}
   if(!o.km){m.textContent='Informe o KM.';return}
-  if(!String(o.cond||'').trim()){m.textContent='Informe o Condutor/Soc.';return}
-  if(!String(o.serv||'').trim()){m.textContent='Descreva o serviço.';return}
-  if(!o.baixa){m.textContent='Informe se a VTR tem Baixa Imediata (Sim ou Não).';return}
+  if(!String(o.serv||'').trim()){m.textContent='Descreva o(s) serviço(s).';return}
+  if(!o.baixa){m.textContent='Informe se a VTR precisa ser baixada imediatamente (Sim ou Não).';return}
+  if(!o.dt){m.textContent='Informe a data.';return}
   condPost('os',Object.assign({placa:placaDe(o.vtr)},o),$('os_env'),m,j=>{
-    d.cond=o.cond;(d.hist=d.hist||[]).push({n:j.numero,vtr:o.vtr});if(d.hist.length>20)d.hist.shift();
+    (d.hist=d.hist||[]).push({n:j.numero,vtr:o.vtr});if(d.hist.length>20)d.hist.shift();
     d.okOs='<b>OS de manutenção Nº '+esc(j.numero)+' registrada.</b><br>'+esc(o.vtr)+' · KM '+esc(o.km)+(o.baixa==='Sim'?' · BAIXA IMEDIATA':'');
-    d.os={vtr:o.vtr,cond:o.cond,dt:dtNow()};persist();renderCond();window.scrollTo(0,0);
+    d.os={vtr:o.vtr,cond:o.cond,dt:dHoje()};persist();renderCond();window.scrollTo(0,0);
   });
 }
 
@@ -1511,7 +1607,7 @@ function head(){
       $('el_c').disabled=!!lk;if(lk)$('el_c').value=A.enf.coren;$('el_btn').textContent=lk?'Desbloquear':'Entrar';$('el_out').style.display=lk&&!pendEnf()?'':'none';$('el_back').style.display=lk&&pendEnf()?'none':'';return}
     if(A.view==='senha'&&A.enfPend){$('pnm').textContent='Criar sua senha';$('pst').textContent=(A.enfPend.nome||'')+' · COREN '+A.enfPend.coren;return}
     if(A.view==='senha'){$('pnm').textContent='Criar sua senha';$('pst').textContent=(A.user?A.user.nome+(uP()==='e'?'':' · CRM '+A.user.crm):'');return}
-    if(A.view==='condutor'){const v=A.cv||'hub',o=cdD();$('tbackt').textContent=v==='hub'?'Início':'Condutor/Soc';$('pnm').textContent=v==='op'?'Dados Operacionais':v==='os'?'Solicitação de Manutenção (OS)':'Condutor/Soc';$('pst').textContent=['Equipe '+A.user.equipe,(v==='os'?o.os.vtr:o.op.vtr)||o.vtrEq].filter(Boolean).join(' · ');return}
+    if(A.view==='condutor'){const v=A.cv||'hub',o=cdD(),fv=(o[v]||{}).vtr;$('tbackt').textContent=v==='hub'||v==='login'||v==='senha'?'Início':'Condutor/Soc';$('pnm').textContent={ck:'Checklist Diário',ab:'Controle de Abastecimento',os:'Solicitação de Manutenção (OS)',login:'Condutor/Soc',senha:'Senha pessoal'}[v]||'Condutor/Soc';$('pst').textContent=v==='login'?'Equipe '+A.user.equipe+' · entre com o seu CPF':['Equipe '+A.user.equipe,A.cond&&A.cond.nome,fv||o.vtrEq].filter(Boolean).join(' · ');return}
     const n=openList().length;
     $('pnm').textContent='Meus atendimentos';$('pst').textContent=n+' em aberto · atualiza a cada '+REFRESH_S+' s';return;
   }
@@ -1952,8 +2048,12 @@ function init(){
   $('r2_clr').onclick=()=>{S.sig=null;S.sig_h='';setupSig('sig_p');save()};
   $('el_btn').onclick=enfEntrar;$('el_back').onclick=()=>{A.elMode='';A.elPrev=null;A.view='home';A.hv='capa';A.cs=1;persist();show();window.scrollTo(0,0)};
   $('el_p').addEventListener('keydown',e=>{if(e.key==='Enter')enfEntrar()});
-  $('cd_bop').onclick=()=>condForm('op');$('cd_bos').onclick=()=>condForm('os');
-  $('op_env').onclick=enviarOp;$('os_env').onclick=enviarOs;
+  $('cd_bck').onclick=()=>condForm('ck');$('cd_bab').onclick=()=>condForm('ab');$('cd_bos').onclick=()=>condForm('os');
+  $('ck_env').onclick=enviarCk;$('ab_env').onclick=enviarAb;$('os_env').onclick=enviarOs;
+  $('cl_btn').onclick=condEntrar;$('cs_btn').onclick=condSenha;
+  $('cl_p').addEventListener('keydown',e=>{if(e.key==='Enter')condEntrar()});
+  $('cs_n2').addEventListener('keydown',e=>{if(e.key==='Enter')condSenha()});
+  $('cd_tr').onclick=()=>{A.cond=null;persist();condAbrir()};
   document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.cd&&A.view==='condutor')condInput(e.target)});
   document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.cd&&A.view==='condutor')condInput(e.target)});
   $('capa_med').onclick=()=>{unlockAudio();medicoNoTablet()};
@@ -1963,6 +2063,7 @@ function init(){
   $('s_n2').addEventListener('keydown',e=>{if(e.key==='Enter')saveSenha()});
   $('s_out').onclick=()=>{if(A.enfPend){A.enfPend=null;A.view='home';A.hv='capa';A.cs=0;persist();show();return}if(A.tab){voltarTablet();return}A.user=null;A.view='login';persist();show()};
   $('l_pin').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+  $('l_crm').addEventListener('keydown',e=>{if(e.key==='Enter'&&(A.lp||'m')==='m'&&MED_SEM_SENHA)doLogin()});
   setInterval(()=>{if(A.user&&(A.view==='home'||A.view==='condutor'||A.view==='enfhub')&&navigator.onLine)loadCalls()},REFRESH_S*1000);
   micSetup();
   document.addEventListener('touchstart',unlockAudio,{passive:true});
@@ -1994,6 +2095,7 @@ function init(){
   document.addEventListener('click',e=>{
     unlockAudio();
     const t=e.target.closest('button');if(!t)return;
+    if(t.dataset.v&&A.view==='condutor'&&t.parentNode.dataset.ck){cdD().ck[t.parentNode.dataset.ck]=t.dataset.v;$('ck_msg').textContent='';persist();renderCond();return}
     if(t.dataset.bx&&A.view==='condutor'){cdD().os.baixa=t.dataset.bx;$('os_msg').textContent='';persist();renderCond();return}
     if(t.dataset.tf){openTransf(t.dataset.tf);return}
     if(t.dataset.reemp&&S){reempVer();return}
@@ -2022,7 +2124,7 @@ function init(){
     if(t.dataset.rm!==undefined){S.meds.splice(+t.dataset.rm,1);renderMeds();save();return}
     if(t.dataset.clr){const k=t.dataset.clr;S[k]=null;setupSig({sig:'sig_m',rsig:'sig_r',esig:'sig_e'}[k]);save();if(sk()==='5')review();return}
   });
-  const voltar=()=>{if(A.view==='enfhub'){if((A.ev||'hub')==='hub'){A.view='home';A.hv='capa';A.cs=0;persist();show();window.scrollTo(0,0)}else enfMenu();return}if(A.view==='home'&&A.hv==='lista'&&A.enf&&uP()==='e'){enfMenu();return}if(A.view==='elog'){$('el_back').click();return}if(A.view==='login'&&A.tab){voltarTablet();return}if(A.view==='condutor'){if((A.cv||'hub')==='hub')toHome();else{A.cv='hub';persist();show();window.scrollTo(0,0)}return}if(A.view==='home'){A.hv='capa';persist();show();window.scrollTo(0,0);return}if(S.perfil==='e'){prevE();return}S.step?go(S.step-1):toHome()};
+  const voltar=()=>{if(A.view==='enfhub'){if((A.ev||'hub')==='hub'){A.view='home';A.hv='capa';A.cs=0;persist();show();window.scrollTo(0,0)}else enfMenu();return}if(A.view==='home'&&A.hv==='lista'&&A.enf&&uP()==='e'){enfMenu();return}if(A.view==='elog'){$('el_back').click();return}if(A.view==='login'&&A.tab){voltarTablet();return}if(A.view==='condutor'){const v=A.cv||'hub';if(v==='hub'||v==='login')toHome();else if(v==='senha'){CPEND=null;A.cv='login';persist();show()}else{A.cv='hub';persist();show();window.scrollTo(0,0)}return}if(A.view==='home'){A.hv='capa';persist();show();window.scrollTo(0,0);return}if(S.perfil==='e'){prevE();return}S.step?go(S.step-1):toHome()};
   $('prev').onclick=voltar;
   $('tback').onclick=voltar;
   $('protonote').style.display=API_URL?'none':'';
