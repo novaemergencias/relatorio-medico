@@ -516,7 +516,7 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
       <div class="f"><span class="lb">5. Óleo - Etiqueta Interna <em>*</em></span><div class="cd-yn" data-ck="etiq"><button type="button" data-v="OK">OK</button><button type="button" data-v="Vencido">Vencido</button><button type="button" data-v="Sem Etiqueta">Sem Etiqueta</button></div></div>
       <label class="f"><span>6. Pneus (calibração/obs)</span><textarea id="ck_pneus" rows="2" data-cd="ck.pneus"></textarea></label>
       <label class="f"><span>7. Observações/Avarias</span><textarea id="ck_obs" rows="3" data-cd="ck.obs"></textarea></label>
-      <div class="qbar">📷 Caso necessário, envie fotos à Coord. Frota.</div>
+      <div class="qbar">📷 Caso necessário, utilize o grupo do WhatsApp para enviar fotos à Coord. Frota.</div>
       <p class="cd-msg" id="ck_msg" role="alert"></p>
       <button class="btn pri" id="ck_env" type="button" style="width:100%">Enviar checklist</button>
       <p class="cd-last" id="ck_last"></p>
@@ -1152,7 +1152,9 @@ async function manterTela(){
 }
 /* ===== Ditado: botão de microfone nos campos de texto (reconhecimento de voz do navegador) ===== */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-const MIC_IDS=['hist','exame','evol','quais','hist_e','anot','ic_t'];
+const MIC_IDS=['hist','exame','evol','quais','hist_e','anot','ic_t',
+  /* Condutor/Soc: todos os campos digitáveis */ 'ck_km','ck_pneus','ck_obs','ab_nome','ab_val','ab_lt','ab_obs','os_cond','os_km','os_serv'];
+const MIC_NUM=['ck_km','os_km'],MIC_DEC=['ab_val','ab_lt'],MIC_REP=['ab_nome','os_cond'];
 let rec=null,recId='';
 function micSetup(){
   if(!SR)return;
@@ -1169,6 +1171,10 @@ function micToggle(id){
   const base=ta.value.replace(/\s+$/,'');
   r.onresult=e=>{let fin='',tmp='';for(let i=0;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)fin+=x[0].transcript+' ';else tmp+=x[0].transcript}
     let txt=(base?base+' ':'')+(fin+tmp).replace(/\s+/g,' ').trim();if(S)txt=txt.toUpperCase();
+    const fala=(fin+tmp).trim();
+    if(MIC_REP.includes(id))txt=fala;
+    if(MIC_NUM.includes(id))txt=fala.replace(/\D/g,'');
+    else if(MIC_DEC.includes(id)){const m=fala.replace(/(\d)\.(?=\d{3}\b)/g,'$1').replace('.',',').match(/\d+(,\d+)?/);txt=m?m[0]:''}
     ta.value=txt;ta.dispatchEvent(new Event('input',{bubbles:true}))};
   r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')toast('Permita o uso do microfone para ditar.');else if(e.error==='network')toast('O ditado precisa de internet.')};
   r.onend=()=>{document.querySelectorAll('.mic.on').forEach(b=>b.classList.remove('on'));if(rec===r){rec=null;recId=''}};
@@ -1321,7 +1327,8 @@ function vtrOpts(sel,val){
 }
 const ckFeito=()=>{const k=cdD().ckDia;return k&&k.data===dHoje()?k:null};
 function renderCond(){
-  const d=cdD();let v=A.cv||'hub';
+  const d=cdD();let v=A.cv||'hub';micSetup();
+  if(rec&&/^(ck|ab|os)_/.test(recId)&&!recId.startsWith(v+'_'))micStop();
   if(v!=='login'&&v!=='senha'&&!condSessao()){v=A.cv='login'}
   ['login','senha','hub','ck','ab','os'].forEach(k=>{$('cd_'+k).style.display=v===k?'':'none'});
   if(v==='hub'){
