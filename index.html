@@ -1181,9 +1181,17 @@ function micToggle(id){
   rec=r;recId=id;
   try{r.start();const b=document.querySelector('.mic[data-mic="'+id+'"]');if(b)b.classList.add('on')}catch(e){rec=null;recId=''}
 }
+/* credenciais de cada ficha pelo perfil DELA (e não de quem está logado agora): ficha médica na fila de um tablet
+   continua sendo enviada com o CRM do médico; ficha de enfermagem com o código do tablet */
+function authFor(f){
+  if(f.perfil==='e')return{perfil:'e',token:(A.tab&&A.tab.token)||(A.user&&A.user.token)||''};
+  const au=f._auth||{},m=uP()==='m'&&A.user;
+  return{crm:au.crm||(m?A.user.crm:'')||ncrm(f.crm),pin:au.pin||(m?A.user.pin:'')||(MED_SEM_SENHA?'0':'')};
+}
 function post(f){
-  return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(authBody(f.perfil==='e'?{action:'ficha',ficha:f}:{ficha:f}))})
-    .then(r=>r.json()).then(j=>{if(!j.ok)throw new Error(j.error||'erro');if(f.r1&&!j.r2)throw new Error('A central ainda não foi atualizada para o 2º relatório');if(f.transf&&!j.transf)throw new Error('A central ainda não foi atualizada para o relatório de transferência');return j});
+  const corpo=Object.assign({},f);delete corpo._auth;delete corpo._err;
+  return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign(authFor(f),f.perfil==='e'?{action:'ficha',ficha:corpo}:{ficha:corpo}))})
+    .then(r=>r.json(),()=>{throw Object.assign(new Error('Sem conexão'),{rede:1})}).then(j=>{if(!j.ok)throw new Error(j.error||'erro');if(f.r1&&!j.r2)throw new Error('A central ainda não foi atualizada para o 2º relatório');if(f.transf&&!j.transf)throw new Error('A central ainda não foi atualizada para o relatório de transferência');return j});
 }
 /* eventos de acompanhamento (aberto): ficam na fila se não houver sinal */
 function sendEvent(ficha,tipo){if(!API_URL||uP()!=='m')return;(A.evq=A.evq||[]).push({ficha,tipo,quando:new Date().toISOString()});persist();flushEvents()}
@@ -1195,11 +1203,19 @@ function flushEvents(){
     .then(r=>r.json()).then(()=>{A.evq.shift();persist();evBusy=false;flushEvents()}).catch(()=>{evBusy=false});
 }
 let flushing=false;
-function flushQueue(){
+/* envia a fila; uma ficha recusada pelo servidor não trava as outras: vai para o fim e mostra o motivo */
+function flushQueue(tent){
   if(!API_URL||!A.user||flushing||!A.queue.length||!navigator.onLine)return;
+  tent=tent||0;if(tent>=A.queue.length)return;
   flushing=true;
   const f=A.queue[0];
-  post(f).then(()=>{A.queue.shift();A.done[f._key||dk(f.ficha,f.perfil)]=marca('enviada',f);persist();flushing=false;renderHome();flushQueue()}).catch(()=>{flushing=false});
+  post(f).then(()=>{A.queue.shift();A.done[f._key||dk(f.ficha,f.perfil)]=marca('enviada',f);persist();flushing=false;renderHome();flushQueue(0)})
+    .catch(e=>{flushing=false;if(e&&e.rede)return;f._err=String((e&&e.message)||'erro');A.queue.push(A.queue.shift());persist();renderHome();flushQueue(tent+1)});
+}
+function filaHtml(){
+  const q=A.queue.length;if(!q)return '';
+  const er=A.queue.filter(f=>f._err);
+  return '<div class="qbar">'+q+' ficha'+(q>1?'s':'')+' aguardando envio'+(er.length?'':' (sem sinal)')+(er.length?'<br>'+er.map(f=>'Nº '+esc(f.ficha)+' ('+(f.perfil==='e'?'Enfermagem':'Médico')+'): '+esc(f._err)).join('<br>'):'')+'</div>';
 }
 /* ===== Médico: relatório de qualquer atendimento, mesmo sem estar escalado na equipe =====
    As fichas buscadas pelo número ficam na lista deste aparelho até o relatório ser enviado. */
@@ -1452,7 +1468,7 @@ function renderEhub(){
   $('eh_menu').style.display=v==='hub'?'':'none';$('eh_chk').style.display=v==='chk'?'':'none';
   $('eh_n').textContent=n?String(n):'';
   $('eh_at').setAttribute('aria-label','Atendimentos'+(n?', '+n+' em aberto':''));
-  $('eh_msg').innerHTML=pendHtml()+(A.queue.length?'<div class="qbar">'+A.queue.length+' ficha(s) aguardando sinal para envio</div>':'');
+  $('eh_msg').innerHTML=pendHtml()+filaHtml();
 }
 function enfMenu(){A.view='enfhub';A.ev='hub';A.cur=null;S=null;persist();show();window.scrollTo(0,0)}
 function enfDesbloquear(){
@@ -1497,7 +1513,7 @@ function renderCapa(){
   $('capa_n').textContent=n?String(n):'';$('esc_n').textContent=n?String(n):'';
   $('capa_btn').style.display=A.cs?'none':'';$('capa_med').style.display=A.cs?'none':'';$('capa_esc').style.display=A.cs?'':'none';
   $('capa_btn').setAttribute('aria-label','Acessar Relatórios'+(n?', '+n+' em aberto':''));
-  $('capa_msg').innerHTML=(loadMsg?'<div class="ebar">'+esc(loadMsg)+'</div>':'')+(A.queue.length?'<div class="qbar">'+A.queue.length+' ficha(s) aguardando sinal para envio</div>':'')+pendHtml()+(enfSessao()?'<p class="capa-enf">Enfermagem: '+esc(A.enf.nome)+' · desde '+new Date(A.enf.desde).toTimeString().slice(0,5)+'</p>':'');
+  $('capa_msg').innerHTML=(loadMsg?'<div class="ebar">'+esc(loadMsg)+'</div>':'')+filaHtml()+pendHtml()+(enfSessao()?'<p class="capa-enf">Enfermagem: '+esc(A.enf.nome)+' · desde '+new Date(A.enf.desde).toTimeString().slice(0,5)+'</p>':'');
   const se=$('esc_e').querySelector('span');if(se)se.textContent=A.enf?A.enf.nome:'Relatório de Enfermagem';
 }
 function renderHome(){
@@ -1509,7 +1525,7 @@ function renderHome(){
   const list=openList(),q=A.queue.length;
   $('h_who').textContent=uP()==='e'?'Equipe '+A.user.equipe+(A.enf?' · '+A.enf.nome+' (COREN '+A.enf.coren+')':''):(A.user.nome||'')+' · CRM '+A.user.crm;
   const act=uP()==='e'?activeDraft():null;
-  $('h_msg').innerHTML=(loadMsg?'<div class="ebar">'+esc(loadMsg)+'</div>':'')+(q?'<div class="qbar">'+q+' ficha'+(q>1?'s':'')+' aguardando sinal para envio</div>':'');
+  $('h_msg').innerHTML=(loadMsg?'<div class="ebar">'+esc(loadMsg)+'</div>':'')+filaHtml();
   if(act)$('h_msg').innerHTML+=pendHtml();else if(uP()==='e')$('h_msg').innerHTML+=transfHtml();
   $('h_list').innerHTML=list.length?list.map(c=>{
     const id=String(c.ficha),d=A.drafts[dk(id)],lock=act&&String(act.ficha)!==id;
@@ -1994,7 +2010,7 @@ function finish(){
   if(f.perfil==='e'){const kt=kmTot();f.kmTot=kt!==null?String(kt).replace('.',','):''}
   const done=(ok,pdf,pdf2)=>{
     const fk=f._key||dk(f.ficha,f.perfil);delete A.drafts[fk];if(f.perfil==='m'&&A.extra)delete A.extra[String(f.ficha)];
-    if(ok)A.done[fk]=marca('enviada',f);else{A.done[fk]=marca('fila',f);A.queue.push(f)}
+    if(ok)A.done[fk]=marca('enviada',f);else{A.done[fk]=marca('fila',f);if(f.perfil!=='e'&&uP()==='m')f._auth={crm:A.user.crm,pin:A.user.pin};A.queue.push(f)}
     persist();btn.disabled=false;
     $('ovi').className='ic'+(ok?'':' q');$('ovi').textContent=ok?'✓':'⏱';
     $('ovt').textContent=ok?(f.transf?'Relatório de transferência enviado':'Ficha enviada'):'Na fila de envio';
@@ -2009,7 +2025,7 @@ function finish(){
   if(!API_URL){done(true,'');return}
   if(!navigator.onLine){done(false);return}
   btn.disabled=true;btn.textContent='Enviando…';
-  post(f).then(j=>done(true,j.pdfUrl||'',j.pdfUrl2||'')).catch(()=>done(false)).finally(()=>{btn.textContent='Finalizar e enviar'});
+  post(f).then(j=>done(true,j.pdfUrl||'',j.pdfUrl2||'')).catch(e=>{if(e&&!e.rede)f._err=String(e.message||'erro');done(false)}).finally(()=>{btn.textContent='Finalizar e enviar'});
 }
 function fill(){
   document.querySelectorAll('[data-f]').forEach(el=>{el.value=S[el.dataset.f]??''});
