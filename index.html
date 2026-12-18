@@ -929,7 +929,7 @@ const sx=v=>{v=String(v||'').trim().toUpperCase();return v.startsWith('M')?'M':v
 const ncrm=v=>String(v||'').replace(/\D/g,'').replace(/^0+/,'');
 const fromCall=(c,p)=>{const f=Object.assign({reemp:c.reemp||null,step:0,perfil:p||'m',t0:Date.now(),saved:null,call:c},blankClin(),{fichaOS:String(c.fichaOS||c.ficha),missao:c.missao||'I',tipoRec:c.tipoRec||'',hrOrigem:c.hrOrigem||'',coren:c.coren||'',ficha:String(c.ficha),equipe:c.equipe||'',carro:c.carro||'',condutor:c.condutor||'',enf:c.enf||'',cod:c.cod||'',recurso:c.recurso||'',trajeto:c.percurso||'',data:c.data||today(),hora:c.hora||'',origem:c.origem||'',motivo:c.motivo||'',
   nome:c.nome||'',idade:String(c.idade||''),sexo:sx(c.sexo),nasc:c.nasc||'',peso:String(c.peso||''),conv:c.conv||'',hd:c.diag||'',destino:c.destino||'',medico:(A.user&&A.user.perfil==='m'&&A.user.nome)||c.medico||'',crm:(A.user&&A.user.perfil==='m'&&A.user.crm)||c.crm||''});
-  if(f.perfil==='e'){f.medico=c.medico||'';f.crm=c.crm||'';f.enf=(A.enf&&A.enf.nome)||c.enf||'';f.coren=(A.enf&&A.enf.coren)||ncrm(c.coren)||'';
+  if(f.perfil==='e'){f.medico=c.medico||'';f.crm=c.crm||'';f.enf=(A.enf&&A.enf.nome)||'';f.coren=(A.enf&&A.enf.coren)||'';f.enfOk=A.enf?1:0;
     Object.keys(c.ops||{}).forEach(k=>{const o=c.ops[k];f.ms[k]={hora:o.hora,env:true};if(o.km)f.ms[k].km=o.km})}
   return f};
 const defaultApp=()=>({user:null,lp:'m',view:'login',cur:null,drafts:{},done:{},queue:[],sq:[],cache:[],seen:{}});
@@ -1106,9 +1106,17 @@ function loadCalls(){
   fetch(API_URL+'?action=list&'+auth())
     .then(r=>r.json()).then(j=>{
       if(!j.ok){if(j.error==='Tablet desvinculado'){sirenStop();A.tab=null;A.user=null;A.view='login';A.lp='e';$('l_msg').textContent='Este tablet foi desvinculado ou desativado pelo administrador. Peça para vinculá-lo de novo.';persist();show()}if(j.error==='Troque a senha'){A.view='senha';persist();show()}if(j.error==='Acesso negado'){A.user=null;A.view='login';$('l_msg').textContent='Seu acesso mudou. Entre de novo.';persist();show()}throw new Error(j.error||'erro')}
-      CALLS=mergeExtra(j.calls||[]);A['cache_'+uP()]=j.calls||[];if(j.transferidas)setTimeout(()=>tratarTransferidas(j.transferidas),0);A['cacheAt_'+uP()]=now();loadMsg='';markNew();persist()})
+      CALLS=mergeExtra(j.calls||[]);A['cache_'+uP()]=j.calls||[];if(uP()==='e'&&A.tab)marcarRecebidos(CALLS);if(j.transferidas)setTimeout(()=>tratarTransferidas(j.transferidas),0);A['cacheAt_'+uP()]=now();loadMsg='';markNew();persist()})
     .catch(()=>{if(!A.user)return;const p=uP();CALLS=mergeExtra(A['cache_'+p]||[]);loadMsg='Sem conexão com a central. Mostrando a lista salva'+(A['cacheAt_'+p]?' às '+A['cacheAt_'+p]:'')+'.'})
     .finally(()=>{$('h_ref').disabled=false;renderHome();if(A.view==='enfhub')renderEhub();sirenCheck();manterTela();flushQueue();flushEvents();flushStatus()});
+}
+/* horário em que cada atendimento chegou a este tablet (status "receb", gravado uma vez na OS) */
+function marcarRecebidos(l){
+  A.rcv=A.rcv||{};const h=now();let add=0;
+  l.forEach(c=>{const k=String(c.fichaOS||c.ficha)+'|'+(c.missao||'I');if(A.rcv[k])return;A.rcv[k]=h;if(c.ops&&c.ops.receb)return;
+    (A.sq=A.sq||[]).push({action:'status',silent:1,id:'receb',fichaOS:c.fichaOS||c.ficha,missao:c.missao||'I',etapa:'receb',hora:h,km:'',resposta:'',coren:'',enf:''});add++});
+  const ks=Object.keys(A.rcv);if(ks.length>300)ks.slice(0,ks.length-300).forEach(k=>delete A.rcv[k]);
+  if(add)persist();
 }
 function markNew(){
   const first=!Object.keys(A.seen).length;let n=0;
@@ -1128,7 +1136,7 @@ function alertNew(n){
 let sirOn=false,sirT=null,wakeL=null;
 function pendentes(){
   if(!A||!A.user||uP()!=='e'||activeDraft())return [];
-  return openList().filter(c=>{const d=A.drafts[dk(c.ficha)];return !(d&&d.ms&&d.ms.conf)&&!(c.ops&&c.ops.conf)});
+  return openList().filter(c=>{const d=A.drafts[dk(c.ficha)];return !(d&&d.ms&&(d.ms.conf||d.ms.ini))&&!(c.ops&&(c.ops.conf||c.ops.ini))});
 }
 function sirenCheck(){const p=pendentes();if(p.length)sirenStart(p);else sirenStop()}
 function sirenCycle(){
@@ -1452,9 +1460,10 @@ function enfSessao(){
   return e;
 }
 const enfIdle=()=>!!(A.enf&&A.enf.last&&Date.now()-A.enf.last>HORA);
-const enfArea=()=>A.view==='enfhub'||(A.view==='home'&&A.hv==='lista'&&uP()==='e'&&!!A.tab)||(A.view==='ficha'&&S&&S.perfil==='e');
+/* área que exige a profissional identificada: só o relatório (lista, missão, aceite e status operacionais são livres) */
+const enfArea=()=>A.view==='ficha'&&!!S&&S.perfil==='e'&&PROT_E.includes(sk());
 function enfBloquear(){if(A.view==='elog')return;A.elPrev={view:A.view,hv:A.hv,ev:A.ev};A.view='elog';A.elMode='lock';$('el_p').value='';$('el_msg').textContent='';persist();show();window.scrollTo(0,0);setTimeout(()=>$('el_p').focus(),60)}
-function enfIrMenu(){unlockAudio();const e=enfSessao();if(!e){A.elMode='';enfAbrir();return}if(enfIdle()){A.elPrev={view:'enfhub',hv:A.hv,ev:'hub'};A.view='elog';A.elMode='lock';$('el_p').value='';$('el_msg').textContent='';persist();show();return}e.last=Date.now();enfMenu()}
+function enfIrMenu(){unlockAudio();const e=enfSessao();if(!e){enfMenu();return}if(enfIdle()){A.elPrev={view:'enfhub',hv:A.hv,ev:'hub'};A.view='elog';A.elMode='lock';$('el_p').value='';$('el_msg').textContent='';persist();show();return}e.last=Date.now();enfMenu()}
 function pendHtml(){
   const d=pendEnf();if(!d)return transfHtml();
   return '<div class="pend" role="alert"><div style="flex:1 1 240px"><b>⚠ Ficha Nº '+esc(d.ficha)+' pendente de finalização</b><span>'+esc(d.enf||'')+(d.coren?' · COREN '+esc(d.coren):'')+'. Finalize o relatório de enfermagem e envie a ficha antes de iniciar outro atendimento, trocar de profissional ou sair.</span></div><button type="button" data-open="'+esc(d.ficha)+'">Continuar ficha</button></div>';
@@ -1476,7 +1485,7 @@ function enfDesbloquear(){
   if(!e){A.elMode='';enfAbrir();return}
   if(!pin){msg.textContent='Digite a sua senha.';return}
   if((A.elErr||0)>=5&&Date.now()<(A.elErrAte||0)){msg.textContent='Muitas tentativas erradas. Aguarde 15 minutos ou fale com o administrador.';return}
-  const ok=()=>{A.elErr=0;e.last=Date.now();const p=A.elPrev||{view:'enfhub'};A.view=p.view||'enfhub';A.hv=p.hv||A.hv;A.ev=p.ev||A.ev;A.elMode='';A.elPrev=null;$('el_p').value='';msg.textContent='';persist();show()};
+  const ok=()=>{A.elErr=0;e.last=Date.now();const p=A.elPrev||{view:'enfhub'};A.view=p.view||'enfhub';A.hv=p.hv||A.hv;A.ev=p.ev||A.ev;A.elMode='';A.elPrev=null;$('el_p').value='';msg.textContent='';if(enfRetomar())return;persist();show()};
   const errou=()=>{A.elErr=(A.elErr||0)+1;if(A.elErr>=5)A.elErrAte=Date.now()+15*6e4;persist();msg.textContent='Senha incorreta.'+(A.elErr>=3?' Tentativa '+A.elErr+' de 5.':'')};
   const servidor=()=>{if(!API_URL){ok();return}
     if(!navigator.onLine){msg.textContent='Sem conexão para conferir a senha. Tente de novo quando houver sinal.';return}
@@ -1496,7 +1505,7 @@ function enfEntrar(){
   let turno=null;
   const ok=(nome,trocar)=>{$('el_c').value='';$('el_p').value='';msg.textContent='';
     if(trocar){A.enfPend={coren:c,pin,nome,turno};A.view='senha';persist();show();return}
-    novaSessao(c,nome,turno,pin);A.view='enfhub';A.ev='hub';persist();show();window.scrollTo(0,0);loadCalls()};
+    novaSessao(c,nome,turno,pin);if(enfRetomar()){loadCalls();return}A.view='enfhub';A.ev='hub';persist();show();window.scrollTo(0,0);loadCalls()};
   if(!API_URL){ok('ENFERMEIRA COREN '+c,pin===c);return}
   btn.disabled=true;msg.textContent='Conferindo…';
   fetch(API_URL+'?perfil=e&action=enflogin&token='+encodeURIComponent(A.tab.token)+'&coren='+encodeURIComponent(c)+'&pin='+encodeURIComponent(pin))
@@ -1664,7 +1673,7 @@ function missing(){
   if(p==='m'&&['ao','rv','rm'].some(k=>S[k]===''))m.push(['ao','Glasgow incompleto','1']);
   if(p==='e'&&S.transf)return m;
   if(p==='e'){
-    const l=MSL(),req=S.recusa?['conf','cheg_o']:l.filter(x=>!x[4]).map(x=>x[0]),ms=[];
+    const l=MSL(),req=S.recusa?['conf','ini','cheg_o']:l.filter(x=>!x[4]).map(x=>x[0]),ms=[];
     l.forEach(x=>{if(req.includes(x[0])&&!S.ms[x[0]])ms.push(['ms_'+x[0],'Status: '+x[1],'eh'])});
     m.unshift(...ms);
     if(clen('hist')<100)m.push(['hist_e','Histórico com menos de 100 caracteres','e1']);
@@ -1701,7 +1710,8 @@ function activeDraft(excl){const e=Object.entries(A.drafts).find(([key,d])=>key.
 const otherActive=()=>{const d=activeDraft(dk(S.ficha,S.perfil));return d?d.ficha:null};
 const norm=s=>{if(s&&s.perfil==='e'&&!s.ms){s.ms={};s.step=0}if(s){s.ms=s.ms||{};s.intercs=s.intercs||[];s.afer=s.afer||[]}return s};
 const MSB=[
-  ['conf','Confirmar atendimento','km'],
+  ['conf','Confirmar atendimento (aceite)','h0'],
+  ['ini','Início da Missão','km'],
   ['cheg_o','Chegada na origem','km'],
   ['sig_o1','Assinatura na origem','sig','Responsável pela liberação do paciente na origem.'],
   ['sig_o2','Segunda assinatura','sig','Paciente ou acompanhante.',1],
@@ -1720,12 +1730,12 @@ const MSR=[
   ['said_dr','Saída do destino (retorno)','h']];
 const KSRC={said_o:'cheg_o',said_d:'cheg_d',cheg_or:'said_d',said_or:'cheg_or',said_dr:'cheg_dr'};
 // status do app -> [missão, etapa] na OS (assinaturas ficam só no relatório)
-const RMAP={cheg_or:['V','conf'],said_or:['V','said_o'],cheg_dr:['V','cheg_d'],said_dr:['V','said_d']};
+const RMAP={cheg_or:['V','ini'],said_or:['V','said_o'],cheg_dr:['V','cheg_d'],said_dr:['V','said_d']};
 const idaVolta=()=>S.missao!=='V'&&/volta/i.test([S.trajeto,S.tipoRec,(S.call||{}).percurso].join(' '));
 const MSL=()=>{const iv=idaVolta(),b=iv?MSB:MSB.filter(x=>x[0]!=='ret');return iv&&S.ms.ret&&S.ms.ret.v==='Sim'?b.concat(MSR):b};
 const kmOf=id=>{let r=id;while(KSRC[r])r=KSRC[r];const s=S.ms[r];if(!s||s.km===undefined||s.km==='')return null;const n=parseFloat(String(s.km).replace(',','.'));return isNaN(n)?null:n};
 const nextMs=()=>MSL().find(x=>!S.ms[x[0]]);
-function msVal(x){const v=S.ms[x[0]];if(!v)return '';if(v.skip)return v.hora+' · pulada';if(x[2]==='km'||x[2]==='h'||x[2]==='a'){const k=kmOf(x[0]);return v.hora+(k!==null?' · KM '+String(k).replace('.',','):'')+(x[2]==='a'?' · automático':'')}if(x[2]==='sig')return v.hora+' · '+v.nome;return v.v+' · '+v.hora}
+function msVal(x){const v=S.ms[x[0]];if(!v)return '';if(v.skip)return v.hora+' · pulada';if(x[2]==='h0')return v.hora;if(x[2]==='km'||x[2]==='h'||x[2]==='a'){const k=kmOf(x[0]);return v.hora+(k!==null?' · KM '+String(k).replace('.',','):'')+(x[2]==='a'?' · automático':'')}if(x[2]==='sig')return v.hora+' · '+v.nome;return v.v+' · '+v.hora}
 function prevKm(id){const l=MSL(),i=l.findIndex(x=>x[0]===id);for(let j=i-1;j>=0;j--){if((l[j][2]!=='km'&&l[j][2]!=='h'&&l[j][2]!=='a')||!S.ms[l[j][0]])continue;const n=kmOf(l[j][0]);if(n!==null)return n}return null}
 function nextKm(id){const l=MSL(),i=l.findIndex(x=>x[0]===id);for(let j=i+1;j<l.length;j++){if(l[j][2]!=='km'||!S.ms[l[j][0]])continue;const n=kmOf(l[j][0]);if(n!==null)return n}return null}
 function kmTot(){const ks=MSL().filter(x=>x[2]==='km'&&S.ms[x[0]]).map(x=>kmOf(x[0])).filter(n=>n!==null);return ks.length>1?Math.round((ks[ks.length-1]-ks[0])*10)/10:null}
@@ -1841,7 +1851,7 @@ function tfFaixa(){
 }
 function reempVer(){
   const r=S&&S.reemp;if(!r)return;
-  const nomes={conf:'Início (confirmar atendimento)',cheg_o:'Chegada na origem',said_o:'Saída da origem',cheg_d:'Chegada no destino',said_d:'Saída do destino'};
+  const nomes={conf:'Aceite',ini:'Início da Missão',cheg_o:'Chegada na origem',said_o:'Saída da origem',cheg_d:'Chegada no destino',said_d:'Saída do destino'};
   $('re_p').textContent='Equipe '+r.de+' · transferido em '+r.quando+(r.motivo?' · '+r.motivo:'');
   const st=Object.keys(nomes).filter(k=>r.st&&r.st[k]).map(k=>'<dt>'+nomes[k]+'</dt><dd>'+esc(r.st[k].hora)+(r.st[k].km?' · KM '+esc(r.st[k].km):'')+'</dd>').join('');
   $('re_b').innerHTML='<dl class="r1v">'+(st||'<dt>Status</dt><dd>Nenhum status registrado antes da troca.</dd>')+(r.enf?'<dt>Enfermagem</dt><dd>'+esc(r.enf)+(r.coren?' · COREN '+esc(r.coren):'')+'</dd>':'')+'</dl>'+
@@ -1863,21 +1873,23 @@ function sumEnf(blk,L){
 function renderHub(){
   $('tfw').innerHTML=tfFaixa();
   const nx=nextMs();
-  $('nx').innerHTML=nx&&!S.recusa?'<button type="button" class="nxb" data-ms="'+nx[0]+'"><small>Próximo passo</small>'+esc(nx[1])+'<span>'+(nx[2]==='km'?'Registrar hora e KM':nx[2]==='h'?'Registrar hora (KM igual ao da chegada)':nx[2]==='sig'?'Colher assinatura':nx[2]==='a'?'Aguardando registro automático':'Responder')+'</span></button>':'<div class="okb">'+(S.recusa?'Termo de recusa registrado. Conclua o relatório e finalize.':'Todos os status registrados. Conclua o relatório e finalize.')+'</div>';
+  $('nx').innerHTML=nx&&!S.recusa?'<button type="button" class="nxb" data-ms="'+nx[0]+'"><small>Próximo passo</small>'+esc(nx[1])+'<span>'+(nx[2]==='h0'?'Toque para registrar o horário do aceite':nx[2]==='km'?'Registrar hora e KM':nx[2]==='h'?'Registrar hora (KM igual ao da chegada)':nx[2]==='sig'?'Colher assinatura':nx[2]==='a'?'Aguardando registro automático':'Responder')+'</span></button>':'<div class="okb">'+(S.recusa?'Termo de recusa registrado. Conclua o relatório e finalize.':'Todos os status registrados. Conclua o relatório e finalize.')+'</div>';
   $('tl').innerHTML=MSL().map(x=>{const d=S.ms[x[0]],on=nx&&nx[0]===x[0];return '<button type="button" class="tl'+(d?' done':on?' on':'')+'" data-ms="'+x[0]+'"'+(d||on?'':' disabled')+'><i></i><span class="tn">'+esc(x[1])+(x[4]?' <em>opcional</em>':'')+'</span><span class="tv'+(d&&d.erro?' er':'')+'">'+esc(msVal(x))+(d&&d.env===false?' · aguardando sinal':'')+(d&&d.erro?' · não gravado na central: '+esc(d.erro):'')+'</span></button>'}).join('');
   const kt=kmTot();$('kmtot').textContent=kt!==null?String(kt).replace('.',',')+' km rodados':'';
   const ic=S.intercs.length,rs=(clen('hist')>=100&&clen('anot')>=500)?['Completo','ok']:(clen('hist')||clen('anot')||S.afer.length||(S.proc||[]).length)?['Em andamento','pd']:['Pendente',''];
   const r1a=S.r1?'<button type="button" class="act" data-r2="ver"><b>1º Relatório de enfermagem · '+esc(S.r1.enf||'')+'</b><span class="ok">Encerrado</span></button>':'';
-  $('acts').innerHTML=r1a+[['0','Dados do atendimento',S.ms.conf?['Confirmado','ok']:['A confirmar','pd']],['e1',S.r1?'2º Relatório de enfermagem':'Relatório de enfermagem',rs],['ei','Intercorrências do atendimento',ic?[ic+' registrada'+(ic>1?'s':''),'pd']:['Nenhuma','']],['4','Termo de recusa',S.recusa?['Registrado','pd']:['Se houver','']]].map(([k,l,[s,c]])=>'<button type="button" class="act" data-goto="'+k+'"><b>'+l+'</b><span class="'+c+'">'+s+'</span></button>').join('');
+  $('acts').innerHTML=r1a+[['0','Dados do atendimento',S.ms.conf?['Aceito','ok']:['A confirmar','pd']],['e1',S.r1?'2º Relatório de enfermagem':'Relatório de enfermagem',rs],['ei','Intercorrências do atendimento',ic?[ic+' registrada'+(ic>1?'s':''),'pd']:['Nenhuma','']],['4','Termo de recusa',S.recusa?['Registrado','pd']:['Se houver','']]].map(([k,l,[s,c]])=>'<button type="button" class="act" data-goto="'+k+'"><b>'+l+'</b><span class="'+c+'">'+s+'</span></button>').join('');
   if(S.transf)$('nx').innerHTML='';
 }
-function renderEdAct(){const v=S.ms.conf;$('edact').innerHTML=v?'<div class="okb">Atendimento confirmado às '+esc(v.hora)+(v.km?' · KM '+esc(v.km):'')+'</div>':'<div class="edb"><button type="button" class="btn okc" data-ms="conf">Confirmar atendimento</button><button type="button" class="btn noc" data-reca="1">Recusar atendimento</button></div>'}
+function renderEdAct(){const v=S.ms.conf;$('edact').innerHTML=v?'<div class="okb">Atendimento aceito às '+esc(v.hora)+'</div>':'<div class="edb"><button type="button" class="btn okc" data-ms="conf">Confirmar atendimento</button><button type="button" class="btn noc" data-reca="1">Recusar atendimento</button></div>'}
 function renderIc(){const l=S.intercs;$('icc').textContent=l.length?l.length+' registrada'+(l.length>1?'s':''):'';$('icl').innerHTML=l.length?l.map((x,i)=>'<div class="card"><div class="t"><b>'+esc(x.txt)+'</b></div><time>'+esc(x.hora)+'</time><button class="x" type="button" data-rmi="'+i+'" aria-label="Remover">×</button></div>').join(''):'<p class="sn">Nenhuma intercorrência registrada.</p>';$('ic_h').value=now()}
 function renderEs(){const x=MSL().find(y=>y[0]===S.cur_sig)||MSB[2],v=S.ms[x[0]]||{};$('es_t').textContent=x[1];$('es_p').textContent=x[3]||'';$('es_n').value=v.nome||'';$('es_d').value=v.doc||'';$('es_skip').style.display=x[4]?'':'none';setupSig('sig_e')}
 function navE(k){const n={eh:['Atendimentos','Finalizar atendimento'],ei:['Voltar',''],e1:['Missão','Próximo'],'3':['Voltar','Próximo'],e3:['Voltar','Concluir relatório'],es:['Cancelar','Confirmar assinatura'],'5':['Missão','Finalizar e enviar']}[k]||['Missão',''];if(S&&S.transf&&k==='5')n[1]='Enviar relatório de transferência';if(S&&S.transf&&k==='eh')n[1]='Concluir relatório de transferência';$('prev').textContent=n[0];$('next').textContent=n[1];$('next').style.display=n[1]?'':'none'}
 function nextE(){const k=sk();if(k==='5')return false;if(k==='eh')go(idx('5'));else if(k==='e1'){if(!S.transf&&!lenHint('hist_e_w','hist',100,1)){$('hist_e').focus();return true}go(idx('3'))}else if(k==='3')go(idx('e3'));else if(k==='e3'){if(!S.transf&&!lenHint('anot_w','anot',500,1)){$('anot').focus();return true}go(0)}else if(k==='es')confirmSig();else go(0);return true}
 function prevE(){const k=sk();if(k==='eh')return toHome();if(k==='3')return go(idx('e1'));if(k==='e3')return go(idx('3'));if(k==='es')S.esig=null;go(0)}
-function doMs(id){if(S&&S.transf){toast('Atendimento transferido: os status desta equipe foram encerrados.');return}const x=MSL().find(y=>y[0]===id);if(!x||x[2]==='a')return;if(x[2]==='km'||x[2]==='h')openSheet(x[2],x);else if(x[2]==='yn')openSheet('yn',x);else{S.cur_sig=id;const v=S.ms[id];S.esig=v&&v.img||null;go(idx('es'))}}
+function doMs(id){if(S&&S.transf){toast('Atendimento transferido: os status desta equipe foram encerrados.');return}const x=MSL().find(y=>y[0]===id);if(!x||x[2]==='a')return;
+  if(x[2]==='h0'){if(S.ms[id])return;const o=otherActive();if(o){toast('Ficha Nº '+o+' pendente de finalização. Finalize o relatório de enfermagem e envie a ficha antes de iniciar outro atendimento.');return}S.ms[id]={hora:now()};sendMs(id);save();sirenCheck();show();toast('Atendimento aceito às '+S.ms[id].hora+'.');return}
+  if(x[2]==='sig'&&!enfOk('es',id))return;if(x[2]==='km'||x[2]==='h')openSheet(x[2],x);else if(x[2]==='yn')openSheet('yn',x);else{S.cur_sig=id;const v=S.ms[id];S.esig=v&&v.img||null;go(idx('es'))}}
 function confirmSig(){const id=S.cur_sig,n=$('es_n').value.trim();if(!n){$('es_n').focus();return}if(!S.esig){$('sig_e_t').textContent='Falta a assinatura';return}const old=S.ms[id]||{};S.ms[id]={hora:old.hora||now(),nome:n,doc:$('es_d').value.trim(),img:S.esig};S.esig=null;save();go(0)}
 let SH=null;
 function openSheet(mode,x){
@@ -1898,7 +1910,7 @@ function okSheet(){
     if(!/^\d+$/.test(k)){$('ms_w').textContent='Informe o KM do painel (somente números).';$('ms_k').focus();return}
     const p=prevKm(SH.id);if(p!==null&&+k<=p){$('ms_w').textContent='O KM deve ser maior que o registro anterior ('+String(p).replace('.',',')+'). Confira o painel.';return}
     const q=nextKm(SH.id);if(q!==null&&+k>=q){$('ms_w').textContent='O KM deve ser menor que o registro seguinte ('+String(q).replace('.',',')+').';return}
-    if(SH.id==='conf'){const o=otherActive();if(o){$('ms_w').textContent='Ficha Nº '+o+' pendente de finalização. Finalize o relatório de enfermagem e envie a ficha antes de iniciar outro atendimento.';return}}
+    if(SH.id==='ini'){const o=otherActive();if(o){$('ms_w').textContent='Ficha Nº '+o+' pendente de finalização. Finalize o relatório de enfermagem e envie a ficha antes de iniciar outro atendimento.';return}}
     S.ms[SH.id]={hora:h,km:k};sendMs(SH.id);
   }else if(SH.mode==='h'){
     S.ms[SH.id]={hora:h};sendMs(SH.id);
@@ -1927,7 +1939,7 @@ function recusarAtend(){
 function sendMs(id){
   const d=S.ms[id];if(!d)return;
   let alvo=RMAP[id]||[S.missao||'I',id];
-  if(!RMAP[id]&&!['conf','cheg_o','said_o','cheg_d','said_d','ret'].includes(id))return;
+  if(!RMAP[id]&&!['conf','ini','cheg_o','said_o','cheg_d','said_d','ret'].includes(id))return;
   if(!API_URL){d.env=true;return}
   d.env=false;delete d.erro;
   A.sq=A.sq||[];
@@ -1939,7 +1951,7 @@ let flushingS=false;
 function flushStatus(){
   if(!API_URL||!A.user||flushingS||!A.sq||!A.sq.length||!navigator.onLine)return;flushingS=true;
   const it=A.sq[0],body=it.action==='status'?authBody({action:'status',fichaOS:it.fichaOS,missao:it.missao,etapa:it.etapa,hora:it.hora,km:it.km,resposta:it.resposta,coren:it.coren||'',enf:it.enf||''}):it;
-  const fim=(erro)=>{A.sq.shift();const dr=A.drafts[it.draft];if(dr&&dr.ms&&dr.ms[it.id]){dr.ms[it.id].env=true;if(erro)dr.ms[it.id].erro=erro}persist();flushingS=false;if(erro)toast('Central: '+erro);if(S&&A.view==='ficha'&&sk()==='eh')renderHub();flushStatus()};
+  const fim=(erro)=>{A.sq.shift();const dr=A.drafts[it.draft];if(dr&&dr.ms&&dr.ms[it.id]){dr.ms[it.id].env=true;if(erro)dr.ms[it.id].erro=erro}persist();flushingS=false;if(erro&&!it.silent)toast('Central: '+erro);if(S&&A.view==='ficha'&&sk()==='eh')renderHub();flushStatus()};
   fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})
     .then(r=>r.json()).then(j=>{if(j.ok)return fim('');if(j.regra)return fim(j.error||'erro');throw new Error(j.error||'erro')})
     .catch(()=>{flushingS=false});
@@ -1966,7 +1978,7 @@ function setupSig(id){
 }
 
 function show(){
-  if(A.tab&&uP()==='e'&&enfArea()&&A.view!=='elog'){if(!enfSessao()&&A.view!=='ficha'){A.view='elog';A.elMode=''}else if(enfIdle()){A.elPrev={view:A.view,hv:A.hv,ev:A.ev};A.view='elog';A.elMode='lock'}}
+  if(A.tab&&uP()==='e'&&enfArea()&&A.view!=='elog'){if(!enfSessao()){A.elRet={ficha:String(S.ficha),k:sk()};S.step=idx('eh');A.view='elog';A.elMode=''}else if(enfIdle()){A.elPrev={view:A.view,hv:A.hv,ev:A.ev};A.view='elog';A.elMode='lock'}}
   const home=A.view==='home',lg=A.view==='login'||A.view==='senha'||A.view==='elog',cd=A.view==='condutor',eh=A.view==='enfhub';
   document.body.dataset.p=A.view==='ficha'&&S?(S.perfil||'m'):uP();
   micStop();
@@ -2001,7 +2013,27 @@ function show(){
   if(k==='ei')renderIc();
   if(k==='5'){review();setupSig('sig_m')}
 }
+const PROT_E=['e1','3','e3','ei','4','es','5'];
+/* Enfermagem no tablet: aceite, Início da Missão e Chegada na origem não pedem login.
+   O relatório (e as assinaturas) só abre depois da Chegada na origem e com a profissional identificada. */
+function enfOk(k,sig){
+  if(!S||S.perfil!=='e'||!A.tab)return true;
+  if(!S.ms.cheg_o&&!S.transf&&!S.reemp){toast('O relatório de enfermagem é liberado após a Chegada na origem.');return false}
+  if(!enfSessao()){save();A.elRet={ficha:String(S.ficha),k,sig:sig||''};A.elMode='';enfAbrir();toast('Identifique-se para abrir o relatório.');return false}
+  if(enfIdle()){save();A.elPrev={view:A.view,hv:A.hv,ev:A.ev};A.elRet={ficha:String(S.ficha),k,sig:sig||''};enfBloquear();return false}
+  if(!S.enfOk){S.enf=A.enf.nome;S.coren=A.enf.coren;S.enfOk=1;save()}
+  return true;
+}
+function enfRetomar(){
+  const r=A.elRet;A.elRet=null;if(!r)return false;
+  if(!A.drafts[dk(r.ficha)])return false;
+  openCall(r.ficha);
+  if(r.sig){S.cur_sig=r.sig;const v=S.ms[r.sig];S.esig=v&&v.img||null}
+  if(r.k)go(idx(r.k));
+  return true;
+}
 function go(i,focusKey){
+  if(S&&S.perfil==='e'&&A.tab){const k=(STP()[Math.max(0,Math.min(last(),i))]||[])[0];if(PROT_E.includes(k)&&!enfOk(k))return}
   S.step=Math.max(0,Math.min(last(),i));save();show();window.scrollTo(0,0);
   if(focusKey&&$(focusKey))setTimeout(()=>{$(focusKey).focus();$(focusKey).scrollIntoView({block:'center'})},50);
 }
@@ -2069,7 +2101,7 @@ function init(){
   $('re_x').onclick=()=>$('reov').classList.remove('on');
   $('r2_ok').onclick=r2Ok;$('r2_x').onclick=()=>$('r2ov').classList.remove('on');$('r1_x').onclick=()=>$('r1ov').classList.remove('on');
   $('r2_clr').onclick=()=>{S.sig=null;S.sig_h='';setupSig('sig_p');save()};
-  $('el_btn').onclick=enfEntrar;$('el_back').onclick=()=>{A.elMode='';A.elPrev=null;A.view='home';A.hv='capa';A.cs=1;persist();show();window.scrollTo(0,0)};
+  $('el_btn').onclick=enfEntrar;$('el_back').onclick=()=>{A.elMode='';A.elPrev=null;A.elRet=null;A.view='home';A.hv='capa';A.cs=1;persist();show();window.scrollTo(0,0)};
   $('el_p').addEventListener('keydown',e=>{if(e.key==='Enter')enfEntrar()});
   $('cd_bck').onclick=()=>condForm('ck');$('cd_bab').onclick=()=>condForm('ab');$('cd_bos').onclick=()=>condForm('os');
   $('ck_env').onclick=enviarCk;$('ab_env').onclick=enviarAb;$('os_env').onclick=enviarOs;
