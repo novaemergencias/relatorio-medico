@@ -362,6 +362,7 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
 .capa-esc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:min(100%,560px);margin-top:12px}
 .esc{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:110px;border:2px solid var(--or);border-radius:18px;background:var(--orS);color:var(--ink);cursor:pointer;padding:12px}
 .esc b{font-size:24px;font-weight:800}
+.esc.off{opacity:.45;border-color:var(--line);background:var(--soft)}
 .esc span{font-size:14px;color:var(--mute);font-weight:600}
 .esc i{position:absolute;top:-12px;right:-8px;box-shadow:0 0 0 3px var(--bg);font-style:normal;min-width:30px;height:30px;padding:0 8px;border-radius:99px;background:var(--or);color:#fff;font-weight:800;display:grid;place-items:center}
 .esc i:empty{display:none}
@@ -570,7 +571,7 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
       <button class="btn pri capa-btn" id="capa_btn" type="button"><span>Acessar Relatórios</span><b id="capa_n"></b></button>
       <button class="btn capa-btn capa-med" id="capa_med" type="button"><svg class="steth" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5v5.5a4 4 0 0 0 8 0V3.5"/><path d="M9 13v3.5a4.5 4.5 0 0 0 9 0V12.6"/><circle cx="5" cy="2.6" r="1.7"/><circle cx="13" cy="2.6" r="1.7"/><circle cx="18" cy="9.8" r="3.3"/></svg><span>Relatório Digital Médico</span></button>
       <div class="capa-esc" id="capa_esc" style="display:none">
-        <button type="button" class="esc" id="esc_e"><b>Enfermagem</b><span>Relatório de Enfermagem</span><i id="esc_n"></i></button>
+        <button type="button" class="esc" id="esc_e"><b>Enfermagem</b><span id="esc_es">Relatório de Enfermagem</span><i id="esc_n"></i></button>
         <button type="button" class="esc" id="esc_c"><b>Condutor/Soc</b><span>Operacional e Frota</span></button>
         <button type="button" class="btn ghost sm" id="esc_x" style="grid-column:1/-1">Cancelar</button>
       </div>
@@ -908,6 +909,8 @@ const dk=(f,p)=>(p||uP())+':'+f;
    API_URL: endereço do Apps Script publicado (Implantar > App da Web). Vazio = protótipo com dados de exemplo. */
 /* TEMPORÁRIO: médico entra só com o CRM (a central define o médico de cada atendimento). Para voltar a pedir senha: false (e no servidor). */
 const MED_SEM_SENHA=true;
+/* TEMPORÁRIO: módulo Enfermagem no tablet desligado (em testes). Para liberar: true. Condutor/Soc e Médico seguem normais. */
+const ENF_ON=false;
 const API_URL='https://script.google.com/macros/s/AKfycbx1y69CdscRghfNsUlhMP2vVJDxUSYLOcuCj62hHjHABZU-Bzp2kv_WeaCG-s8Lf249/exec';
 const REFRESH_S=30;
 const MOCK=[
@@ -1101,6 +1104,7 @@ let confirmOut=false;
 /* chamados */
 function loadCalls(){
   if(!A.user)return;
+  if(uP()==='e'&&A.tab&&!ENF_ON){CALLS=[];loadMsg='';renderHome();return}
   if(!API_URL){CALLS=uP()==='e'?MOCK.filter(c=>String(c.equipe).toUpperCase()===A.user.equipe):mergeExtra(MOCK.filter(c=>ncrm(c.crm)===A.user.crm));loadMsg='';markNew();renderHome();return}
   $('h_ref').disabled=true;
   fetch(API_URL+'?action=list&'+auth())
@@ -1135,7 +1139,7 @@ function alertNew(n){
    Só toca com o app aberto na tela; o navegador libera o som depois do primeiro toque na página. */
 let sirOn=false,sirT=null,wakeL=null;
 function pendentes(){
-  if(!A||!A.user||uP()!=='e'||activeDraft())return [];
+  if(!ENF_ON||!A||!A.user||uP()!=='e'||activeDraft())return [];
   return openList().filter(c=>{const d=A.drafts[dk(c.ficha)];return !(d&&d.ms&&(d.ms.conf||d.ms.ini))&&!(c.ops&&(c.ops.conf||c.ops.ini))});
 }
 function sirenCheck(){const p=pendentes();if(p.length)sirenStart(p);else sirenStop()}
@@ -1463,7 +1467,7 @@ const enfIdle=()=>!!(A.enf&&A.enf.last&&Date.now()-A.enf.last>HORA);
 /* área que exige a profissional identificada: só o relatório (lista, missão, aceite e status operacionais são livres) */
 const enfArea=()=>A.view==='ficha'&&!!S&&S.perfil==='e'&&PROT_E.includes(sk());
 function enfBloquear(){if(A.view==='elog')return;A.elPrev={view:A.view,hv:A.hv,ev:A.ev};A.view='elog';A.elMode='lock';$('el_p').value='';$('el_msg').textContent='';persist();show();window.scrollTo(0,0);setTimeout(()=>$('el_p').focus(),60)}
-function enfIrMenu(){unlockAudio();const e=enfSessao();if(!e){enfMenu();return}if(enfIdle()){A.elPrev={view:'enfhub',hv:A.hv,ev:'hub'};A.view='elog';A.elMode='lock';$('el_p').value='';$('el_msg').textContent='';persist();show();return}e.last=Date.now();enfMenu()}
+function enfIrMenu(){if(!ENF_ON){toast('Relatório de Enfermagem: em breve.');return}unlockAudio();const e=enfSessao();if(!e){enfMenu();return}if(enfIdle()){A.elPrev={view:'enfhub',hv:A.hv,ev:'hub'};A.view='elog';A.elMode='lock';$('el_p').value='';$('el_msg').textContent='';persist();show();return}e.last=Date.now();enfMenu()}
 function pendHtml(){
   const d=pendEnf();if(!d)return transfHtml();
   return '<div class="pend" role="alert"><div style="flex:1 1 240px"><b>⚠ Ficha Nº '+esc(d.ficha)+' pendente de finalização</b><span>'+esc(d.enf||'')+(d.coren?' · COREN '+esc(d.coren):'')+'. Finalize o relatório de enfermagem e envie a ficha antes de iniciar outro atendimento, trocar de profissional ou sair.</span></div><button type="button" data-open="'+esc(d.ficha)+'">Continuar ficha</button></div>';
@@ -1520,10 +1524,11 @@ function renderCapa(){
   $('amb').innerHTML=ambSvg(A.user.equipe);
   $('capa_tab').textContent=A.user.tablet||'';
   $('capa_n').textContent=n?String(n):'';$('esc_n').textContent=n?String(n):'';
+  $('esc_e').classList.toggle('off',!ENF_ON);$('esc_es').textContent=ENF_ON?'Relatório de Enfermagem':'Em breve';
   $('capa_btn').style.display=A.cs?'none':'';$('capa_med').style.display=A.cs?'none':'';$('capa_esc').style.display=A.cs?'':'none';
   $('capa_btn').setAttribute('aria-label','Acessar Relatórios'+(n?', '+n+' em aberto':''));
   $('capa_msg').innerHTML=(loadMsg?'<div class="ebar">'+esc(loadMsg)+'</div>':'')+filaHtml()+pendHtml()+(enfSessao()?'<p class="capa-enf">Enfermagem: '+esc(A.enf.nome)+' · desde '+new Date(A.enf.desde).toTimeString().slice(0,5)+'</p>':'');
-  const se=$('esc_e').querySelector('span');if(se)se.textContent=A.enf?A.enf.nome:'Relatório de Enfermagem';
+  const se=$('esc_e').querySelector('span');if(se)se.textContent=!ENF_ON?'Em breve':A.enf?A.enf.nome:'Relatório de Enfermagem';
 }
 function renderHome(){
   if(A.view!=='home')return;
