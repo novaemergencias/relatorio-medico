@@ -502,7 +502,7 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
   <!-- Condutor/Soc -->
   <section id="cond">
     <div id="cd_login" class="cd-form">
-      <p class="sn" id="cl_tx" style="margin:0 0 16px">Entre com o seu CPF e a sua senha. No primeiro acesso, a senha é o próprio CPF.</p>
+      <p class="sn" id="cl_tx" style="margin:0 0 16px">Entre com o seu CPF e a sua senha. No primeiro acesso, a senha são os 4 primeiros dígitos do CPF.</p>
       <label class="f"><span>CPF</span><input id="cl_c" inputmode="numeric" data-num="1" autocomplete="off" placeholder="somente números" maxlength="14"></label>
       <label class="f"><span>Senha</span><input id="cl_p" type="password" inputmode="numeric" autocomplete="one-time-code"></label>
       <button class="btn pri" id="cl_btn" type="button" style="width:100%">Entrar</button>
@@ -578,7 +578,7 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
   <!-- Gestor (frota) -->
   <section id="gest">
     <div id="g_login" class="cd-form">
-      <p class="sn" style="margin:0 0 16px">Acesso dos gestores: CPF e senha. No primeiro acesso, a senha é o próprio CPF.</p>
+      <p class="sn" style="margin:0 0 16px">Acesso dos gestores: CPF e senha. No primeiro acesso, a senha são os 4 primeiros dígitos do CPF.</p>
       <label class="f"><span>CPF</span><input id="gl_c" inputmode="numeric" data-num="1" autocomplete="off" maxlength="14" placeholder="somente números"></label>
       <label class="f"><span>Senha</span><input id="gl_p" type="password" inputmode="numeric" autocomplete="one-time-code"></label>
       <button class="btn pri" id="gl_btn" type="button" style="width:100%">Entrar</button>
@@ -1383,7 +1383,7 @@ function condEntrar(){
     if(trocar){CPEND={cpf:c,pin,nome,turno};A.cv='senha';$('cs_n1').value=$('cs_n2').value='';$('cs_msg').textContent='';persist();show();setTimeout(()=>$('cs_n1').focus(),60);return}
     condNova(c,nome,turno,J)};
   let J=null;
-  if(!API_URL){ok('CONDUTOR CPF '+c,pin===c,null);return}
+  if(!API_URL){ok('CONDUTOR CPF '+c,pin===c.slice(0,4),null);return}
   btn.disabled=true;msg.textContent='Conferindo…';
   fetch(API_URL+'?perfil=c&action=condlogin&token='+encodeURIComponent(A.user.token)+'&cpf='+encodeURIComponent(c)+'&pin='+encodeURIComponent(pin))
     .then(r=>r.json()).then(j=>{
@@ -1395,7 +1395,7 @@ function condSenha(){
   const n1=$('cs_n1').value.trim(),n2=$('cs_n2').value.trim(),msg=$('cs_msg'),btn=$('cs_btn');
   if(!CPEND){A.cv='login';show();return}
   if(!/^\d{4,8}$/.test(n1)){msg.textContent='A senha deve ter de 4 a 8 números.';return}
-  if(n1===CPEND.cpf){msg.textContent='A nova senha não pode ser igual ao CPF.';return}
+  if(n1===CPEND.cpf.slice(0,4)){msg.textContent='A nova senha não pode ser igual aos 4 primeiros dígitos do CPF.';return}
   if(n1!==n2){msg.textContent='As duas senhas não conferem.';return}
   const P0=CPEND;
   if(!API_URL){condNova(P0.cpf,P0.nome,P0.turno);return}
@@ -1534,7 +1534,7 @@ function gestEntrar(){
   const ok=(nome,trocar)=>{$('gl_c').value='';$('gl_p').value='';msg.textContent='';
     if(trocar){GPEND={cpf:c,pin,nome};A.gv='senha';$('gs_n1').value=$('gs_n2').value='';$('gs_msg').textContent='';persist();show();setTimeout(()=>$('gs_n1').focus(),60);return}
     gestNova(c,nome,pin)};
-  if(!API_URL){ok('GESTOR CPF '+c,pin===c);return}
+  if(!API_URL){ok('GESTOR CPF '+c,pin===c.slice(0,4));return}
   btn.disabled=true;msg.textContent='Conferindo…';
   gestGet('gestlogin',c,pin).then(j=>{
     if(!j.ok){msg.textContent=j.error==='Acesso negado'?'CPF ou senha incorretos, ou gestor não cadastrado/inativo. Após 5 tentativas erradas, o acesso fica bloqueado por 15 minutos.':j.error==='Ação desconhecida'?'O servidor ainda não foi atualizado para o acesso do gestor.':(j.error||'Erro');return}
@@ -1545,7 +1545,7 @@ function gestSenha(){
   const n1=$('gs_n1').value.trim(),n2=$('gs_n2').value.trim(),msg=$('gs_msg'),btn=$('gs_btn');
   if(!GPEND){A.gv='login';show();return}
   if(!/^\d{4,8}$/.test(n1)){msg.textContent='A senha deve ter de 4 a 8 números.';return}
-  if(n1===GPEND.cpf){msg.textContent='A nova senha não pode ser igual ao CPF.';return}
+  if(n1===GPEND.cpf.slice(0,4)){msg.textContent='A nova senha não pode ser igual aos 4 primeiros dígitos do CPF.';return}
   if(n1!==n2){msg.textContent='As duas senhas não conferem.';return}
   const P0=GPEND;
   if(!API_URL){gestNova(P0.cpf,P0.nome,n1);return}
