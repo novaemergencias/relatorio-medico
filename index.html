@@ -331,6 +331,24 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
 .steth{width:40px;height:40px;flex:none;fill:none;stroke:#fff;stroke-width:2.3;stroke-linecap:round}
 .steth circle{fill:#fff;stroke:none}.steth circle:last-child{fill:#fff}
 #cond{display:none}#cond.on{display:block}
+#gest{display:none}#gest.on{display:block}
+.prazo{border-radius:12px;padding:12px 14px;margin:0 0 14px;font-weight:800;background:var(--ambS);color:var(--amb)}
+.prazo.lt{background:var(--redS);color:var(--red)}
+.g-sum{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.g-sum span{border-radius:99px;padding:6px 14px;font-weight:800;font-size:15px;background:var(--soft)}
+.g-sum .r{background:var(--redS);color:var(--red)}.g-sum .o{background:var(--ambS);color:var(--amb)}.g-sum .y{background:#fff8d6;color:#7a6200}
+.g-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.g-tabs button{border:1.5px solid var(--line);background:var(--bg);border-radius:99px;padding:8px 14px;font-weight:700;cursor:pointer}
+.g-tabs button.sel{background:var(--navy);border-color:var(--navy);color:#fff}
+.g-al{border:1.5px solid var(--line);border-left:7px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:var(--bg)}
+.g-al.r{border-left-color:var(--red)}.g-al.o{border-left-color:#ef8a00}.g-al.y{border-left-color:#e0b400}
+.g-al.ci{opacity:.62}
+.g-al b{display:block;font-size:16px}.g-al .d{font-size:14px;margin-top:2px}.g-al .q{font-size:12px;color:var(--mute);margin-top:4px}
+.g-al .ac{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.g-al .ac .btn{min-height:40px;padding:6px 14px}
+.g-al .ob{display:none;margin-top:8px}.g-al.ob-on .ob{display:block}
+.g-row{border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px}
+.g-row .k{font-size:13px;color:var(--mute)}
+.g-mini{font-size:13px;color:var(--mute)}
 #ehub{display:none}#ehub.on{display:block}
 .cd-card{position:relative}
 .cd-card i{position:absolute;top:-12px;right:-8px;font-style:normal;min-width:32px;height:32px;padding:0 9px;border-radius:99px;background:var(--or);color:#fff;font-weight:800;display:grid;place-items:center;box-shadow:0 0 0 3px var(--bg)}
@@ -352,7 +370,7 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
 .cd-ro{min-height:48px;display:flex;align-items:center;padding:0 12px;border:1.5px dashed var(--line);border-radius:10px;color:var(--mute);font-weight:700}
 .cd-yn{display:flex;gap:8px}.cd-yn button{flex:1;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-weight:800;cursor:pointer;color:var(--ink)}
 .cd-yn button.sel{background:var(--or);border-color:var(--or);color:#fff}
-.cd-yn button{padding:8px 10px;line-height:1.2}.cd-yn button.sel.bad{background:var(--red);border-color:var(--red)}
+.cd-yn button{padding:8px 10px;line-height:1.2}.cd-card.off{opacity:.45}.cd-yn button.sel.bad{background:var(--red);border-color:var(--red)}
 .cd-form .f>.lb{display:block;font-size:14px;font-weight:600;margin-bottom:5px}.cd-form em{color:var(--or);font-style:normal}
 .cd-hub.c3{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:760px){.cd-hub.c3{grid-template-columns:1fr}}
 .cd-msg{min-height:20px;margin:4px 0 10px;font-weight:700;color:var(--red)}
@@ -454,6 +472,7 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
     </div>
     </div>
     <p class="lmsg" id="l_msg" role="alert"></p>
+    <button class="btn" id="l_gest" type="button" style="width:100%;margin-top:18px">👔 Acesso do Gestor</button>
   </section>
 
   <!-- Enfermagem: confirmação de acesso no tablet da equipe -->
@@ -502,14 +521,17 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
         <button type="button" class="cd-card" id="cd_bab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16"/><path d="M3 21h12"/><path d="M7 7h4"/><path d="M14 10h2a2 2 0 0 1 2 2v4a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg><b>Controle de Abastecimento</b><span>Data, VTR, valor e litros</span></button>
         <button type="button" class="cd-card" id="cd_bos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg><b>Solicitação de Manutenção (OS)</b><span>Abrir uma OS de manutenção da VTR</span></button>
       </div>
+      <div id="cd_prazo"></div>
       <div id="cd_hmsg"></div>
       <button class="btn" id="cd_tr" type="button" style="width:100%;max-width:640px;margin-top:8px">Trocar condutor</button>
     </div>
     <div id="cd_ck" class="cd-form">
+      <div id="ck_prazo"></div>
       <div id="ck_ok"></div>
       <div class="cd-g">
         <label class="f"><span>VTR <em>*</em></span><select id="ck_vtr" data-cd="ck.vtr"></select></label>
         <label class="f"><span>1. KM Atual <em>*</em></span><input id="ck_km" inputmode="numeric" data-cd="ck.km" data-num="1" autocomplete="off"></label>
+        <label class="f full"><span>KM da próxima troca de óleo (etiqueta) <em>*</em></span><input id="ck_kmOleo" inputmode="numeric" data-cd="ck.kmOleo" data-num="1" autocomplete="off"><small class="g-mini" id="ck_kmOleo_h">Vem do último checklist desta VTR. Corrija se o óleo foi trocado.</small></label>
       </div>
       <div class="f"><span class="lb">2. Nível do Óleo do Motor <em>*</em></span><div class="cd-yn" data-ck="oleo"><button type="button" data-v="OK">OK</button><button type="button" data-v="Nível Abaixo do Normal">Nível Abaixo do Normal</button></div></div>
       <div class="f"><span class="lb">3. Nível de Água <em>*</em></span><div class="cd-yn" data-ck="agua"><button type="button" data-v="OK">OK</button><button type="button" data-v="Nível Abaixo do Normal">Nível Abaixo do Normal</button></div></div>
@@ -528,6 +550,7 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
         <label class="f"><span>Data do Abastecimento <em>*</em></span><input id="ab_dt" type="date" data-cd="ab.dt"></label>
         <label class="f"><span>Nome Socorrista <em>*</em></span><input id="ab_nome" data-cd="ab.nome" autocomplete="off"></label>
         <label class="f"><span>VTR <em>*</em></span><select id="ab_vtr" data-cd="ab.vtr"></select></label>
+        <label class="f"><span>KM no abastecimento <em>*</em></span><input id="ab_km" inputmode="numeric" data-cd="ab.km" data-num="1" autocomplete="off"></label>
         <label class="f"><span>Valor (R$) <em>*</em></span><input id="ab_val" inputmode="decimal" data-cd="ab.val" autocomplete="off" placeholder="0,00"></label>
         <label class="f"><span>Qtd Litros <em>*</em></span><input id="ab_lt" inputmode="decimal" data-cd="ab.lt" autocomplete="off" placeholder="0,00"></label>
         <label class="f full"><span>Observações</span><textarea id="ab_obs" rows="3" data-cd="ab.obs"></textarea></label>
@@ -552,6 +575,29 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
       <p class="cd-last" id="os_last"></p>
     </div>
   </section>
+  <!-- Gestor (frota) -->
+  <section id="gest">
+    <div id="g_login" class="cd-form">
+      <p class="sn" style="margin:0 0 16px">Acesso dos gestores: CPF e senha. No primeiro acesso, a senha é o próprio CPF.</p>
+      <label class="f"><span>CPF</span><input id="gl_c" inputmode="numeric" data-num="1" autocomplete="off" maxlength="14" placeholder="somente números"></label>
+      <label class="f"><span>Senha</span><input id="gl_p" type="password" inputmode="numeric" autocomplete="one-time-code"></label>
+      <button class="btn pri" id="gl_btn" type="button" style="width:100%">Entrar</button>
+      <p class="lmsg" id="gl_msg" role="alert"></p>
+    </div>
+    <div id="g_senha" class="cd-form">
+      <p class="sn" style="margin:0 0 16px">Primeiro acesso: crie a sua senha pessoal, de 4 a 8 números e diferente do CPF.</p>
+      <label class="f"><span>Nova senha</span><input id="gs_n1" type="password" inputmode="numeric" data-num="1" autocomplete="one-time-code"></label>
+      <label class="f"><span>Repita a nova senha</span><input id="gs_n2" type="password" inputmode="numeric" data-num="1" autocomplete="one-time-code"></label>
+      <button class="btn pri" id="gs_btn" type="button" style="width:100%">Salvar senha e entrar</button>
+      <p class="lmsg" id="gs_msg" role="alert"></p>
+    </div>
+    <div id="g_painel">
+      <div class="g-sum" id="g_sum"></div>
+      <div class="g-tabs" id="g_tabs"></div>
+      <div id="g_body"></div>
+      <p class="g-mini" id="g_at" style="margin-top:12px"></p>
+    </div>
+  </section>
 
   <!-- primeiro acesso -->
   <section class="login" id="senha">
@@ -573,6 +619,7 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
       <div class="capa-esc" id="capa_esc" style="display:none">
         <button type="button" class="esc" id="esc_e"><b>Enfermagem</b><span id="esc_es">Relatório de Enfermagem</span><i id="esc_n"></i></button>
         <button type="button" class="esc" id="esc_c"><b>Condutor/Soc</b><span>Operacional e Frota</span></button>
+        <button type="button" class="esc" id="esc_g" style="grid-column:1/-1;min-height:70px"><b style="font-size:19px">Gestor</b><span>Alertas da frota</span></button>
         <button type="button" class="btn ghost sm" id="esc_x" style="grid-column:1/-1">Cancelar</button>
       </div>
       <div id="capa_msg" class="capa-msg"></div>
@@ -947,7 +994,7 @@ const start=d=>{
   try{moverTransf()}catch(e){}
   A.hv='capa';A.cs=0;
   if(mdExpirada())mdEncerrar(false);
-  if(!A.user)A.view='login';
+  if(!A.user&&A.view!=='gestor')A.view='login';
   else if(A.view==='senha'){}
   else if(A.view==='ficha'&&A.cur&&A.drafts[A.cur])S=norm(A.drafts[A.cur]);
   else{A.view='home';A.cur=null}
@@ -976,7 +1023,7 @@ function migrar(){
 /* login */
 function renderLogin(){
   if(A.tab)A.lp='m';
-  $('l_back').style.display=A.tab?'':'none';$('l_pfw').style.display=A.tab?'none':'';
+  $('l_back').style.display=A.tab?'':'none';$('l_gest').style.display=A.tab?'none':'';$('l_pfw').style.display=A.tab?'none':'';
   const lp=A.lp||'m',d=PERFIS[lp].doc;
   $('l_pf').innerHTML=Object.entries(PERFIS).map(([k,p])=>'<button type="button" data-lp="'+k+'" class="'+(k===lp?'sel':'')+'" aria-pressed="'+(k===lp)+'">'+p.n+'<small>'+(k==='e'?'Tablet da equipe':p.sub+' + senha')+'</small></button>').join('');
   $('l_lb').textContent=d;
@@ -1089,6 +1136,7 @@ function saveSenha(){
 }
 function logout(){
   const b=$('hout'),t=$('houtt');
+  if(A.view==='gestor'){gestSair();return}
   if(A.tab&&uP()==='e'&&A.view!=='condutor'&&pendEnf()){pendAviso();return}
   if(A.tab&&uP()==='e'&&A.view!=='condutor'&&transfPend()){toast('Ficha Nº '+transfPend().ficha+' transferida: conclua o Relatório de transferência antes de sair.');return}
   if(!confirmOut){confirmOut=true;b.classList.add('warn');t.textContent='Confirmar';toast('Toque de novo em Sair para confirmar.'+(Object.keys(A.drafts).length?' As fichas em andamento ficam salvas.':''));setTimeout(()=>{confirmOut=false;b.classList.remove('warn');t.textContent='Sair'},4000);return}
@@ -1165,8 +1213,8 @@ async function manterTela(){
 /* ===== Ditado: botão de microfone nos campos de texto (reconhecimento de voz do navegador) ===== */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const MIC_IDS=['hist','exame','evol','quais','hist_e','anot','ic_t',
-  /* Condutor/Soc: todos os campos digitáveis */ 'ck_km','ck_pneus','ck_obs','ab_nome','ab_val','ab_lt','ab_obs','os_cond','os_km','os_serv'];
-const MIC_NUM=['ck_km','os_km'],MIC_DEC=['ab_val','ab_lt'],MIC_REP=['ab_nome','os_cond'];
+  /* Condutor/Soc: todos os campos digitáveis */ 'ck_km','ck_kmOleo','ck_pneus','ck_obs','ab_nome','ab_km','ab_val','ab_lt','ab_obs','os_cond','os_km','os_serv'];
+const MIC_NUM=['ck_km','ck_kmOleo','ab_km','os_km'],MIC_DEC=['ab_val','ab_lt'],MIC_REP=['ab_nome','os_cond'];
 let rec=null,recId='';
 function micSetup(){
   if(!SR)return;
@@ -1310,22 +1358,37 @@ function condAbrir(){A.view='condutor';A.cs=0;cdD();A.cv=condSessao()?'hub':'log
 function condInfo(){
   if(!API_URL||!A.user||!A.user.token)return;
   fetch(API_URL+'?perfil=c&action=info&token='+encodeURIComponent(A.user.token)).then(r=>r.json()).then(j=>{
-    if(!j.ok)return;const d=cdD();d.carros=j.carros||[];d.vtrEq=String(j.vtr||'').toUpperCase();persist();if(A.view==='condutor'){renderCond();head()}
+    if(!j.ok)return;const d=cdD();d.carros=j.carros||[];d.vtrEq=String(j.vtr||'').toUpperCase();if(j.ult)d.ult=j.ult;persist();if(A.view==='condutor'){renderCond();head()}
   }).catch(()=>{});
 }
-function condNova(cpf,nome,turno){const t=Date.now();A.cond={cpf,nome:String(nome||'').toUpperCase(),desde:t,exp:turnoExp(turno||null,t)};A.cv='hub';CPEND=null;persist();show();window.scrollTo(0,0)}
+/* j (servidor): ck = checklist já feito nesta assunção; faltaMin = minutos que restam do prazo; ult = último checklist de cada VTR */
+function condNova(cpf,nome,turno,j){
+  j=j||{ck:false,faltaMin:15};const t=Date.now();
+  A.cond={cpf,nome:String(nome||'').toUpperCase(),desde:t,exp:turnoExp(turno||null,t),ck:!!j.ck,prazo:t+(Number(j.faltaMin)||0)*60000};
+  if(j.ult)cdD().ult=j.ult;CPEND=null;
+  if(A.cond.ck){A.cv='hub';persist();show();window.scrollTo(0,0)}else{condForm('ck');toast('Checklist obrigatório ao assumir a VTR.')}
+}
+/* faixa do prazo do checklist (15 min depois de assumir) */
+function condPrazoHtml(){
+  const c=A.cond;if(!c||c.ck||!c.prazo)return '';
+  const m=Math.ceil((c.prazo-Date.now())/60000);
+  return m>0?'<div class="prazo">⏱ Checklist obrigatório: faltam '+m+' min</div>':'<div class="prazo lt">⚠ Checklist atrasado: o gestor já está vendo esta pendência. Faça agora.</div>';
+}
+/* KM da próxima troca de óleo: vem do último checklist da VTR (o condutor corrige se o óleo foi trocado) */
+function ckOleoAuto(){const d=cdD(),u=(d.ult||{})[String(d.ck.vtr||'').toUpperCase()]||{};if(d.ck._auto!==false){d.ck.kmOleo=u.kmOleo||'';d.ck._auto=true}return u}
 function condEntrar(){
   const c=soNum($('cl_c').value),pin=$('cl_p').value.trim(),msg=$('cl_msg'),btn=$('cl_btn');
   if(c.length!==11||!pin){msg.textContent='Informe o CPF (11 números) e a senha.';return}
   const ok=(nome,trocar,turno)=>{$('cl_c').value='';$('cl_p').value='';msg.textContent='';
     if(trocar){CPEND={cpf:c,pin,nome,turno};A.cv='senha';$('cs_n1').value=$('cs_n2').value='';$('cs_msg').textContent='';persist();show();setTimeout(()=>$('cs_n1').focus(),60);return}
-    condNova(c,nome,turno)};
+    condNova(c,nome,turno,J)};
+  let J=null;
   if(!API_URL){ok('CONDUTOR CPF '+c,pin===c,null);return}
   btn.disabled=true;msg.textContent='Conferindo…';
   fetch(API_URL+'?perfil=c&action=condlogin&token='+encodeURIComponent(A.user.token)+'&cpf='+encodeURIComponent(c)+'&pin='+encodeURIComponent(pin))
     .then(r=>r.json()).then(j=>{
       if(!j.ok){msg.textContent=j.error==='Acesso negado'?'CPF ou senha incorretos, ou condutor inativo. Após 5 tentativas erradas, o acesso fica bloqueado por 15 minutos.':j.error==='Ação desconhecida'?'O servidor ainda não foi atualizado para o login do condutor.':j.error==='Tablet desvinculado'?'Este tablet foi desvinculado. Fale com o administrador.':(j.error||'Erro');return}
-      ok(j.cond&&j.cond.nome,j.trocarSenha,j.turno);
+      J=j;ok(j.cond&&j.cond.nome,j.trocarSenha,j.turno);
     }).catch(()=>{msg.textContent='Sem conexão. Tente de novo quando houver sinal.'}).finally(()=>{btn.disabled=false});
 }
 function condSenha(){
@@ -1338,12 +1401,13 @@ function condSenha(){
   if(!API_URL){condNova(P0.cpf,P0.nome,P0.turno);return}
   btn.disabled=true;msg.textContent='Salvando…';
   fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({perfil:'c',action:'condsenha',token:A.user.token,cpf:P0.cpf,pin:P0.pin,nova:n1})})
-    .then(r=>r.json()).then(j=>{if(j.ok){$('cs_n1').value=$('cs_n2').value='';msg.textContent='';condNova(P0.cpf,P0.nome,P0.turno)}else msg.textContent=j.error==='Acesso negado'?'Acesso negado. Entre de novo.':j.error})
+    .then(r=>r.json()).then(j=>{if(j.ok){$('cs_n1').value=$('cs_n2').value='';msg.textContent='';condNova(P0.cpf,P0.nome,P0.turno,j)}else msg.textContent=j.error==='Acesso negado'?'Acesso negado. Entre de novo.':j.error})
     .catch(()=>{msg.textContent='Sem conexão. Tente de novo quando houver sinal.'}).finally(()=>{btn.disabled=false});
 }
 function condForm(v){
   const d=cdD(),c=A.cond||{},vt=d.vtrEq||'';A.cv=v;
-  if(v==='ck'){d.okCk='';if(!d.ck.vtr)d.ck.vtr=vt}
+  if(v==='ck'){d.okCk='';if(!d.ck.vtr)d.ck.vtr=vt;if(!d.ck.kmOleo)d.ck._auto=true;ckOleoAuto()}
+  if(v==='ab'&&A.cond&&!A.cond.ck){toast('Faça primeiro o Checklist Diário desta VTR.');v='ck';A.cv='ck';d.okCk='';if(!d.ck.vtr)d.ck.vtr=vt;ckOleoAuto()}
   if(v==='ab'){d.okAb='';if(!d.ab.dt)d.ab.dt=dHoje();if(!d.ab.vtr)d.ab.vtr=vt;if(!d.ab.nome)d.ab.nome=c.nome||''}
   if(v==='os'){d.okOs='';if(!d.os.dt||d.os.dt.length>10)d.os.dt=dHoje();if(!d.os.vtr)d.os.vtr=vt;if(!d.os.cond)d.os.cond=c.nome||''}
   persist();show();window.scrollTo(0,0);
@@ -1360,20 +1424,24 @@ function renderCond(){
   if(v!=='login'&&v!=='senha'&&!condSessao()){v=A.cv='login'}
   ['login','senha','hub','ck','ab','os'].forEach(k=>{$('cd_'+k).style.display=v===k?'':'none'});
   if(v==='hub'){
-    const k=ckFeito();
-    $('cd_ckst').textContent=k?'✓ Feito hoje às '+k.hora+' · '+k.vtr+' · KM '+k.km:'KM, níveis, etiqueta de óleo e pneus';
-    $('cd_hmsg').innerHTML=(A.cond?'<p class="capa-enf">Condutor: '+esc(A.cond.nome)+' · desde '+new Date(A.cond.desde).toTimeString().slice(0,5)+'</p>':'')+(k?'':'<div class="qbar">Checklist diário ainda não enviado hoje.</div>');
+    const k=ckFeito(),ok=A.cond&&A.cond.ck;
+    $('cd_ckst').textContent=ok&&k?'✓ Feito às '+k.hora+' · '+k.vtr+' · KM '+k.km:ok?'✓ Feito neste plantão':'Obrigatório ao assumir a VTR';
+    $('cd_prazo').innerHTML=condPrazoHtml();
+    $('cd_bab').classList.toggle('off',!ok);
+    $('cd_hmsg').innerHTML=A.cond?'<p class="capa-enf">Condutor: '+esc(A.cond.nome)+' · desde '+new Date(A.cond.desde).toTimeString().slice(0,5)+'</p>':'';
     return;
   }
   const put=(f,ks)=>ks.forEach(k=>{const el=$(f+'_'+k);if(el&&document.activeElement!==el)el.value=d[f][k]||''});
   if(v==='ck'){
-    vtrOpts($('ck_vtr'),d.ck.vtr||'');put('ck',['km','pneus','obs']);
+    vtrOpts($('ck_vtr'),d.ck.vtr||'');const u=ckOleoAuto();put('ck',['km','kmOleo','pneus','obs']);
+    $('ck_km').placeholder=u.km?'último: '+u.km:'';$('ck_prazo').innerHTML=condPrazoHtml();
+    $('ck_kmOleo_h').textContent=d.ck.etiq==='Sem Etiqueta'?'Sem etiqueta: campo opcional.':u.kmOleo?'Vem do último checklist desta VTR ('+u.kmOleo+'). Corrija se o óleo foi trocado.':'Primeiro checklist desta VTR: digite o KM da etiqueta.';
     document.querySelectorAll('#cd_ck [data-ck]').forEach(g=>g.querySelectorAll('button').forEach(b=>{const on=d.ck[g.dataset.ck]===b.dataset.v;b.classList.toggle('sel',on);b.classList.toggle('bad',on&&b.dataset.v!=='OK');b.setAttribute('aria-pressed',on)}));
     $('ck_ok').innerHTML=d.okCk?'<div class="cd-ok">'+d.okCk+'</div>':'';
     const k=ckFeito();$('ck_last').textContent=k?'Hoje: enviado às '+k.hora+' por '+k.nome+'.':'';
   }
   if(v==='ab'){
-    vtrOpts($('ab_vtr'),d.ab.vtr||'');put('ab',['dt','nome','val','lt','obs']);
+    vtrOpts($('ab_vtr'),d.ab.vtr||'');put('ab',['dt','nome','km','val','lt','obs']);
     $('ab_ok').innerHTML=d.okAb?'<div class="cd-ok">'+d.okAb+'</div>':'';
     $('ab_last').textContent=d.lastAb?'Último envio: '+d.lastAb:'';
   }
@@ -1388,6 +1456,8 @@ function condInput(el){
   const k=el.dataset.cd;if(!k)return;const [f,c]=k.split('.'),d=cdD();
   if(f==='ab'&&(c==='val'||c==='lt')){const v=el.value.replace(/[^\d,]/g,'').replace(/,(?=.*,)/g,'');if(v!==el.value)el.value=v}
   d[f][c]=el.value;
+  if(f==='ck'&&c==='kmOleo'){d.ck._auto=false;d.ck._conf=0}
+  if(f==='ck'&&c==='vtr'){ckOleoAuto();renderCond()}
   ['ck_msg','ab_msg','os_msg'].forEach(i=>$(i).textContent='');
   persist();
 }
@@ -1395,7 +1465,7 @@ function condPost(action,dados,btn,msg,ok){
   if(!API_URL){ok({ok:true,numero:(cdD().hist||[]).length+1});return}
   btn.disabled=true;msg.style.color='var(--mute)';msg.textContent='Enviando…';
   fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({perfil:'c',action,token:A.user.token,cond:{cpf:(A.cond||{}).cpf||'',nome:(A.cond||{}).nome||''},dados})})
-    .then(r=>r.json()).then(j=>{msg.style.color='';if(!j.ok){msg.textContent=j.error||'Erro ao enviar.';return}msg.textContent='';ok(j)})
+    .then(r=>r.json()).then(j=>{msg.style.color='';if(!j.ok){if(j.code==='oleoMenor')cdD().ck._conf=1;msg.textContent=j.error||'Erro ao enviar.';return}msg.textContent='';ok(j)})
     .catch(()=>{msg.style.color='';msg.textContent='Sem conexão. O formulário fica salvo neste tablet; envie de novo quando houver sinal.'})
     .finally(()=>{btn.disabled=false});
 }
@@ -1405,10 +1475,15 @@ function enviarCk(){
   if(!o.km){m.textContent='Informe o KM atual.';return}
   const fl={oleo:'Nível do Óleo do Motor',agua:'Nível de Água',freio:'Nível de Óleo de Freio',etiq:'Óleo - Etiqueta Interna'};
   for(const k in fl)if(!o[k]){m.textContent='Responda: '+fl[k]+'.';return}
-  condPost('chk',Object.assign({placa:placaDe(o.vtr)},o),$('ck_env'),m,j=>{
+  if(!o.kmOleo&&o.etiq!=='Sem Etiqueta'){m.textContent='Informe o KM da próxima troca de óleo (etiqueta).';return}
+  const u=(d.ult||{})[String(o.vtr).toUpperCase()]||{};
+  if(u.km&&+o.km<+u.km){m.textContent='KM atual menor que o do último checklist desta VTR ('+u.km+'). Confira o painel.';return}
+  const env=Object.assign({placa:placaDe(o.vtr),confOleo:o._conf?1:0},o);delete env._auto;delete env._conf;
+  condPost('chk',env,$('ck_env'),m,j=>{
     const h=new Date().toTimeString().slice(0,5);d.ckDia={data:dHoje(),hora:h,vtr:o.vtr,km:o.km,nome:(A.cond||{}).nome||''};
+    if(A.cond)A.cond.ck=true;(d.ult=d.ult||{})[String(o.vtr).toUpperCase()]={km:o.km,kmOleo:o.kmOleo||u.kmOleo||'',em:h};
     const al=['oleo','agua','freio','etiq'].filter(k=>o[k]!=='OK').map(k=>fl[k]+': '+o[k]);
-    d.okCk='<b>Checklist diário enviado.</b><br>'+esc(o.vtr)+' · KM '+esc(o.km)+(al.length?'<br><span style="color:var(--red)">'+al.map(esc).join('<br>')+'</span>':'');
+    d.okCk='<b>Checklist diário enviado.</b><br>'+esc(o.vtr)+' · KM '+esc(o.km)+(j.trocaOleo?'<br>Troca de óleo registrada: próxima em '+esc(o.kmOleo)+' km.':'')+(al.length?'<br><span style="color:var(--red)">'+al.map(esc).join('<br>')+'</span>':'');
     d.ck={vtr:o.vtr};persist();renderCond();window.scrollTo(0,0);
   });
 }
@@ -1418,10 +1493,11 @@ function enviarAb(){
   if(o.dt>dHoje()){m.textContent='A data do abastecimento não pode ser futura.';return}
   if(!String(o.nome||'').trim()){m.textContent='Informe o nome do socorrista.';return}
   if(!o.vtr){m.textContent='Selecione a VTR.';return}
+  if(!o.km){m.textContent='Informe o KM no abastecimento.';return}
   if(!(num(o.val)>0)){m.textContent='Informe o valor.';return}
   if(!(num(o.lt)>0)){m.textContent='Informe a quantidade de litros.';return}
   condPost('ab',Object.assign({placa:placaDe(o.vtr)},o),$('ab_env'),m,j=>{
-    d.lastAb=o.vtr+' · '+dBr(o.dt)+' · R$ '+o.val+' · '+o.lt+' L';
+    d.lastAb=o.vtr+' · '+dBr(o.dt)+' · KM '+o.km+' · R$ '+o.val+' · '+o.lt+' L';
     d.okAb='<b>Abastecimento registrado.</b><br>'+esc(d.lastAb);
     d.ab={vtr:o.vtr,nome:o.nome,dt:dHoje()};persist();renderCond();window.scrollTo(0,0);
   });
@@ -1441,6 +1517,131 @@ function enviarOs(){
   });
 }
 
+
+/* ===== Gestor (frota): CPF + senha (aba "Gestores"); painel de alertas, OS, frota/vencimentos e abastecimentos ===== */
+const GEST_SESS=12*3600*1000;
+let GPEND=null,GDATA=null;
+function gestSessao(){const g=A.gest;if(!g)return null;if(Date.now()>(g.exp||0)){A.gest=null;persist();return null}return g}
+function gestAbrir(){unlockAudio();if(A.view!=='gestor')A.gback={view:A.view,hv:A.hv};A.view='gestor';A.gv=gestSessao()?'painel':'login';A.gtab=A.gtab||'al';$('gl_msg').textContent='';persist();show();window.scrollTo(0,0);if(A.gv==='painel')gestCarregar();else setTimeout(()=>$('gl_c').focus(),60)}
+function gestVoltar(){const b=A.gback||{};A.view=b.view&&b.view!=='gestor'?b.view:(A.user?'home':'login');if(b.hv)A.hv=b.hv;persist();show();window.scrollTo(0,0)}
+function gestSair(){A.gest=null;GDATA=null;A.gseen={};gestVoltar();toast('Saída do gestor registrada.')}
+function gestGet(action,cpf,pin){return fetch(API_URL+'?perfil=c&action='+action+'&cpf='+encodeURIComponent(cpf)+'&pin='+encodeURIComponent(pin)).then(r=>r.json())}
+function gestSend(o){const g=A.gest||{};return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({perfil:'c',cpf:g.cpf,pin:g.pin},o))}).then(r=>r.json())}
+function gestNova(cpf,nome,pin){A.gest={cpf,nome:String(nome||'').toUpperCase(),pin,exp:Date.now()+GEST_SESS};A.gv='painel';GPEND=null;A.gseen={};persist();show();gestCarregar()}
+function gestEntrar(){
+  const c=soNum($('gl_c').value),pin=$('gl_p').value.trim(),msg=$('gl_msg'),btn=$('gl_btn');
+  if(c.length!==11||!pin){msg.textContent='Informe o CPF (11 números) e a senha.';return}
+  const ok=(nome,trocar)=>{$('gl_c').value='';$('gl_p').value='';msg.textContent='';
+    if(trocar){GPEND={cpf:c,pin,nome};A.gv='senha';$('gs_n1').value=$('gs_n2').value='';$('gs_msg').textContent='';persist();show();setTimeout(()=>$('gs_n1').focus(),60);return}
+    gestNova(c,nome,pin)};
+  if(!API_URL){ok('GESTOR CPF '+c,pin===c);return}
+  btn.disabled=true;msg.textContent='Conferindo…';
+  gestGet('gestlogin',c,pin).then(j=>{
+    if(!j.ok){msg.textContent=j.error==='Acesso negado'?'CPF ou senha incorretos, ou gestor não cadastrado/inativo. Após 5 tentativas erradas, o acesso fica bloqueado por 15 minutos.':j.error==='Ação desconhecida'?'O servidor ainda não foi atualizado para o acesso do gestor.':(j.error||'Erro');return}
+    ok(j.gest&&j.gest.nome,j.trocarSenha);
+  }).catch(()=>{msg.textContent='Sem conexão. Tente de novo quando houver sinal.'}).finally(()=>{btn.disabled=false});
+}
+function gestSenha(){
+  const n1=$('gs_n1').value.trim(),n2=$('gs_n2').value.trim(),msg=$('gs_msg'),btn=$('gs_btn');
+  if(!GPEND){A.gv='login';show();return}
+  if(!/^\d{4,8}$/.test(n1)){msg.textContent='A senha deve ter de 4 a 8 números.';return}
+  if(n1===GPEND.cpf){msg.textContent='A nova senha não pode ser igual ao CPF.';return}
+  if(n1!==n2){msg.textContent='As duas senhas não conferem.';return}
+  const P0=GPEND;
+  if(!API_URL){gestNova(P0.cpf,P0.nome,n1);return}
+  btn.disabled=true;msg.textContent='Salvando…';
+  fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({perfil:'c',action:'gestsenha',cpf:P0.cpf,pin:P0.pin,nova:n1})})
+    .then(r=>r.json()).then(j=>{if(j.ok){$('gs_n1').value=$('gs_n2').value='';msg.textContent='';gestNova(P0.cpf,P0.nome,n1)}else msg.textContent=j.error==='Acesso negado'?'Acesso negado. Entre de novo.':j.error})
+    .catch(()=>{msg.textContent='Sem conexão. Tente de novo quando houver sinal.'}).finally(()=>{btn.disabled=false});
+}
+const GMOCK=()=>({ok:true,agora:new Date().toLocaleString('pt-BR').slice(0,16).replace(',',''),alertas:[
+  {id:'ck:2',nivel:'r',tipo:'Checklist',titulo:'Checklist atrasado',det:'JOSÉ LIMA · VTR 02 · BAS1D · assumiu às 07:04 (há 32 min)',quando:'19/12/2026 07:04',vtr:'VTR 02'},
+  {id:'os:7',nivel:'r',tipo:'OS',titulo:'OS com baixa imediata · Nº 7',det:'VTR 04 · BARULHO NO FREIO · MARCOS',quando:'19/12/2026 06:40',vtr:'VTR 04'},
+  {id:'oleo:VTR 02:125000',nivel:'o',tipo:'Óleo',titulo:'Troca de óleo próxima',det:'VTR 02 · faltam 300 km (troca em 125000)',quando:'19/12/2026 07:30',vtr:'VTR 02'},
+  {id:'inc:5',nivel:'o',tipo:'Checklist',titulo:'Inconformidade no checklist',det:'VTR 02 · Água: Nível Abaixo do Normal · JOSÉ LIMA',quando:'19/12/2026 07:30',vtr:'VTR 02',estado:'Ciente',por:'CARLA',em:'19/12/2026 07:40'}],
+  os:[{num:'7',data:'19/12/2026',vtr:'VTR 04',km:'98000',cond:'MARCOS',serv:'BARULHO NO FREIO',baixa:true,status:'Aberta'}],
+  frota:[{vtr:'VTR 02',km:'124700',kmEm:'19/12/2026 07:30',kmOleo:'125000',faltam:300},{vtr:'VTR 04',km:'98000',kmEm:'18/12/2026 19:10',kmOleo:'105000',faltam:7000}],
+  venc:[{row:2,vtr:'VTR 02',item:'LICENCIAMENTO',data:'25/12/2026',km:'',dias:6,faltaKm:null}],
+  abast:[{data:'19/12/2026',vtr:'VTR 02',km:'124400',valor:'250,00',litros:'50,00',cons:'8,0',nome:'JOSÉ'}],
+  carros:['VTR 02','VTR 04'],historico:[]});
+function gestCarregar(silent){
+  const g=gestSessao();if(!g){if(A.view==='gestor'){A.gv='login';show()}return}
+  if(!API_URL){GDATA=GMOCK();gestNovos(GDATA);renderGest();head();return}
+  if(!silent)$('g_at').textContent='Atualizando…';
+  gestGet('gestpainel',g.cpf,g.pin).then(j=>{
+    if(!j.ok){if(j.error==='Acesso negado'){A.gest=null;A.gv='login';persist();show();toast('Sessão do gestor encerrada. Entre de novo.')}else $('g_at').textContent=j.error||'Erro';return}
+    gestNovos(j);GDATA=j;if(A.view==='gestor'){renderGest();head()}
+  }).catch(()=>{$('g_at').textContent='Sem conexão. Mostrando a última atualização.'});
+}
+/* alerta sonoro/vibração quando aparece um alerta vermelho novo (com o app aberto) */
+function gestNovos(j){
+  A.gseen=A.gseen||{};const first=!Object.keys(A.gseen).length;let n=0;
+  (j.alertas||[]).forEach(a=>{if(!A.gseen[a.id]){A.gseen[a.id]=1;if(!first&&a.nivel==='r'&&a.estado!=='Ciente')n++}});
+  const ks=Object.keys(A.gseen);if(ks.length>400)ks.slice(0,ks.length-400).forEach(k=>delete A.gseen[k]);
+  persist();
+  if(n){try{navigator.vibrate&&navigator.vibrate([400,150,400,150,400])}catch(e){}
+    try{if(actx){[0,0.3,0.6].forEach(t=>{const o=actx.createOscillator(),gg=actx.createGain();o.frequency.value=660;gg.gain.value=0.3;o.connect(gg);gg.connect(actx.destination);o.start(actx.currentTime+t);o.stop(actx.currentTime+t+0.22)})}}catch(e){}
+    toast(n>1?n+' novos alertas vermelhos da frota':'Novo alerta vermelho da frota');}
+}
+function renderGest(){
+  const v=A.gv||'login';['login','senha','painel'].forEach(k=>{$('g_'+k).style.display=v===k?'':'none'});
+  if(v!=='painel')return;
+  const D=GDATA;if(!D){$('g_body').innerHTML='<p class="sn">Carregando…</p>';return}
+  const al=D.alertas||[],c={r:0,o:0,y:0};al.forEach(a=>{if(a.estado!=='Ciente')c[a.nivel]++});
+  $('g_sum').innerHTML='<span class="r">🔴 '+c.r+'</span><span class="o">🟠 '+c.o+'</span><span class="y">🟡 '+c.y+'</span>';
+  const t=A.gtab||'al',tabs=[['al','Alertas ('+al.length+')'],['os','OS ('+(D.os||[]).length+')'],['frota','Frota'],['ab','Abastecimentos']];
+  $('g_tabs').innerHTML=tabs.map(([k,l])=>'<button type="button" data-gtab="'+k+'" class="'+(k===t?'sel':'')+'">'+l+'</button>').join('');
+  let h='';
+  if(t==='al'){
+    h=al.length?al.map(a=>'<div class="g-al '+a.nivel+(a.estado==='Ciente'?' ci':'')+'" data-gid="'+esc(a.id)+'"><b>'+esc(a.titulo)+'</b><div class="d">'+esc(a.det)+'</div><div class="q">'+esc(a.quando)+(a.estado?' · '+esc(a.estado)+' por '+esc(a.por||'')+' em '+esc(a.em||'')+(a.obsG?' — '+esc(a.obsG):''):'')+'</div>'+
+      '<div class="ac">'+(a.estado==='Ciente'?'':'<button type="button" class="btn" data-ga="Ciente">Ciente</button>')+(a.tipo==='OS'?'<button type="button" class="btn pri" data-gtab="os">Ver OS</button>':'<button type="button" class="btn pri" data-ga="Resolvido">Resolvido</button>')+'</div>'+
+      '<div class="ob"><label class="f"><span>Observação (opcional)</span><input data-gobs autocomplete="off"></label><button type="button" class="btn pri" data-gok="Resolvido" style="width:100%">Confirmar resolvido</button></div></div>').join('')
+      :'<div class="cd-ok">Nenhuma pendência. Frota em dia.</div>';
+  }
+  if(t==='os'){
+    const l=D.os||[];
+    h=l.length?l.map(o=>'<div class="g-al '+(o.baixa?'r':'y')+'" data-gos="'+esc(o.num)+'"><b>OS Nº '+esc(o.num)+' · '+esc(o.vtr)+(o.baixa?' · BAIXA IMEDIATA':'')+'</b><div class="d">'+esc(o.serv)+'</div><div class="q">'+esc(o.data)+' · KM '+esc(o.km)+' · '+esc(o.cond)+' · Status: <b style="display:inline">'+esc(o.status)+'</b>'+(o.por?' · '+esc(o.por)+' em '+esc(o.em)+(o.obsG?' — '+esc(o.obsG):''):'')+'</div>'+
+      '<label class="f" style="margin-top:8px"><span>Observação (opcional)</span><input data-gobs autocomplete="off"></label><div class="ac">'+(o.status!=='Em andamento'?'<button type="button" class="btn" data-gst="Em andamento">Em andamento</button>':'')+'<button type="button" class="btn pri" data-gst="Concluída">Concluída</button></div></div>').join('')
+      :'<div class="cd-ok">Nenhuma OS aberta.</div>';
+  }
+  if(t==='frota'){
+    const f=D.frota||[];
+    h='<h3 style="margin:4px 0 8px">KM e troca de óleo (último checklist)</h3>'+(f.length?f.map(x=>{const cl=x.faltam==null?'':x.faltam<=0?'color:var(--red)':x.faltam<=500?'color:#b86a00':'color:var(--ok)';
+      return '<div class="g-row"><b>'+esc(x.vtr)+'</b> · KM '+esc(x.km||'—')+' <span class="k">('+esc(x.kmEm||'')+')</span><div>Próxima troca de óleo: '+esc(x.kmOleo||'—')+(x.faltam!=null?' · <b style="'+cl+'">'+(x.faltam<=0?'vencida há '+(-x.faltam)+' km':'faltam '+x.faltam+' km')+'</b>':'')+'</div></div>'}).join(''):'<p class="sn">Ainda não há checklists.</p>')+
+      '<h3 style="margin:18px 0 8px">Vencimentos</h3>'+((D.venc||[]).length?D.venc.map(x=>'<div class="g-row" data-grow="'+x.row+'"><b>'+esc(x.vtr)+' · '+esc(x.item)+'</b><div>'+[x.data?'Data: '+esc(x.data)+(x.dias!=null?' ('+(x.dias<0?'venceu há '+(-x.dias)+' dia(s)':x.dias+' dia(s))'):''):'',x.km?'KM: '+esc(x.km)+(x.faltaKm!=null?' ('+(x.faltaKm<=0?'passou '+(-x.faltaKm)+' km':'faltam '+x.faltaKm+' km')+')':''):''].filter(Boolean).join(' · ')+'</div>'+(x.obs?'<div class="k">'+esc(x.obs)+'</div>':'')+'<div class="ac" style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn sm" data-gved="'+x.row+'">Editar</button><button type="button" class="btn sm" data-gvrm="'+x.row+'">Remover</button></div></div>').join(''):'<p class="sn">Nenhum vencimento cadastrado.</p>')+
+      '<div class="g-row" id="gv_form"><b id="gv_t">Novo vencimento</b><input type="hidden" id="gv_row">'+
+      '<label class="f"><span>VTR</span><select id="gv_vtr"><option value="">Selecione…</option>'+(D.carros||[]).map(v=>'<option>'+esc(v)+'</option>').join('')+'</select></label>'+
+      '<label class="f"><span>Item</span><input id="gv_item" list="gv_itens" autocomplete="off" placeholder="ex.: REVISÃO, LICENCIAMENTO"></label><datalist id="gv_itens"><option>REVISÃO</option><option>LICENCIAMENTO</option><option>SEGURO</option><option>EXTINTOR</option><option>CALIBRAÇÃO CILINDROS O₂</option><option>TROCA DE PNEUS</option><option>ALVARÁ SANITÁRIO</option></datalist>'+
+      '<div class="cd-g"><label class="f"><span>Vence em (data)</span><input id="gv_data" type="date"></label><label class="f"><span>Vence no KM</span><input id="gv_km" inputmode="numeric" data-num="1" autocomplete="off"></label></div>'+
+      '<label class="f"><span>Observação</span><input id="gv_obs" autocomplete="off"></label><p class="cd-msg" id="gv_msg"></p><button type="button" class="btn pri" id="gv_ok" style="width:100%">Salvar vencimento</button></div>';
+  }
+  if(t==='ab'){
+    const l=D.abast||[];
+    h=l.length?l.map(a=>'<div class="g-row"><b>'+esc(a.vtr)+' · '+esc(a.data)+'</b> · KM '+esc(a.km||'—')+'<div>R$ '+esc(a.valor)+' · '+esc(a.litros)+' L'+(a.cons?' · <b>'+esc(a.cons)+' km/l</b>':'')+' · '+esc(a.nome)+'</div>'+(a.obs?'<div class="k">'+esc(a.obs)+'</div>':'')+'</div>').join('')+'<p class="g-mini">km/l = KM rodados desde o abastecimento anterior da mesma VTR ÷ litros deste abastecimento.</p>'
+      :'<p class="sn">Nenhum abastecimento nos últimos 15 dias.</p>';
+  }
+  $('g_body').innerHTML=h;
+  $('g_at').textContent='Atualizado às '+String(D.agora||'').slice(11)+' · atualiza sozinho a cada minuto com o app aberto.';
+}
+function gestAcao(o,btn){
+  if(!API_URL){toast('Protótipo: ação simulada.');return}
+  if(btn)btn.disabled=true;
+  gestSend(o).then(j=>{if(!j.ok){toast(j.error||'Erro');return}GDATA=j;renderGest()}).catch(()=>toast('Sem conexão. Tente de novo.')).finally(()=>{if(btn)btn.disabled=false});
+}
+function gestClick(e){
+  const t=e.target.closest('button');if(!t||A.view!=='gestor')return;
+  if(t.dataset.gtab){A.gtab=t.dataset.gtab;persist();renderGest();window.scrollTo(0,0);return}
+  const card=t.closest('[data-gid]');
+  if(t.dataset.ga==='Ciente'&&card){gestAcao({action:'gestacao',id:card.dataset.gid,tipo:'Ciente',obs:''},t);return}
+  if(t.dataset.ga==='Resolvido'&&card){card.classList.add('ob-on');const i=card.querySelector('[data-gobs]');if(i)i.focus();return}
+  if(t.dataset.gok&&card){gestAcao({action:'gestacao',id:card.dataset.gid,tipo:'Resolvido',obs:(card.querySelector('[data-gobs]')||{}).value||''},t);return}
+  const os=t.closest('[data-gos]');
+  if(t.dataset.gst&&os){gestAcao({action:'gestos',num:os.dataset.gos,status:t.dataset.gst,obs:(os.querySelector('[data-gobs]')||{}).value||''},t);return}
+  if(t.dataset.gved){const x=(GDATA.venc||[]).find(v=>String(v.row)===t.dataset.gved);if(!x)return;$('gv_row').value=x.row;$('gv_vtr').value=x.vtr;$('gv_item').value=x.item;$('gv_data').value=x.data?x.data.split('/').reverse().join('-'):'';$('gv_km').value=x.km||'';$('gv_obs').value=x.obs||'';$('gv_t').textContent='Editar vencimento';$('gv_form').scrollIntoView({block:'center'});return}
+  if(t.dataset.gvrm){if(t.dataset.c!=='1'){t.dataset.c='1';t.textContent='Confirmar remoção';return}gestAcao({action:'gestvenc',row:t.dataset.gvrm,remover:1},t);return}
+  if(t.id==='gv_ok'){const o={action:'gestvenc',row:$('gv_row').value||'',vtr:$('gv_vtr').value,item:$('gv_item').value,data:$('gv_data').value,km:$('gv_km').value,obs:$('gv_obs').value};
+    if(!o.vtr||!o.item.trim()||(!o.data&&!o.km)){$('gv_msg').textContent='Informe VTR, item e a data ou o KM do vencimento.';return}gestAcao(o,t);return}
+}
 /* ===== Enfermagem: o profissional confirma o acesso (COREN + senha) a cada entrada pelo tablet da equipe ===== */
 
 /* ===== Sessão da enfermagem no tablet: vale o plantão (aba Equipes: Hr Final + 1 h); senha rápida após 1 h parado =====
@@ -1627,16 +1828,17 @@ function vit(){
 function head(){
   const fic=A.view==='ficha'&&S,sb=$('sirene');
   $('pt').parentNode.appendChild(sb);
-  $('pt').innerHTML='<span class="rt">'+(A.view==='condutor'?'Relatório Condutor/Soc':A.view==='elog'||A.view==='enfhub'?'Relatório de Enfermagem':((A.view==='home'&&isCapa())||(A.view==='login'&&A.tab)?'Sistema de Relatórios Digital':A.view==='login'?'NOVA Emergências Médicas':P().t))+'</span>'+(fic?'<span class="fn">Ficha Nº: '+esc(String(S.fichaOS||S.ficha).replace(/^\d{4}-/,''))+(S.missao==='V'?' (volta)':'')+'</span>':'');
+  $('pt').innerHTML='<span class="rt">'+(A.view==='gestor'?'Gestão de Frota':A.view==='condutor'?'Relatório Condutor/Soc':A.view==='elog'||A.view==='enfhub'?'Relatório de Enfermagem':((A.view==='home'&&isCapa())||(A.view==='login'&&A.tab)?'Sistema de Relatórios Digital':A.view==='login'?'NOVA Emergências Médicas':P().t))+'</span>'+(fic?'<span class="fn">Ficha Nº: '+esc(String(S.fichaOS||S.ficha).replace(/^\d{4}-/,''))+(S.missao==='V'?' (volta)':'')+'</span>':'');
   {const fn=$('pt').querySelector('.fn');$('pt').insertBefore(sb,fn||null)}
   const lst=A.view==='home'&&A.user&&uP()==='e'&&A.hv==='lista';
-  $('tback').classList.toggle('on',A.view==='ficha'||lst||A.view==='condutor'||A.view==='elog'||A.view==='enfhub'||(A.view==='login'&&!!A.tab));if(A.view==='elog'||A.view==='login')$('tbackt').textContent='Voltar';
+  $('tback').classList.toggle('on',A.view==='ficha'||lst||A.view==='condutor'||A.view==='gestor'||A.view==='elog'||A.view==='enfhub'||(A.view==='login'&&!!A.tab));if(A.view==='elog'||A.view==='login')$('tbackt').textContent='Voltar';
   $('hadm').classList.toggle('on',!!A.tab&&A.view!=='ficha');if(lst)$('tbackt').textContent=A.enf?'Enfermagem':'Início';
-  $('hout').classList.toggle('on',!!A.user&&A.view!=='login'&&A.view!=='elog'&&(uP()!=='e'||A.view==='condutor'||(!!A.enf&&A.view!=='senha'&&!(A.view==='home'&&isCapa()))));
+  $('hout').classList.toggle('on',(A.view==='gestor'&&!!A.gest)||!!A.user&&A.view!=='gestor'&&A.view!=='login'&&A.view!=='elog'&&(uP()!=='e'||A.view==='condutor'||(!!A.enf&&A.view!=='senha'&&!(A.view==='home'&&isCapa()))));
   if(fic)$('tbackt').textContent=S.perfil==='e'?(sk()==='eh'?'Atendimentos':'Missão'):(S.step?stName(STP()[S.step-1][0]):'Atendimentos');
   $('pst').className='sn';
   if(A.view!=='ficha'){
     $('gb').style.display='none';$('steps').innerHTML='';$('pnm').className='';
+    if(A.view==='gestor'){$('tbackt').textContent='Voltar';$('pnm').textContent={login:'Gestor',senha:'Senha pessoal',painel:'Painel da frota'}[A.gv||'login'];$('pst').textContent=A.gest?A.gest.nome:'Acesso dos gestores';return}
     if(A.view==='login'){$('pnm').textContent=A.tab?'Médico':'Entrar';$('pst').textContent=A.tab?'Entrar no tablet da equipe '+A.tab.equipe:A.lp==='e'?'Configuração do tablet da equipe (administrador)':'Acesso do médico';return}
     if(A.view==='enfhub'){const v=A.ev||'hub';$('tbackt').textContent=v==='hub'?'Início':'Enfermagem';$('pnm').textContent=v==='chk'?'Checklist':'Enfermagem';$('pst').textContent=A.enf?A.enf.nome+' · COREN '+A.enf.coren+' · Equipe '+A.tab.equipe:'';return}
     if(A.view==='elog'){const lk=A.elMode==='lock'&&A.enf;$('pnm').textContent=lk?'Desbloquear':'Enfermagem';$('pst').textContent=lk?A.enf.nome+' · COREN '+A.enf.coren:'Equipe '+A.tab.equipe+' · confirme seu acesso';
@@ -1984,19 +2186,20 @@ function setupSig(id){
 
 function show(){
   if(A.tab&&uP()==='e'&&enfArea()&&A.view!=='elog'){if(!enfSessao()){A.elRet={ficha:String(S.ficha),k:sk()};S.step=idx('eh');A.view='elog';A.elMode=''}else if(enfIdle()){A.elPrev={view:A.view,hv:A.hv,ev:A.ev};A.view='elog';A.elMode='lock'}}
-  const home=A.view==='home',lg=A.view==='login'||A.view==='senha'||A.view==='elog',cd=A.view==='condutor',eh=A.view==='enfhub';
+  const home=A.view==='home',lg=A.view==='login'||A.view==='senha'||A.view==='elog',cd=A.view==='condutor',eh=A.view==='enfhub',gs=A.view==='gestor';
   document.body.dataset.p=A.view==='ficha'&&S?(S.perfil||'m'):uP();
   micStop();
   if(A.user)sirenCheck();else sirenStop();
   if(A.view==='login')renderLogin();
   if(A.view==='senha')$('s_tx').textContent='Primeiro acesso: crie a sua senha. Use de 4 a 8 números, diferente do '+(A.enfPend?'COREN':PERFIS[uP()].doc)+'. Ela vale para os próximos acessos.';
   if(!home)document.querySelector('.pat').style.display='';
-  $('home').classList.toggle('on',home);$('cond').classList.toggle('on',cd);$('ehub').classList.toggle('on',eh);$('login').classList.toggle('on',A.view==='login');$('senha').classList.toggle('on',A.view==='senha');$('elog').classList.toggle('on',A.view==='elog');
-  document.querySelector('nav.bot').style.display=home||lg||cd||eh?'none':'';
+  $('home').classList.toggle('on',home);$('cond').classList.toggle('on',cd);$('gest').classList.toggle('on',gs);$('ehub').classList.toggle('on',eh);$('login').classList.toggle('on',A.view==='login');$('senha').classList.toggle('on',A.view==='senha');$('elog').classList.toggle('on',A.view==='elog');
+  document.querySelector('nav.bot').style.display=home||lg||cd||eh||gs?'none':'';
   const k=A.view==='ficha'&&S?sk():null;
   document.querySelectorAll('section.step').forEach(s=>s.classList.toggle('on',s.dataset.s===k));
   if(lg){head();return}
   if(cd){renderCond();head();return}
+  if(gs){if(!home)document.querySelector('.pat').style.display='';renderGest();head();return}
   if(eh){renderEhub();head();return}
   if(home){renderHome();head();return}
   $('prev').textContent=S.step?'Voltar':'Atendimentos';
@@ -2108,6 +2311,14 @@ function init(){
   $('r2_clr').onclick=()=>{S.sig=null;S.sig_h='';setupSig('sig_p');save()};
   $('el_btn').onclick=enfEntrar;$('el_back').onclick=()=>{A.elMode='';A.elPrev=null;A.elRet=null;A.view='home';A.hv='capa';A.cs=1;persist();show();window.scrollTo(0,0)};
   $('el_p').addEventListener('keydown',e=>{if(e.key==='Enter')enfEntrar()});
+  $('l_gest').onclick=gestAbrir;$('esc_g').onclick=gestAbrir;
+  $('gl_btn').onclick=gestEntrar;$('gs_btn').onclick=gestSenha;
+  $('gl_p').addEventListener('keydown',e=>{if(e.key==='Enter')gestEntrar()});
+  $('gs_n2').addEventListener('keydown',e=>{if(e.key==='Enter')gestSenha()});
+  $('gest').addEventListener('click',gestClick);
+  setInterval(()=>{if(A&&A.view==='gestor'&&A.gv==='painel'&&document.visibilityState==='visible')gestCarregar(true)},60000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&A&&A.view==='gestor'&&A.gv==='painel')gestCarregar(true)});
+  setInterval(()=>{if(A&&A.view==='condutor'&&A.cond&&!A.cond.ck){const h=condPrazoHtml();if($('cd_prazo'))$('cd_prazo').innerHTML=h;if($('ck_prazo'))$('ck_prazo').innerHTML=h}},30000);
   $('cd_bck').onclick=()=>condForm('ck');$('cd_bab').onclick=()=>condForm('ab');$('cd_bos').onclick=()=>condForm('os');
   $('ck_env').onclick=enviarCk;$('ab_env').onclick=enviarAb;$('os_env').onclick=enviarOs;
   $('cl_btn').onclick=condEntrar;$('cs_btn').onclick=condSenha;
@@ -2170,6 +2381,7 @@ function init(){
     if(t.dataset.goto&&S){go(idx(t.dataset.goto));return}
     if(t.dataset.rmi!==undefined){S.intercs.splice(+t.dataset.rmi,1);renderIc();save();return}
     if(t.dataset.rma!==undefined){S.afer.splice(+t.dataset.rma,1);renderAfer();save();return}
+    if(!t.parentNode||A.view==='gestor')return;
     const g=t.parentNode.dataset&&t.parentNode.dataset.g;
     if(g&&t.dataset.v!==undefined){
       const v=t.dataset.v;
@@ -2184,7 +2396,7 @@ function init(){
     if(t.dataset.rm!==undefined){S.meds.splice(+t.dataset.rm,1);renderMeds();save();return}
     if(t.dataset.clr){const k=t.dataset.clr;S[k]=null;setupSig({sig:'sig_m',rsig:'sig_r',esig:'sig_e'}[k]);save();if(sk()==='5')review();return}
   });
-  const voltar=()=>{if(A.view==='enfhub'){if((A.ev||'hub')==='hub'){A.view='home';A.hv='capa';A.cs=0;persist();show();window.scrollTo(0,0)}else enfMenu();return}if(A.view==='home'&&A.hv==='lista'&&A.enf&&uP()==='e'){enfMenu();return}if(A.view==='elog'){$('el_back').click();return}if(A.view==='login'&&A.tab){voltarTablet();return}if(A.view==='condutor'){const v=A.cv||'hub';if(v==='hub'||v==='login')toHome();else if(v==='senha'){CPEND=null;A.cv='login';persist();show()}else{A.cv='hub';persist();show();window.scrollTo(0,0)}return}if(A.view==='home'){A.hv='capa';persist();show();window.scrollTo(0,0);return}if(S.perfil==='e'){prevE();return}S.step?go(S.step-1):toHome()};
+  const voltar=()=>{if(A.view==='gestor'){gestVoltar();return}if(A.view==='enfhub'){if((A.ev||'hub')==='hub'){A.view='home';A.hv='capa';A.cs=0;persist();show();window.scrollTo(0,0)}else enfMenu();return}if(A.view==='home'&&A.hv==='lista'&&A.enf&&uP()==='e'){enfMenu();return}if(A.view==='elog'){$('el_back').click();return}if(A.view==='login'&&A.tab){voltarTablet();return}if(A.view==='condutor'){const v=A.cv||'hub';if(v==='hub'||v==='login')toHome();else if(v==='senha'){CPEND=null;A.cv='login';persist();show()}else{A.cv='hub';persist();show();window.scrollTo(0,0)}return}if(A.view==='home'){A.hv='capa';persist();show();window.scrollTo(0,0);return}if(S.perfil==='e'){prevE();return}S.step?go(S.step-1):toHome()};
   $('prev').onclick=voltar;
   $('tback').onclick=voltar;
   $('protonote').style.display=API_URL?'none':'';
