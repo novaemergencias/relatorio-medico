@@ -264,10 +264,20 @@ a.ovb.dis{opacity:.45;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.tg i,.tg i::after{transition:none}}
 body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
 #gb{display:none!important}
-.prof{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 14px}
-.prof button{min-height:60px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);font-weight:700;cursor:pointer;padding:8px 6px;line-height:1.2;font-size:15px}
-.prof button small{display:block;font-weight:500;color:var(--mute);font-size:12px;margin-top:3px}
-.prof button.sel{border-color:var(--or);background:var(--orS);box-shadow:inset 0 0 0 1px var(--or)}
+.prof{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 16px}
+.prof button{min-height:112px;border:0;border-radius:18px;background:var(--or);color:#fff;font-weight:800;cursor:pointer;padding:12px 6px;line-height:1.15;font-size:clamp(12px,3.5vw,18px);display:flex;flex-direction:column;overflow-wrap:anywhere;text-align:center;align-items:center;justify-content:center;gap:6px;box-shadow:0 6px 16px color-mix(in srgb,var(--or) 30%,transparent);opacity:.82}
+.prof button svg{width:34px;height:34px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.prof button small{display:block;font-weight:600;color:#fff;opacity:.9;font-size:12px}
+.prof button.sel{opacity:1;box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--or),0 8px 20px color-mix(in srgb,var(--or) 40%,transparent)}
+.btn.blu{background:#1565c0;border-color:#1565c0;color:#fff;min-height:60px;font-size:17px;border-radius:16px;width:100%;margin-top:22px}
+#l_gbox{display:none;margin-top:12px;border:1.5px solid #1565c0;border-radius:16px;padding:14px}
+#l_gbox.on{display:block}
+#l_gbox h4{margin:0 0 8px;font-size:15px;color:#1565c0}
+#l_gbox .sep{border-top:1px solid var(--line);margin:16px 0 12px}
+#cd_vtr .vl{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:6px 0 14px}
+#cd_vtr .vl button{min-height:64px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);font-weight:800;font-size:17px;cursor:pointer;color:var(--ink)}
+#cd_vtr .vl button small{display:block;font-weight:500;font-size:12px;color:var(--mute)}
+#cd_vtr .vl button.sel{background:var(--or);border-color:var(--or);color:#fff}#cd_vtr .vl button.sel small{color:#fff}
 .pt .fn{margin-left:auto;font-weight:800;font-size:17px;white-space:nowrap}
 .pat .sub{display:flex;align-items:center;gap:7px;color:var(--navy);font-weight:700;font-size:15px;line-height:1.25;margin-top:4px}
 .pat .sub .cd{width:16px;height:16px;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.45)}
@@ -462,7 +472,13 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
     <button class="btn pri" id="l_btn" type="button" style="width:100%">Entrar</button>
     <button class="btn" id="l_back" type="button" style="display:none;width:100%;margin-top:10px">‹ Voltar ao tablet da equipe</button>
     </div>
-    <div id="l_ebox" style="display:none">
+    <p class="lmsg" id="l_msg" role="alert"></p>
+    <button class="btn blu" id="l_gest" type="button">👔 Acesso do Gestor</button>
+    <div id="l_gbox">
+    <h4>Painel da frota</h4>
+    <button class="btn pri" id="l_gp" type="button" style="width:100%">Entrar no painel dos gestores</button>
+    <div id="l_ebox"><div class="sep"></div>
+    <h4>Vincular este tablet a uma equipe</h4>
     <label class="f"><span>Senha do administrador</span><input id="l_adm" type="password" inputmode="numeric" autocomplete="off"></label>
     <button class="btn" id="l_eqb" type="button" style="width:100%">Carregar equipes</button>
     <div id="l_eqw" style="display:none;margin-top:14px">
@@ -471,8 +487,7 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
       <button class="btn pri" id="l_vinc" type="button" style="width:100%">Vincular este tablet à equipe</button>
     </div>
     </div>
-    <p class="lmsg" id="l_msg" role="alert"></p>
-    <button class="btn" id="l_gest" type="button" style="width:100%;margin-top:18px">👔 Acesso do Gestor</button>
+    </div>
   </section>
 
   <!-- Enfermagem: confirmação de acesso no tablet da equipe -->
@@ -514,6 +529,12 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
       <label class="f"><span>Repita a nova senha</span><input id="cs_n2" type="password" inputmode="numeric" data-num="1" autocomplete="one-time-code"></label>
       <button class="btn pri" id="cs_btn" type="button" style="width:100%">Salvar senha e entrar</button>
       <p class="lmsg" id="cs_msg" role="alert"></p>
+    </div>
+    <div id="cd_vtr" class="cd-form">
+      <p class="sn" style="margin:0 0 10px">Qual VTR você está assumindo agora? Depois de escolher, o checklist deve ser feito em até 15 minutos.</p>
+      <div class="vl" id="cv_l"></div>
+      <button class="btn pri" id="cv_btn" type="button" style="width:100%">Assumir VTR</button>
+      <p class="lmsg" id="cv_msg" role="alert"></p>
     </div>
     <div id="cd_hub">
       <div class="cd-hub c3">
@@ -994,8 +1015,8 @@ const start=d=>{
   try{moverTransf()}catch(e){}
   A.hv='capa';A.cs=0;
   if(mdExpirada())mdEncerrar(false);
-  if(!A.user&&A.view!=='gestor')A.view='login';
-  else if(A.view==='senha'){}
+  if(!A.user){if(A.view!=='gestor'&&A.view!=='condutor')A.view='login'}
+  else if(A.view==='senha'||A.view==='gestor'||A.view==='condutor'){}
   else if(A.view==='ficha'&&A.cur&&A.drafts[A.cur])S=norm(A.drafts[A.cur]);
   else{A.view='home';A.cur=null}
   init();if(A.user)loadCalls();
@@ -1024,11 +1045,13 @@ function migrar(){
 function renderLogin(){
   if(A.tab)A.lp='m';
   $('l_back').style.display=A.tab?'':'none';$('l_gest').style.display=A.tab?'none':'';$('l_pfw').style.display=A.tab?'none':'';
-  const lp=A.lp||'m',d=PERFIS[lp].doc;
-  $('l_pf').innerHTML=Object.entries(PERFIS).map(([k,p])=>'<button type="button" data-lp="'+k+'" class="'+(k===lp?'sel':'')+'" aria-pressed="'+(k===lp)+'">'+p.n+'<small>'+(k==='e'?'Tablet da equipe':p.sub+' + senha')+'</small></button>').join('');
+  $('l_gbox').classList.toggle('on',!A.tab&&!!A.lgb);
+  const lp=A.lp==='e'?'e':'m',d=PERFIS[lp].doc;
+  const IC={m:'<path d="M6 3v6a4 4 0 0 0 8 0V3"/><path d="M10 13v2a5 5 0 0 0 10 0v-3"/><circle cx="20" cy="10" r="2"/>',e:'<path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/><path d="M9 12h6M12 9v6"/>',c:'<rect x="2" y="8" width="13" height="9" rx="1.5"/><path d="M15 11h4l3 3v3h-7z"/><circle cx="6.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/><path d="M7 10.5v3M5.5 12h3"/>'};
+  $('l_pf').innerHTML=[['m','Médico','CRM'],['e','Enfermagem','Tablet da equipe'],['c','Condutor/<wbr>Soc','CPF + senha']].map(([k,n,sub])=>'<button type="button" data-lp="'+k+'" class="'+(k===lp?'sel':'')+'" aria-pressed="'+(k===lp)+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+IC[k]+'</svg>'+n+'<small>'+sub+'</small></button>').join('');
   $('l_lb').textContent=d;
-  $('l_mbox').style.display=lp==='e'?'none':'';$('l_ebox').style.display=lp==='e'?'':'none';
-  $('l_tx').textContent=lp==='e'?'Este tablet ainda não está vinculado a uma equipe. O administrador informa a senha, escolhe a equipe e vincula. Depois disso o tablet fica sempre conectado a ela e recebe os atendimentos da equipe, qualquer que seja o profissional de plantão.':'Entre com seu '+d+' e sua senha. No primeiro acesso, a senha é o próprio '+d+'. Por segurança, o app não guarda seus dados de acesso: a sessão se encerra após 15 minutos sem uso.';
+  $('l_mbox').style.display=lp==='e'?'none':'';
+  $('l_tx').textContent=lp==='e'?'A Enfermagem usa o tablet da equipe. Este aparelho ainda não está vinculado: o administrador vincula em Acesso do Gestor (senha do administrador → equipe → vincular).':'Entre com seu '+d+' e sua senha. No primeiro acesso, a senha é o próprio '+d+'. Por segurança, o app não guarda seus dados de acesso: a sessão se encerra após 15 minutos sem uso.';
   if(lp==='m'&&MED_SEM_SENHA)$('l_tx').textContent='Entre com o seu CRM. Você verá os atendimentos que a central enviou para você. A sessão se encerra após 15 minutos sem uso.';
   $('l_pinbox').style.display=lp==='m'&&MED_SEM_SENHA?'none':'';
 }
@@ -1105,7 +1128,7 @@ function vincular(){
 function desvincular(){
   const adm=$('h_adm').value.trim(),msg=$('h_admmsg'),b=$('h_desv');
   if(!adm){msg.textContent='Informe a senha do administrador.';$('h_adm').focus();return}
-  const ok=()=>{sirenStop();A.tab=null;A.user=null;A.enf=null;A.view='login';A.lp='e';A.cur=null;S=null;CALLS=[];$('h_adm').value='';$('admov').classList.remove('on');msg.textContent='';persist();show();window.scrollTo(0,0)};
+  const ok=()=>{sirenStop();A.tab=null;A.user=null;A.enf=null;A.view='login';A.lp='e';A.lgb=true;A.cur=null;S=null;CALLS=[];$('h_adm').value='';$('admov').classList.remove('on');msg.textContent='';persist();show();window.scrollTo(0,0)};
   if(!API_URL){ok();return}
   b.disabled=true;msg.textContent='Desvinculando…';
   fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({perfil:'e',action:'desvincular',admin:adm,token:A.tab.token})})
@@ -1142,6 +1165,7 @@ function logout(){
   if(!confirmOut){confirmOut=true;b.classList.add('warn');t.textContent='Confirmar';toast('Toque de novo em Sair para confirmar.'+(Object.keys(A.drafts).length?' As fichas em andamento ficam salvas.':''));setTimeout(()=>{confirmOut=false;b.classList.remove('warn');t.textContent='Sair'},4000);return}
   confirmOut=false;b.classList.remove('warn');t.textContent='Sair';$('newbar').classList.remove('on');
   sirenStop();micStop();try{wakeL&&wakeL.release()}catch(e){}
+  if(!A.user&&A.view==='condutor'){A.cond=null;CPEND=null;A.view='login';persist();show();window.scrollTo(0,0);toast('Saída do condutor registrada.');return}
   if(A.tab&&uP()==='e'&&A.view==='condutor'){A.cond=null;CPEND=null;A.view='home';A.hv='capa';A.cs=0;persist();show();window.scrollTo(0,0);toast('Saída do condutor registrada.');return}
   if(A.tab&&uP()==='e'){if(A.view!=='condutor')A.enf=null;A.view='home';A.hv='capa';A.cs=0;A.cur=null;S=null;persist();show();window.scrollTo(0,0);toast('Saída registrada. As fichas em andamento ficam salvas neste tablet.');return}
   if(A.tab){voltarTablet();return}
@@ -1157,7 +1181,7 @@ function loadCalls(){
   $('h_ref').disabled=true;
   fetch(API_URL+'?action=list&'+auth())
     .then(r=>r.json()).then(j=>{
-      if(!j.ok){if(j.error==='Tablet desvinculado'){sirenStop();A.tab=null;A.user=null;A.view='login';A.lp='e';$('l_msg').textContent='Este tablet foi desvinculado ou desativado pelo administrador. Peça para vinculá-lo de novo.';persist();show()}if(j.error==='Troque a senha'){A.view='senha';persist();show()}if(j.error==='Acesso negado'){A.user=null;A.view='login';$('l_msg').textContent='Seu acesso mudou. Entre de novo.';persist();show()}throw new Error(j.error||'erro')}
+      if(!j.ok){if(j.error==='Tablet desvinculado'){sirenStop();A.tab=null;A.user=null;A.view='login';A.lp='e';A.lgb=true;$('l_msg').textContent='Este tablet foi desvinculado ou desativado pelo administrador. Peça para vinculá-lo de novo.';persist();show()}if(j.error==='Troque a senha'){A.view='senha';persist();show()}if(j.error==='Acesso negado'){A.user=null;A.view='login';$('l_msg').textContent='Seu acesso mudou. Entre de novo.';persist();show()}throw new Error(j.error||'erro')}
       CALLS=mergeExtra(j.calls||[]);A['cache_'+uP()]=j.calls||[];if(uP()==='e'&&A.tab)marcarRecebidos(CALLS);if(j.transferidas)setTimeout(()=>tratarTransferidas(j.transferidas),0);A['cacheAt_'+uP()]=now();loadMsg='';markNew();persist()})
     .catch(()=>{if(!A.user)return;const p=uP();CALLS=mergeExtra(A['cache_'+p]||[]);loadMsg='Sem conexão com a central. Mostrando a lista salva'+(A['cacheAt_'+p]?' às '+A['cacheAt_'+p]:'')+'.'})
     .finally(()=>{$('h_ref').disabled=false;renderHome();if(A.view==='enfhub')renderEhub();sirenCheck();manterTela();flushQueue();flushEvents();flushStatus()});
@@ -1353,10 +1377,28 @@ const dBr=v=>{const m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m
 const placaDe=v=>{const c=(cdD().carros||[]).find(x=>String(x.vtr).toUpperCase()===String(v||'').toUpperCase());return c?c.placa:''};
 const soNum=v=>String(v||'').replace(/\D/g,'');
 let CPEND=null;
+/* sem tablet vinculado (celular): as chamadas levam CPF + senha do condutor em vez do token do tablet */
+const cdCel=()=>!(A.user&&A.user.token);
+const cdAuthQ=()=>cdCel()?'':'&token='+encodeURIComponent(A.user.token);
+function cdAuthB(o){if(cdCel()){const c=A.cond||CPEND||{};return Object.assign({cpf:c.cpf||'',pin:c.pin||''},o)}return Object.assign({token:A.user.token},o)}
+function cdInicio(){if(A.user){toHome();return}A.view='login';persist();show();window.scrollTo(0,0)}
+let CVSEL='';
+function condVtrAbrir(P){CPEND=P;CVSEL='';A.cv='vtr';$('cv_msg').textContent='';persist();show();window.scrollTo(0,0)}
+function condAssumir(){
+  const P=CPEND,msg=$('cv_msg'),btn=$('cv_btn');
+  if(!P){A.cv='login';show();return}
+  if(!CVSEL){msg.textContent='Toque na VTR que você está assumindo.';return}
+  const fim=j=>{cdD().vtrEq=CVSEL;const d=cdD();['ck','ab','os'].forEach(f=>{d[f].vtr=CVSEL});condNova(P.cpf,P.nome,null,j);A.cond.pin=P.pin;persist()};
+  if(!API_URL){fim({ck:false,faltaMin:15});return}
+  btn.disabled=true;msg.textContent='Conferindo…';
+  fetch(API_URL+'?perfil=c&action=condassumir&cpf='+encodeURIComponent(P.cpf)+'&pin='+encodeURIComponent(P.pin)+'&vtr='+encodeURIComponent(CVSEL))
+    .then(r=>r.json()).then(j=>{if(!j.ok){msg.textContent=j.error==='Acesso negado'?'Acesso negado. Entre de novo.':j.error==='Tablet desvinculado'?'O servidor ainda não foi atualizado para o acesso sem tablet.':(j.error||'Erro');return}msg.textContent='';fim(j)})
+    .catch(()=>{msg.textContent='Sem conexão. Tente de novo quando houver sinal.'}).finally(()=>{btn.disabled=false});
+}
 function condSessao(){const c=A.cond;if(!c)return null;if(Date.now()>(c.exp||0)){A.cond=null;persist();toast('Plantão encerrado: o condutor precisa entrar de novo.');return null}return c}
 function condAbrir(){A.view='condutor';A.cs=0;cdD();A.cv=condSessao()?'hub':'login';if(A.cv==='login'){$('cl_c').value='';$('cl_p').value='';$('cl_msg').textContent=''}persist();show();window.scrollTo(0,0);condInfo();if(A.cv==='login')setTimeout(()=>$('cl_c').focus(),60)}
 function condInfo(){
-  if(!API_URL||!A.user||!A.user.token)return;
+  if(!API_URL||cdCel())return;
   fetch(API_URL+'?perfil=c&action=info&token='+encodeURIComponent(A.user.token)).then(r=>r.json()).then(j=>{
     if(!j.ok)return;const d=cdD();d.carros=j.carros||[];d.vtrEq=String(j.vtr||'').toUpperCase();if(j.ult)d.ult=j.ult;persist();if(A.view==='condutor'){renderCond();head()}
   }).catch(()=>{});
@@ -1380,12 +1422,14 @@ function condEntrar(){
   const c=soNum($('cl_c').value),pin=$('cl_p').value.trim(),msg=$('cl_msg'),btn=$('cl_btn');
   if(c.length!==11||!pin){msg.textContent='Informe o CPF (11 números) e a senha.';return}
   const ok=(nome,trocar,turno)=>{$('cl_c').value='';$('cl_p').value='';msg.textContent='';
+    if(J&&J.cel){const d=cdD();d.carros=J.carros||d.carros;if(J.ult)d.ult=J.ult}
     if(trocar){CPEND={cpf:c,pin,nome,turno};A.cv='senha';$('cs_n1').value=$('cs_n2').value='';$('cs_msg').textContent='';persist();show();setTimeout(()=>$('cs_n1').focus(),60);return}
+    if(cdCel()){condVtrAbrir({cpf:c,pin,nome});return}
     condNova(c,nome,turno,J)};
   let J=null;
-  if(!API_URL){ok('CONDUTOR CPF '+c,pin===c.slice(0,4),null);return}
+  if(!API_URL){if(cdCel()&&!cdD().carros.length)cdD().carros=[{vtr:'VTR 01',placa:''},{vtr:'VTR 02',placa:''}];ok('CONDUTOR CPF '+c,pin===c.slice(0,4),null);return}
   btn.disabled=true;msg.textContent='Conferindo…';
-  fetch(API_URL+'?perfil=c&action=condlogin&token='+encodeURIComponent(A.user.token)+'&cpf='+encodeURIComponent(c)+'&pin='+encodeURIComponent(pin))
+  fetch(API_URL+'?perfil=c&action=condlogin'+cdAuthQ()+'&cpf='+encodeURIComponent(c)+'&pin='+encodeURIComponent(pin))
     .then(r=>r.json()).then(j=>{
       if(!j.ok){msg.textContent=j.error==='Acesso negado'?'CPF ou senha incorretos, ou condutor inativo. Após 5 tentativas erradas, o acesso fica bloqueado por 15 minutos.':j.error==='Ação desconhecida'?'O servidor ainda não foi atualizado para o login do condutor.':j.error==='Tablet desvinculado'?'Este tablet foi desvinculado. Fale com o administrador.':(j.error||'Erro');return}
       J=j;ok(j.cond&&j.cond.nome,j.trocarSenha,j.turno);
@@ -1398,10 +1442,10 @@ function condSenha(){
   if(n1===CPEND.cpf.slice(0,4)){msg.textContent='A nova senha não pode ser igual aos 4 primeiros dígitos do CPF.';return}
   if(n1!==n2){msg.textContent='As duas senhas não conferem.';return}
   const P0=CPEND;
-  if(!API_URL){condNova(P0.cpf,P0.nome,P0.turno);return}
+  if(!API_URL){if(cdCel()){condVtrAbrir({cpf:P0.cpf,pin:n1,nome:P0.nome});return}condNova(P0.cpf,P0.nome,P0.turno);return}
   btn.disabled=true;msg.textContent='Salvando…';
-  fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({perfil:'c',action:'condsenha',token:A.user.token,cpf:P0.cpf,pin:P0.pin,nova:n1})})
-    .then(r=>r.json()).then(j=>{if(j.ok){$('cs_n1').value=$('cs_n2').value='';msg.textContent='';condNova(P0.cpf,P0.nome,P0.turno,j)}else msg.textContent=j.error==='Acesso negado'?'Acesso negado. Entre de novo.':j.error})
+  fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({perfil:'c',action:'condsenha',cpf:P0.cpf,pin:P0.pin,nova:n1},cdCel()?{}:{token:A.user.token}))})
+    .then(r=>r.json()).then(j=>{if(j.ok){$('cs_n1').value=$('cs_n2').value='';msg.textContent='';if(cdCel()){const d=cdD();if(j.carros)d.carros=j.carros;if(j.ult)d.ult=j.ult;condVtrAbrir({cpf:P0.cpf,pin:n1,nome:P0.nome});return}condNova(P0.cpf,P0.nome,P0.turno,j)}else msg.textContent=j.error==='Acesso negado'?'Acesso negado. Entre de novo.':j.error})
     .catch(()=>{msg.textContent='Sem conexão. Tente de novo quando houver sinal.'}).finally(()=>{btn.disabled=false});
 }
 function condForm(v){
@@ -1421,14 +1465,16 @@ const ckFeito=()=>{const k=cdD().ckDia;return k&&k.data===dHoje()?k:null};
 function renderCond(){
   const d=cdD();let v=A.cv||'hub';micSetup();
   if(rec&&/^(ck|ab|os)_/.test(recId)&&!recId.startsWith(v+'_'))micStop();
-  if(v!=='login'&&v!=='senha'&&!condSessao()){v=A.cv='login'}
-  ['login','senha','hub','ck','ab','os'].forEach(k=>{$('cd_'+k).style.display=v===k?'':'none'});
+  if(v!=='login'&&v!=='senha'&&v!=='vtr'&&!condSessao()){v=A.cv='login'}
+  if(v==='vtr'&&!CPEND){v=A.cv='login'}
+  ['login','senha','vtr','hub','ck','ab','os'].forEach(k=>{$('cd_'+k).style.display=v===k?'':'none'});
+  if(v==='vtr'){const l=d.carros||[];$('cv_l').innerHTML=l.length?l.map(c=>{const n=String(c.vtr).toUpperCase();return '<button type="button" data-vtr="'+esc(n)+'" class="'+(n===CVSEL?'sel':'')+'">'+esc(n)+(c.placa?'<small>'+esc(c.placa)+'</small>':'')+'</button>'}).join(''):'<p class="sn">Nenhuma VTR cadastrada na central.</p>';return}
   if(v==='hub'){
     const k=ckFeito(),ok=A.cond&&A.cond.ck;
     $('cd_ckst').textContent=ok&&k?'✓ Feito às '+k.hora+' · '+k.vtr+' · KM '+k.km:ok?'✓ Feito neste plantão':'Obrigatório ao assumir a VTR';
     $('cd_prazo').innerHTML=condPrazoHtml();
     $('cd_bab').classList.toggle('off',!ok);
-    $('cd_hmsg').innerHTML=A.cond?'<p class="capa-enf">Condutor: '+esc(A.cond.nome)+' · desde '+new Date(A.cond.desde).toTimeString().slice(0,5)+'</p>':'';
+    $('cd_hmsg').innerHTML=A.cond?'<p class="capa-enf">Condutor: '+esc(A.cond.nome)+(cdCel()&&d.vtrEq?' · '+esc(d.vtrEq):'')+' · desde '+new Date(A.cond.desde).toTimeString().slice(0,5)+'</p>':'';
     return;
   }
   const put=(f,ks)=>ks.forEach(k=>{const el=$(f+'_'+k);if(el&&document.activeElement!==el)el.value=d[f][k]||''});
@@ -1464,7 +1510,7 @@ function condInput(el){
 function condPost(action,dados,btn,msg,ok){
   if(!API_URL){ok({ok:true,numero:(cdD().hist||[]).length+1});return}
   btn.disabled=true;msg.style.color='var(--mute)';msg.textContent='Enviando…';
-  fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({perfil:'c',action,token:A.user.token,cond:{cpf:(A.cond||{}).cpf||'',nome:(A.cond||{}).nome||''},dados})})
+  fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(cdAuthB({perfil:'c',action,cond:{cpf:(A.cond||{}).cpf||'',nome:(A.cond||{}).nome||''},dados}))})
     .then(r=>r.json()).then(j=>{msg.style.color='';if(!j.ok){if(j.code==='oleoMenor')cdD().ck._conf=1;msg.textContent=j.error||'Erro ao enviar.';return}msg.textContent='';ok(j)})
     .catch(()=>{msg.style.color='';msg.textContent='Sem conexão. O formulário fica salvo neste tablet; envie de novo quando houver sinal.'})
     .finally(()=>{btn.disabled=false});
@@ -1833,20 +1879,20 @@ function head(){
   const lst=A.view==='home'&&A.user&&uP()==='e'&&A.hv==='lista';
   $('tback').classList.toggle('on',A.view==='ficha'||lst||A.view==='condutor'||A.view==='gestor'||A.view==='elog'||A.view==='enfhub'||(A.view==='login'&&!!A.tab));if(A.view==='elog'||A.view==='login')$('tbackt').textContent='Voltar';
   $('hadm').classList.toggle('on',!!A.tab&&A.view!=='ficha');if(lst)$('tbackt').textContent=A.enf?'Enfermagem':'Início';
-  $('hout').classList.toggle('on',(A.view==='gestor'&&!!A.gest)||!!A.user&&A.view!=='gestor'&&A.view!=='login'&&A.view!=='elog'&&(uP()!=='e'||A.view==='condutor'||(!!A.enf&&A.view!=='senha'&&!(A.view==='home'&&isCapa()))));
+  $('hout').classList.toggle('on',(A.view==='gestor'&&!!A.gest)||(A.view==='condutor'&&!A.user&&!!A.cond)||!!A.user&&A.view!=='gestor'&&A.view!=='login'&&A.view!=='elog'&&(uP()!=='e'||A.view==='condutor'||(!!A.enf&&A.view!=='senha'&&!(A.view==='home'&&isCapa()))));
   if(fic)$('tbackt').textContent=S.perfil==='e'?(sk()==='eh'?'Atendimentos':'Missão'):(S.step?stName(STP()[S.step-1][0]):'Atendimentos');
   $('pst').className='sn';
   if(A.view!=='ficha'){
     $('gb').style.display='none';$('steps').innerHTML='';$('pnm').className='';
     if(A.view==='gestor'){$('tbackt').textContent='Voltar';$('pnm').textContent={login:'Gestor',senha:'Senha pessoal',painel:'Painel da frota'}[A.gv||'login'];$('pst').textContent=A.gest?A.gest.nome:'Acesso dos gestores';return}
-    if(A.view==='login'){$('pnm').textContent=A.tab?'Médico':'Entrar';$('pst').textContent=A.tab?'Entrar no tablet da equipe '+A.tab.equipe:A.lp==='e'?'Configuração do tablet da equipe (administrador)':'Acesso do médico';return}
+    if(A.view==='login'){$('pnm').textContent=A.tab?'Médico':'Entrar';$('pst').textContent=A.tab?'Entrar no tablet da equipe '+A.tab.equipe:'Escolha o seu acesso';return}
     if(A.view==='enfhub'){const v=A.ev||'hub';$('tbackt').textContent=v==='hub'?'Início':'Enfermagem';$('pnm').textContent=v==='chk'?'Checklist':'Enfermagem';$('pst').textContent=A.enf?A.enf.nome+' · COREN '+A.enf.coren+' · Equipe '+A.tab.equipe:'';return}
     if(A.view==='elog'){const lk=A.elMode==='lock'&&A.enf;$('pnm').textContent=lk?'Desbloquear':'Enfermagem';$('pst').textContent=lk?A.enf.nome+' · COREN '+A.enf.coren:'Equipe '+A.tab.equipe+' · confirme seu acesso';
       $('el_tx').textContent=lk?'O tablet ficou mais de 1 hora parado. Digite a sua senha para continuar.':'Para acessar os atendimentos da equipe '+A.tab.equipe+', entre com seu COREN e sua senha. No primeiro acesso, a senha é o próprio COREN.';
       $('el_c').disabled=!!lk;if(lk)$('el_c').value=A.enf.coren;$('el_btn').textContent=lk?'Desbloquear':'Entrar';$('el_out').style.display=lk&&!pendEnf()?'':'none';$('el_back').style.display=lk&&pendEnf()?'none':'';return}
     if(A.view==='senha'&&A.enfPend){$('pnm').textContent='Criar sua senha';$('pst').textContent=(A.enfPend.nome||'')+' · COREN '+A.enfPend.coren;return}
     if(A.view==='senha'){$('pnm').textContent='Criar sua senha';$('pst').textContent=(A.user?A.user.nome+(uP()==='e'?'':' · CRM '+A.user.crm):'');return}
-    if(A.view==='condutor'){const v=A.cv||'hub',o=cdD(),fv=(o[v]||{}).vtr;$('tbackt').textContent=v==='hub'||v==='login'||v==='senha'?'Início':'Condutor/Soc';$('pnm').textContent={ck:'Checklist Diário',ab:'Controle de Abastecimento',os:'Solicitação de Manutenção (OS)',login:'Condutor/Soc',senha:'Senha pessoal'}[v]||'Condutor/Soc';$('pst').textContent=v==='login'?'Equipe '+A.user.equipe+' · entre com o seu CPF':['Equipe '+A.user.equipe,A.cond&&A.cond.nome,fv||o.vtrEq].filter(Boolean).join(' · ');return}
+    if(A.view==='condutor'){const v=A.cv||'hub',o=cdD(),fv=(o[v]||{}).vtr;$('tbackt').textContent=v==='hub'||v==='login'||v==='senha'||v==='vtr'?'Início':'Condutor/Soc';$('pnm').textContent={ck:'Checklist Diário',ab:'Controle de Abastecimento',os:'Solicitação de Manutenção (OS)',login:'Condutor/Soc',senha:'Senha pessoal',vtr:'Assumir VTR'}[v]||'Condutor/Soc';const eqT=A.user&&A.user.equipe?'Equipe '+A.user.equipe:'Sem tablet de equipe';$('pst').textContent=v==='login'?eqT+' · entre com o seu CPF':[eqT,A.cond&&A.cond.nome,fv||o.vtrEq].filter(Boolean).join(' · ');return}
     const n=openList().length;
     $('pnm').textContent='Meus atendimentos';$('pst').textContent=n+' em aberto · atualiza a cada '+REFRESH_S+' s';return;
   }
@@ -2311,7 +2357,7 @@ function init(){
   $('r2_clr').onclick=()=>{S.sig=null;S.sig_h='';setupSig('sig_p');save()};
   $('el_btn').onclick=enfEntrar;$('el_back').onclick=()=>{A.elMode='';A.elPrev=null;A.elRet=null;A.view='home';A.hv='capa';A.cs=1;persist();show();window.scrollTo(0,0)};
   $('el_p').addEventListener('keydown',e=>{if(e.key==='Enter')enfEntrar()});
-  $('l_gest').onclick=gestAbrir;$('esc_g').onclick=gestAbrir;
+  $('l_gest').onclick=()=>{A.lgb=!A.lgb;persist();renderLogin();if(A.lgb)setTimeout(()=>$('l_gbox').scrollIntoView({behavior:'smooth',block:'nearest'}),50)};$('esc_g').onclick=gestAbrir;
   $('gl_btn').onclick=gestEntrar;$('gs_btn').onclick=gestSenha;
   $('gl_p').addEventListener('keydown',e=>{if(e.key==='Enter')gestEntrar()});
   $('gs_n2').addEventListener('keydown',e=>{if(e.key==='Enter')gestSenha()});
@@ -2325,6 +2371,9 @@ function init(){
   $('cl_p').addEventListener('keydown',e=>{if(e.key==='Enter')condEntrar()});
   $('cs_n2').addEventListener('keydown',e=>{if(e.key==='Enter')condSenha()});
   $('cd_tr').onclick=()=>{A.cond=null;persist();condAbrir()};
+  $('cv_btn').onclick=condAssumir;
+  $('cv_l').addEventListener('click',e=>{const b=e.target.closest('[data-vtr]');if(!b)return;CVSEL=b.dataset.vtr;$('cv_msg').textContent='';renderCond()});
+  $('l_gp').onclick=gestAbrir;
   document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.cd&&A.view==='condutor')condInput(e.target)});
   document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.cd&&A.view==='condutor')condInput(e.target)});
   $('capa_med').onclick=()=>{unlockAudio();medicoNoTablet()};
@@ -2372,7 +2421,7 @@ function init(){
     if(t.dataset.reemp&&S){reempVer();return}
     if(t.dataset.r2&&S){if(t.dataset.r2==='abrir')r2Abrir();else r1Ver();return}
     if(t.dataset.mic){micToggle(t.dataset.mic);return}
-    if(t.dataset.lp){A.lp=t.dataset.lp;persist();renderLogin();head();return}
+    if(t.dataset.lp){$('l_msg').textContent='';if(t.dataset.lp==='c'){unlockAudio();condAbrir();return}A.lp=t.dataset.lp;if(A.lp==='e')A.lgb=true;persist();renderLogin();head();return}
     if(t.dataset.yn&&SH){answerYn(t.dataset.yn);return}
     if(t.dataset.rx){delete A.extra[t.dataset.rx];CALLS=CALLS.filter(c=>!(c.buscada&&String(c.ficha)===t.dataset.rx));persist();renderHome();return}
     if(t.dataset.open!==undefined){openCall(t.dataset.open);return}
@@ -2396,7 +2445,7 @@ function init(){
     if(t.dataset.rm!==undefined){S.meds.splice(+t.dataset.rm,1);renderMeds();save();return}
     if(t.dataset.clr){const k=t.dataset.clr;S[k]=null;setupSig({sig:'sig_m',rsig:'sig_r',esig:'sig_e'}[k]);save();if(sk()==='5')review();return}
   });
-  const voltar=()=>{if(A.view==='gestor'){gestVoltar();return}if(A.view==='enfhub'){if((A.ev||'hub')==='hub'){A.view='home';A.hv='capa';A.cs=0;persist();show();window.scrollTo(0,0)}else enfMenu();return}if(A.view==='home'&&A.hv==='lista'&&A.enf&&uP()==='e'){enfMenu();return}if(A.view==='elog'){$('el_back').click();return}if(A.view==='login'&&A.tab){voltarTablet();return}if(A.view==='condutor'){const v=A.cv||'hub';if(v==='hub'||v==='login')toHome();else if(v==='senha'){CPEND=null;A.cv='login';persist();show()}else{A.cv='hub';persist();show();window.scrollTo(0,0)}return}if(A.view==='home'){A.hv='capa';persist();show();window.scrollTo(0,0);return}if(S.perfil==='e'){prevE();return}S.step?go(S.step-1):toHome()};
+  const voltar=()=>{if(A.view==='gestor'){gestVoltar();return}if(A.view==='enfhub'){if((A.ev||'hub')==='hub'){A.view='home';A.hv='capa';A.cs=0;persist();show();window.scrollTo(0,0)}else enfMenu();return}if(A.view==='home'&&A.hv==='lista'&&A.enf&&uP()==='e'){enfMenu();return}if(A.view==='elog'){$('el_back').click();return}if(A.view==='login'&&A.tab){voltarTablet();return}if(A.view==='condutor'){const v=A.cv||'hub';if(v==='hub'||v==='login'||v==='vtr')cdInicio();else if(v==='senha'){CPEND=null;A.cv='login';persist();show()}else{A.cv='hub';persist();show();window.scrollTo(0,0)}return}if(A.view==='home'){A.hv='capa';persist();show();window.scrollTo(0,0);return}if(S.perfil==='e'){prevE();return}S.step?go(S.step-1):toHome()};
   $('prev').onclick=voltar;
   $('tback').onclick=voltar;
   $('protonote').style.display=API_URL?'none':'';
