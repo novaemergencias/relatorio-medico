@@ -63,6 +63,10 @@ div.f{margin:0 0 12px}
 .oc.fresh{border-color:var(--or);box-shadow:0 0 0 3px color-mix(in srgb,var(--or) 25%,transparent)}
 #newbar{pointer-events:none;position:fixed;left:50%;top:118px;width:min(440px,calc(100% - 32px));white-space:normal!important;text-align:center;transform:translate(-50%,-140%);z-index:8;background:var(--or);color:#fff;font-weight:700;padding:12px 18px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);transition:transform .25s,visibility .25s;white-space:nowrap;visibility:hidden}
 #newbar.on{transform:translate(-50%,0);visibility:visible}
+#verft{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:34px 0 18px;color:var(--mute);font-size:13px}
+#verft button{min-height:40px;padding:6px 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;font-size:14px;cursor:pointer}
+#updbar{display:none;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9;width:min(460px,calc(100% - 28px));background:#1565c0;color:#fff;border:0;border-radius:14px;padding:14px 16px;font-weight:800;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.3);cursor:pointer}
+#updbar.on{display:block}
 .home.on{display:block}
 .oc{display:block;width:100%;text-align:left;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);padding:12px 14px;margin-bottom:10px;cursor:pointer}
 .oc:active{background:var(--soft)}
@@ -877,7 +881,9 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
     <div class="sigbar"><span id="sig_m_t"></span><button class="btn ghost sm" data-clr="sig">Limpar</button></div>
     <p class="sn" id="protonote" style="margin-top:14px">Protótipo: nenhum dado sai deste aparelho. Na versão final, a ficha vai para a planilha e um PDF no layout da ficha em papel é gerado no Drive.</p>
   </section>
+  <div id="verft"><span id="verno"></span><button type="button" id="verbtn">🔄 Atualizar app</button></div>
 </main>
+<button type="button" id="updbar">🔄 Nova versão disponível · toque para atualizar</button>
 
 <nav class="bot"><div class="wrap">
   <button class="btn" id="prev">Voltar</button>
@@ -936,6 +942,8 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
 <script>
 {
 const KEY='nova-ficha-v5';
+/* Versão do app: deve ser IGUAL à VERSION do sw.js (aumentar as duas a cada publicação) */
+const APP_VER='nova-equipe-31';
 const pad=n=>String(n).padStart(2,'0');
 const now=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -2247,6 +2255,7 @@ function show(){
   if(!home)document.querySelector('.pat').style.display='';
   $('home').classList.toggle('on',home);$('cond').classList.toggle('on',cd);$('gest').classList.toggle('on',gs);$('ehub').classList.toggle('on',eh);$('login').classList.toggle('on',A.view==='login');$('senha').classList.toggle('on',A.view==='senha');$('elog').classList.toggle('on',A.view==='elog');
   document.querySelector('nav.bot').style.display=home||lg||cd||eh||gs?'none':'';
+  $('verft').style.display=A.view==='ficha'?'none':'';
   const k=A.view==='ficha'&&S?sk():null;
   document.querySelectorAll('section.step').forEach(s=>s.classList.toggle('on',s.dataset.s===k));
   if(lg){head();return}
@@ -2479,6 +2488,51 @@ function init(){
   const ro=new ResizeObserver(()=>{if(!S||A.view!=='ficha')return;const k=sk();if(k==='5')setupSig('sig_m');if(k==='4'&&S.recusa)setupSig('sig_r');if(k==='es')setupSig('sig_e')});ro.observe(document.body);
   setInterval(()=>{if(S)head()},60000);
 }
+
+/* ===== Atualização do app (substitui o "limpar cache" manual) =====
+   Confere o sw.js publicado; se a versão for outra: atualiza sozinho quando ninguém está preenchendo nada,
+   senão mostra a barra azul "Nova versão disponível". O botão "Atualizar app" força a limpeza a qualquer momento.
+   Fichas, fila de envio e login ficam no aparelho (localStorage) e NÃO são apagados. */
+let UPD_VER='';
+function appOcupado(){
+  if(!A)return false;
+  const ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))return true;
+  if(A.view==='ficha'||A.view==='senha'||A.view==='elog')return true;
+  if(A.view==='condutor'&&['ck','ab','os','senha','vtr'].includes(A.cv||'hub'))return true;
+  if(A.view==='gestor'&&A.gv!=='painel')return true;
+  return false;
+}
+function atualizarApp(alvo){
+  try{sessionStorage.setItem('nova-upd',JSON.stringify({alvo:alvo||'',t:Date.now()}))}catch(e){}
+  try{localStorage.setItem(KEY,JSON.stringify(A))}catch(e){}
+  $('verbtn').disabled=true;$('verbtn').textContent='Atualizando…';
+  const ir=()=>location.replace(location.pathname+'?v='+encodeURIComponent((alvo||APP_VER).replace(/\D/g,''))+'&t='+Date.now());
+  const p1=('serviceWorker' in navigator)?navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(r=>r.unregister()))).catch(()=>{}):Promise.resolve();
+  const p2=('caches' in window)?caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))).catch(()=>{}):Promise.resolve();
+  Promise.all([p1,p2]).then(ir,ir);setTimeout(ir,4000);
+}
+function checarVersao(){
+  if(location.protocol!=='https:'||!navigator.onLine)return;
+  fetch('sw.js?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
+    const m=/VERSION\s*=\s*'([^']+)'/.exec(t||'');if(!m||m[1]===APP_VER)return;
+    UPD_VER=m[1];
+    // evita repetir: se acabou de atualizar para essa versão e o GitHub ainda entregou a página antiga, espera 10 min
+    let u=null;try{u=JSON.parse(sessionStorage.getItem('nova-upd')||'null')}catch(e){}
+    const recente=u&&u.alvo===UPD_VER&&Date.now()-u.t<10*60*1000;
+    if(!recente&&!appOcupado()){atualizarApp(UPD_VER);return}
+    $('updbar').classList.add('on');
+  }).catch(()=>{});
+}
+(function(){
+  const n=APP_VER.replace(/\D/g,'');$('verno').textContent='Versão '+n;
+  if(/[?&]v=/.test(location.search))try{history.replaceState(null,'',location.pathname)}catch(e){}
+  $('verbtn').onclick=()=>atualizarApp(UPD_VER);
+  $('updbar').onclick=()=>atualizarApp(UPD_VER);
+  setTimeout(checarVersao,3000);
+  setInterval(checarVersao,30*60*1000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checarVersao()});
+  window.addEventListener('online',checarVersao);
+})();
 
 window.claude?.hot?.snapshot?.(()=>A);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
