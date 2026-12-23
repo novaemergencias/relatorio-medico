@@ -380,7 +380,7 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
 .cd-ro{min-height:48px;display:flex;align-items:center;padding:0 12px;border:1.5px dashed var(--line);border-radius:10px;color:var(--mute);font-weight:700}
 .cd-yn{display:flex;gap:8px}.cd-yn button{flex:1;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-weight:800;cursor:pointer;color:var(--ink)}
 .cd-yn button.sel{background:var(--or);border-color:var(--or);color:#fff}
-.cd-yn button{padding:8px 10px;line-height:1.2}.cd-card.off{opacity:.45}.cd-yn button.sel.bad{background:var(--red);border-color:var(--red)}
+.cd-yn button{padding:8px 10px;line-height:1.2}.cd-card.off{opacity:.45}.lb-un{font-size:20px;letter-spacing:2px;font-weight:700}.lb-un::placeholder{font-size:15px;letter-spacing:0;font-weight:400}.cd-yn button.sel.bad{background:var(--red);border-color:var(--red)}
 .cd-form .f>.lb{display:block;font-size:14px;font-weight:600;margin-bottom:5px}.cd-form em{color:var(--or);font-style:normal}
 .cd-hub.c3{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:760px){.cd-hub.c3{grid-template-columns:1fr}}
 .cd-msg{min-height:20px;margin:4px 0 10px;font-weight:700;color:var(--red)}
@@ -558,8 +558,12 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
       <div class="f"><span class="lb">3. Nível de Água <em>*</em></span><div class="cd-yn" data-ck="agua"><button type="button" data-v="OK">OK</button><button type="button" data-v="Nível Abaixo do Normal">Nível Abaixo do Normal</button></div></div>
       <div class="f"><span class="lb">4. Nível de Óleo de Freio <em>*</em></span><div class="cd-yn" data-ck="freio"><button type="button" data-v="OK">OK</button><button type="button" data-v="Nível Abaixo do Normal">Nível Abaixo do Normal</button></div></div>
       <div class="f"><span class="lb">5. Óleo - Etiqueta Interna <em>*</em></span><div class="cd-yn" data-ck="etiq"><button type="button" data-v="OK">OK</button><button type="button" data-v="Vencido">Vencido</button><button type="button" data-v="Sem Etiqueta">Sem Etiqueta</button></div></div>
-      <label class="f"><span>6. Pneus (calibração/obs)</span><textarea id="ck_pneus" rows="2" data-cd="ck.pneus"></textarea></label>
-      <label class="f"><span>7. Observações/Avarias</span><textarea id="ck_obs" rows="3" data-cd="ck.obs"></textarea></label>
+      <div class="cd-g">
+        <label class="f"><span>6. Cilindro de Rede (libras) <em>*</em></span><input id="ck_cRede" class="lb-un" inputmode="numeric" maxlength="3" data-cd="ck.cRede" data-num="1" autocomplete="off" placeholder="3 números"></label>
+        <label class="f"><span>7. Cilindro Life (libras) <em>*</em></span><input id="ck_cLife" class="lb-un" inputmode="numeric" maxlength="3" data-cd="ck.cLife" data-num="1" autocomplete="off" placeholder="3 números"></label>
+      </div>
+      <label class="f"><span>8. Pneus (calibração/obs)</span><textarea id="ck_pneus" rows="2" data-cd="ck.pneus"></textarea></label>
+      <label class="f"><span>9. Observações/Avarias</span><textarea id="ck_obs" rows="3" data-cd="ck.obs"></textarea></label>
       <div class="qbar">📷 Caso necessário, utilize o grupo do WhatsApp para enviar fotos à Coord. Frota.</div>
       <p class="cd-msg" id="ck_msg" role="alert"></p>
       <button class="btn pri" id="ck_env" type="button" style="width:100%">Enviar checklist</button>
@@ -1237,8 +1241,8 @@ async function manterTela(){
 /* ===== Ditado: botão de microfone nos campos de texto (reconhecimento de voz do navegador) ===== */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const MIC_IDS=['hist','exame','evol','quais','hist_e','anot','ic_t',
-  /* Condutor/Soc: todos os campos digitáveis */ 'ck_km','ck_kmOleo','ck_pneus','ck_obs','ab_nome','ab_km','ab_val','ab_lt','ab_obs','os_cond','os_km','os_serv'];
-const MIC_NUM=['ck_km','ck_kmOleo','ab_km','os_km'],MIC_DEC=['ab_val','ab_lt'],MIC_REP=['ab_nome','os_cond'];
+  /* Condutor/Soc: todos os campos digitáveis */ 'ck_km','ck_kmOleo','ck_cRede','ck_cLife','ck_pneus','ck_obs','ab_nome','ab_km','ab_val','ab_lt','ab_obs','os_cond','os_km','os_serv'];
+const MIC_NUM=['ck_km','ck_kmOleo','ck_cRede','ck_cLife','ab_km','os_km'],MIC_DEC=['ab_val','ab_lt'],MIC_REP=['ab_nome','os_cond'];
 let rec=null,recId='';
 function micSetup(){
   if(!SR)return;
@@ -1522,6 +1526,8 @@ function enviarCk(){
   const fl={oleo:'Nível do Óleo do Motor',agua:'Nível de Água',freio:'Nível de Óleo de Freio',etiq:'Óleo - Etiqueta Interna'};
   for(const k in fl)if(!o[k]){m.textContent='Responda: '+fl[k]+'.';return}
   if(!o.kmOleo&&o.etiq!=='Sem Etiqueta'){m.textContent='Informe o KM da próxima troca de óleo (etiqueta).';return}
+  if(!/^\d{3}$/.test(o.cRede||'')){m.textContent='Cilindro de Rede: digite 3 números (libras).';$('ck_cRede').focus();return}
+  if(!/^\d{3}$/.test(o.cLife||'')){m.textContent='Cilindro Life: digite 3 números (libras).';$('ck_cLife').focus();return}
   const u=(d.ult||{})[String(o.vtr).toUpperCase()]||{};
   if(u.km&&+o.km<+u.km){m.textContent='KM atual menor que o do último checklist desta VTR ('+u.km+'). Confira o painel.';return}
   const env=Object.assign({placa:placaDe(o.vtr),confOleo:o._conf?1:0},o);delete env._auto;delete env._conf;
