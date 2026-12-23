@@ -63,6 +63,7 @@ div.f{margin:0 0 12px}
 .oc.fresh{border-color:var(--or);box-shadow:0 0 0 3px color-mix(in srgb,var(--or) 25%,transparent)}
 #newbar{pointer-events:none;position:fixed;left:50%;top:118px;width:min(440px,calc(100% - 32px));white-space:normal!important;text-align:center;transform:translate(-50%,-140%);z-index:8;background:var(--or);color:#fff;font-weight:700;padding:12px 18px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.25);transition:transform .25s,visibility .25s;white-space:nowrap;visibility:hidden}
 #newbar.on{transform:translate(-50%,0);visibility:visible}
+.conv-av{margin:22px 0 8px;background:var(--or);color:#fff;border-radius:16px;padding:16px 18px;font-size:16px;line-height:1.45;font-weight:600;box-shadow:0 6px 16px color-mix(in srgb,var(--or) 30%,transparent)}.conv-av b{font-weight:800}
 #verft{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:34px 0 18px;color:var(--mute);font-size:13px}
 #verft button{min-height:40px;padding:6px 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;font-size:14px;cursor:pointer}
 #updbar{display:none;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9;width:min(460px,calc(100% - 28px));background:#1565c0;color:#fff;border:0;border-radius:14px;padding:14px 16px;font-weight:800;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.3);cursor:pointer}
@@ -662,6 +663,7 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
     <div id="h_msg"></div>
     <div id="h_list"></div>
     <p class="sn" id="h_note" style="margin-top:14px"></p>
+    <div id="h_conv" class="conv-av" role="note">⚠️ <b>Atenção:</b> para os convênios <b>Trasmontano</b>, <b>Prevent Senior</b> e <b>Intermédica</b>, será obrigatória a emissão do relatório médico em formato físico (papel).</div>
     </div>
   </section>
 
@@ -943,7 +945,7 @@ body[data-p=m] .only-e,body[data-p=e] .only-m{display:none!important}
 {
 const KEY='nova-ficha-v5';
 /* Versão do app: deve ser IGUAL à VERSION do sw.js (aumentar as duas a cada publicação) */
-const APP_VER='nova-equipe-31';
+const APP_VER='nova-equipe-32';
 const pad=n=>String(n).padStart(2,'0');
 const now=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -1811,6 +1813,7 @@ function renderHome(){
     :'<p class="sn" style="padding:24px 0;text-align:center">Nenhum atendimento seu em aberto.<br>A lista atualiza sozinha a cada '+REFRESH_S+' segundos.</p>';
   if(uP()==='m')renderBusca();
   const sent=Object.keys(A.done).length;
+  $('h_conv').style.display=uP()==='m'?'':'none';
   $('h_note').textContent=(API_URL?'Atendimentos disparados pela central para '+(uP()==='e'?'a equipe '+A.user.equipe:'o seu CRM')+'.':'Protótipo: chamados de exemplo.')+(sent?' '+sent+' ficha'+(sent>1?'s':'')+' finalizada'+(sent>1?'s':'')+' neste aparelho.':'');
   head();
 }
